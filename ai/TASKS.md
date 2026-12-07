@@ -24,14 +24,14 @@ Out-of-scope findings go to [OUT_OF_SCOPE.md](OUT_OF_SCOPE.md).
 
 ---
 
-## Phase 0: Fork and branch setup
-- [ ] 0.1 `[Opus]` Get the user's fork URL and add it as remote `fork`. `origin` stays upstream. *(no commit)*
+## Phase 0: Fork and branch setup ✅ 2026-12-07
+- [x] 0.1 `[Opus]` Get the user's fork URL and add it as remote `fork`. `origin` stays upstream. *(no commit)*
 - [x] 0.2 `[Haiku/low]` Create branch `fa-rtl`. Each later phase uses a branch off it (each under 500 lines / 10 code files; translation JSON is excluded from the count). Add `logs/` to `.git/info/exclude`. *(no commit)*
 - [x] 0.3 `[Haiku/low]` Create `ai/TASKS.md` (copied from this plan's phases) and `ai/OUT_OF_SCOPE.md` (empty table, plus the three findings already known from exploration).
   → `docs(ai): add task tracker and out-of-scope log`
 
 ## Phase 1: Bring up the Docker production stack
-- [ ] 1.1 `[Sonnet/medium]` `cp .env.example .env`. Generate `NEXTAUTH_SECRET` and `CALENDSO_ENCRYPTION_KEY`. Set `POSTGRES_USER/PASSWORD/DB`, `DATABASE_HOST=database:5432`, `DATABASE_URL`, `NEXT_PUBLIC_WEBAPP_URL=http://localhost:3000`, `NEXTAUTH_URL`, `CALCOM_TELEMETRY_DISABLED=1`, `NEXT_PUBLIC_LICENSE_CONSENT=agree`, and `REDIS_PORT=6380` (to avoid the bozorgrah clash). `cp .env.appStore.example .env.appStore`. *(no commit: .env is never committed)*
+- [x] 1.1 `[Sonnet/medium]` `cp .env.example .env`. Generate `NEXTAUTH_SECRET` and `CALENDSO_ENCRYPTION_KEY`. Set `POSTGRES_USER/PASSWORD/DB`, `DATABASE_HOST=database:5432`, `DATABASE_URL`, `NEXT_PUBLIC_WEBAPP_URL=http://localhost:3000`, `NEXTAUTH_URL`, `CALCOM_TELEMETRY_DISABLED=1`, `NEXT_PUBLIC_LICENSE_CONSENT=agree`, and `REDIS_PORT=6380` (to avoid the bozorgrah clash). `cp .env.appStore.example .env.appStore`. *(no commit: .env is never committed)*
 - [ ] 1.2 `[Sonnet/high]` Check free RAM (the build needs about 6 GB), then run a detached `docker compose build calcom` writing to `logs/docker-build.log`, and fix any build errors. *(no commit unless a fix is needed: `fix(docker): …`)*
 - [ ] 1.3 `[Haiku/low]` `docker compose up -d database calcom` (skip `calcom-api` and `studio`), then watch the logs until Next reports it is ready. *(no commit)*
 - [ ] 1.4 `[Sonnet/medium]` Run the setup wizard in the browser (claude-in-chrome), create an admin and an event type, make a test booking, and confirm Arabic flips `<html dir="rtl">` (baseline). *(no commit)*
