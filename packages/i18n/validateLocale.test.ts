@@ -193,6 +193,80 @@ describe("validateLocale", () => {
     });
   });
 
+  describe("nesting tokens", () => {
+    it("accepts preserved $t(key) tokens in a different position", () => {
+      const result = validateLocale(
+        { a: "$t(hey_there) {{name}}, welcome" },
+        { a: "{{name}}، خوش آمدید $t(hey_there)" }
+      );
+
+      expect(result.errors).toEqual([]);
+    });
+
+    it("reports a dropped nesting token", () => {
+      const result = validateLocale({ a: "$t(hey_there) {{name}}" }, { a: "سلام {{name}}" });
+
+      expect(result.errors).toEqual([expect.objectContaining({ key: "a", kind: "nesting" })]);
+    });
+
+    it("reports a translated or altered nesting key", () => {
+      const result = validateLocale({ a: "$t(hey_there) Bob" }, { a: "$t(سلام) باب" });
+
+      expect(kinds(result.errors)).toEqual(["nesting"]);
+    });
+
+    it("compares nesting tokens with options exactly, ignoring only whitespace runs", () => {
+      const en = { a: "$t(key, {\"count\": 2}) x" };
+
+      expect(validateLocale(en, { a: "$t(key,  {\"count\": 2}) ایکس" }).errors).toEqual([]);
+      expect(kinds(validateLocale(en, { a: "$t(key, {\"count\": 3}) ایکس" }).errors)).toEqual(["nesting"]);
+    });
+
+    it("compares nesting tokens as a multiset", () => {
+      const result = validateLocale({ a: "$t(k) and $t(k)" }, { a: "$t(k)" });
+
+      expect(kinds(result.errors)).toEqual(["nesting"]);
+    });
+  });
+
+  describe("single-brace variables", () => {
+    it("accepts preserved variables in a different order", () => {
+      const result = validateLocale(
+        { a: "{Event type title} between {Organiser} and {Scheduler}" },
+        { a: "{Scheduler} و {Organiser}: {Event type title}" }
+      );
+
+      expect(result.errors).toEqual([]);
+    });
+
+    it("reports a translated variable name", () => {
+      const result = validateLocale({ a: "{Scheduler}" }, { a: "{برنامه‌ریز}" });
+
+      expect(result.errors).toEqual([expect.objectContaining({ key: "a", kind: "variable" })]);
+    });
+
+    it("reports a dropped variable", () => {
+      const result = validateLocale({ a: "{Organiser} meeting" }, { a: "جلسه" });
+
+      expect(kinds(result.errors)).toEqual(["variable"]);
+    });
+
+    it("does not treat {{double}} placeholders or lowercase braces as variables", () => {
+      const result = validateLocale({ a: "{{Name}} {lower}" }, { a: "{{Name}} {other}" });
+
+      expect(result.errors).toEqual([]);
+    });
+
+    it("does not report preserved variables or nesting tokens as untranslated words", () => {
+      const result = validateLocale(
+        { a: "{Event type title}", b: "$t(hey_there)" },
+        { a: "{Event type title}", b: "$t(hey_there)" }
+      );
+
+      expect(result.warnings).toEqual([]);
+    });
+  });
+
   describe("plural forms", () => {
     const en = { day_one: "{{count}} day", day_other: "{{count}} days" };
 
