@@ -501,7 +501,7 @@ const MobileSettingsContainer = (props: { onSideContainerOpen?: () => void }) =>
         </Button>
 
         <button
-          className="flex items-center space-x-2 rounded-md px-3 py-1 hover:bg-emphasis rtl:space-x-reverse"
+          className="flex items-center space-x-2 rounded-md px-3 py-1 hover:bg-emphasis"
           onClick={() => router.back()}>
           <ArrowLeftIcon className="h-4 w-4 text-default" />
           <p className="font-semibold text-emphasis">{t("settings")}</p>

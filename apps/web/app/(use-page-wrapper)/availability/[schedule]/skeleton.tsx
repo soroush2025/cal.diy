@@ -62,7 +62,7 @@ export function AvailabilityScheduleSkeleton() {
                           {/* Day toggle and name */}
                           <div className="flex h-[36px] items-center justify-between sm:w-32">
                             <div>
-                              <div className="text-default flex flex-row items-center space-x-2 rtl:space-x-reverse">
+                              <div className="text-default flex flex-row items-center space-x-2">
                                 <div className="mr-2 h-6 w-11 rounded-full bg-gray-200" /> {/* Toggle */}
                                 <SkeletonText className="h-5 w-16 text-sm" /> {/* Day name */}
                               </div>

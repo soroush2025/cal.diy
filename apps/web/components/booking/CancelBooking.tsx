@@ -262,7 +262,7 @@ export default function CancelBooking(props: Props) {
               </div>
             </div>
           )}
-          <div className="flex flex-col-reverse rtl:space-x-reverse ">
+          <div className="flex flex-col-reverse ">
             <div
               className={classNames(
                 "ml-auto flex w-full space-x-4",

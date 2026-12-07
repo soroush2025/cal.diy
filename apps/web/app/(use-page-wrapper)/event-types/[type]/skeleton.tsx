@@ -21,7 +21,7 @@ export const EventTypeEditPageSkeleton = () => {
       <div className="flex items-center gap-2">
         <SkeletonButton className="h-9 w-9 rounded-md" />
         <SkeletonButton className="h-9 w-9 rounded-md" />
-        <div className="flex space-x-2 rtl:space-x-reverse">
+        <div className="flex space-x-2">
           <SkeletonButton className="h-9 w-24 rounded-md" />
           <SkeletonButton className="h-9 w-24 rounded-md" />
         </div>
