@@ -10,7 +10,7 @@
 "use client";
 
 import { DefaultSeo } from "next-seo";
-import { Inter } from "next/font/google";
+import { Inter, Vazirmatn } from "next/font/google";
 import localFont from "next/font/local";
 import Head from "next/head";
 import Script from "next/script";
@@ -33,6 +33,7 @@ export interface CalPageWrapper {
 }
 
 const interFont = Inter({ subsets: ["latin"], variable: "--font-sans", preload: true, display: "swap" });
+const vazirmatnFont = Vazirmatn({ subsets: ["arabic"], variable: "--font-fa", preload: false, display: "swap" });
 const calFont = localFont({
   src: "../fonts/CalSans-SemiBold.woff2",
   variable: "--font-cal",
@@ -91,6 +92,10 @@ function PageWrapper(props: AppProps) {
         :root {
           --font-sans: ${interFont.style.fontFamily}, system-ui;
           --font-cal: ${calFont.style.fontFamily};
+        }
+        html[lang="fa"] {
+          --font-sans: ${vazirmatnFont.style.fontFamily}, ${interFont.style.fontFamily}, system-ui;
+          --font-cal: ${vazirmatnFont.style.fontFamily}, ${calFont.style.fontFamily};
         }
       `}</style>
       <IconSprites />
