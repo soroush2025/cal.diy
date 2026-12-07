@@ -50,7 +50,7 @@ export function TroubleshooterHeader({ extraDays, isMobile }: { extraDays: numbe
         <FormattedSelectedDateRange />
         <ButtonGroup>
           <Button
-            className="group rtl:ml-1 rtl:rotate-180"
+            className="group"
             variant="icon"
             color="minimal"
             StartIcon="chevron-left"
@@ -58,7 +58,7 @@ export function TroubleshooterHeader({ extraDays, isMobile }: { extraDays: numbe
             onClick={() => addToSelectedDate(-extraDays)}
           />
           <Button
-            className="group rtl:mr-1 rtl:rotate-180"
+            className="group"
             variant="icon"
             color="minimal"
             StartIcon="chevron-right"

@@ -119,7 +119,7 @@ export function Header({
         <FormattedSelectedDateRange />
         <ButtonGroup>
           <Button
-            className="group rtl:rotate-180"
+            className="group"
             variant="icon"
             color="minimal"
             StartIcon="chevron-left"
@@ -127,7 +127,7 @@ export function Header({
             onClick={() => addToSelectedDate(layout === BookerLayouts.COLUMN_VIEW ? -nextSlots : -extraDays)}
           />
           <Button
-            className="group rtl:rotate-180"
+            className="group"
             variant="icon"
             color="minimal"
             StartIcon="chevron-right"
