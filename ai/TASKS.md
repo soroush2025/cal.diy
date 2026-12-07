@@ -39,13 +39,13 @@ Out-of-scope findings go to [OUT_OF_SCOPE.md](OUT_OF_SCOPE.md).
 - [ ] 1.6 `[Sonnet/medium]` Dev loop for Phases 2–5: expose the Docker Postgres on host port 5451 via the override file, `corepack enable && yarn` (detached), then `yarn dev` (detached), pointing at it. *(no commit)*
 
 ## Phase 2: Register the `fa` locale (branch `feat/fa-locale`)
-- [ ] 2.1 `[Haiku/low]` Add `"fa"` to `i18n.json` targets and create `packages/i18n/locales/fa/common.json` with the nav keys translated.
+- [x] 2.1 `[Haiku/low]` Add `"fa"` to `i18n.json` targets and create `packages/i18n/locales/fa/common.json` with the nav keys translated.
   → `feat(i18n): register fa (Persian) locale`
-- [ ] 2.2 `[Haiku/low]` Import `dayjs/locale/fa` in `packages/dayjs/locales.ts`.
+- [x] 2.2 `[Haiku/low]` Import `dayjs/locale/fa` in `packages/dayjs/locales.ts`.
   → `feat(dayjs): add Persian locale`
-- [ ] 2.3 `[Sonnet/medium]` Load Vazirmatn (`next/font/google`, arabic subset, `--font-fa`) in `apps/web/app/layout.tsx`. Under `html[lang="fa"]` in `apps/web/styles/globals.css`, set the font stack (Vazirmatn, then Inter) and a fallback for Cal Sans headings.
+- [x] 2.3 `[Sonnet/medium]` Load Vazirmatn (`next/font/google`, arabic subset, `--font-fa`) in `apps/web/app/layout.tsx`. Under `html[lang="fa"]` in `apps/web/styles/globals.css`, set the font stack (Vazirmatn, then Inter) and a fallback for Cal Sans headings.
   → `feat(web): add Vazirmatn font for Persian locale`
-- [ ] 2.4 `[Sonnet/medium]` Test first: add `isRtlLocale(locale)` to `packages/lib/i18n.ts` (based on i18next `dir()`) with unit tests. Replace the `navigator.language` `isRTL()` in `apps/web/modules/calendars/weeklyview/components/verticalLines/index.tsx` with it.
+- [x] 2.4 `[Sonnet/medium]` Test first: add `isRtlLocale(locale)` to `packages/lib/i18n.ts` (based on i18next `dir()`) with unit tests. Replace the `navigator.language` `isRTL()` in `apps/web/modules/calendars/weeklyview/components/verticalLines/index.tsx` with it.
   → `test(i18n): cover isRtlLocale helper` then `fix(calendars): detect RTL from app locale instead of navigator`
 - **Verify** `[Sonnet/medium]`: choose فارسی in settings and confirm `lang="fa" dir="rtl"` and the Vazirmatn font. Run `TZ=UTC yarn vitest run packages/lib/i18n.test.ts` and a type-check (detached).
 
