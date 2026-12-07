@@ -84,7 +84,7 @@ export const ScheduleDay = <TFieldValues extends FieldValues>({
           classNames?.labelAndSwitchContainer
         )}>
         <div>
-          <label className="text-default flex flex-row items-center space-x-2 rtl:space-x-reverse">
+          <label className="text-default flex flex-row items-center space-x-2">
             <div>
               <Switch
                 disabled={!watchDayRange || disabled}
@@ -758,7 +758,7 @@ const CopyTimes = ({
         </ol>
       </div>
       <hr className="border-subtle" />
-      <div className="flex justify-end space-x-2 px-2 rtl:space-x-reverse">
+      <div className="flex justify-end space-x-2 px-2">
         <Button
           color="minimal"
           onClick={() => onCancel()}
