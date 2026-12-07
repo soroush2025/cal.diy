@@ -1,3 +1,4 @@
+import { useTextDirection } from "@calcom/lib/hooks/useTextDirection";
 import classNames from "@calcom/ui/classNames";
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import Link from "next/link";
@@ -7,7 +8,10 @@ import type { ButtonColor } from "../button";
 import type { IconName } from "../icon";
 import { Icon } from "../icon";
 
-export const Dropdown = DropdownMenuPrimitive.Root;
+export const Dropdown = (props: ComponentProps<(typeof DropdownMenuPrimitive)["Root"]>) => {
+  const dir = useTextDirection();
+  return <DropdownMenuPrimitive.Root dir={dir} {...props} />;
+};
 
 type DropdownMenuTriggerProps = ComponentProps<(typeof DropdownMenuPrimitive)["Trigger"]>;
 export const DropdownMenuTrigger = forwardRef<HTMLButtonElement, DropdownMenuTriggerProps>(
@@ -89,7 +93,7 @@ export const DropdownMenuCheckboxItem = forwardRef<HTMLDivElement, DropdownMenuC
             aria-readonly
             checked={false}
             type="checkbox"
-            className="text-emphasis dark:text-muted focus:ring-emphasis border-default bg-default ml-auto h-4 w-4 rounded transition hover:cursor-pointer"
+            className="text-emphasis dark:text-muted focus:ring-emphasis border-default bg-default ms-auto h-4 w-4 rounded transition hover:cursor-pointer"
           />
         )}
         <DropdownMenuPrimitive.ItemIndicator asChild>
@@ -123,7 +127,7 @@ export const DropdownMenuSubTrigger = forwardRef<HTMLDivElement, DropdownMenuSub
       {...props}
       ref={forwardedRef}>
       {children}
-      <Icon name="chevron-right" className="ml-auto h-4 w-4" />
+      <Icon name="chevron-right" className="ms-auto h-4 w-4 rtl:rotate-180" />
     </DropdownMenuPrimitive.SubTrigger>
   )
 );
@@ -202,8 +206,8 @@ export const DropdownItem = (props: DropdownItemProps) => {
         props.className
       )}>
       <>
-        {CustomStartIcon || (StartIcon && <Icon name={StartIcon} className="mr-1 h-4 w-4 shrink-0" />)}
-        <div className={classNames("w-full text-left text-sm font-medium leading-none", childrenClassName)}>
+        {CustomStartIcon || (StartIcon && <Icon name={StartIcon} className="me-1 h-4 w-4 shrink-0" />)}
+        <div className={classNames("w-full text-start text-sm font-medium leading-none", childrenClassName)}>
           {children}
         </div>
         {EndIcon && <Icon name={EndIcon} className="h-4 w-4" />}

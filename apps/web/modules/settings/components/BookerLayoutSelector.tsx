@@ -5,6 +5,7 @@ import { Controller, useFormContext } from "react-hook-form";
 
 import ServerTrans from "@calcom/lib/components/ServerTrans";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
+import { useTextDirection } from "@calcom/lib/hooks/useTextDirection";
 import { BookerLayouts, defaultBookerLayoutSettings } from "@calcom/prisma/zod-utils";
 import { bookerLayoutOptions, type BookerLayoutSettings } from "@calcom/prisma/zod-utils";
 import type { RouterOutputs } from "@calcom/trpc/react";
@@ -122,6 +123,7 @@ const BookerLayoutFields = ({
   isUserLoading,
 }: BookerLayoutFieldsProps) => {
   const { t } = useLocale();
+  const dir = useTextDirection();
   const [isOverridingSettings, setIsOverridingSettings] = useState(false);
 
   const disableFields = showUserSettings && !isOverridingSettings;
@@ -212,6 +214,7 @@ const BookerLayoutFields = ({
         <Label>{t("bookerlayout_default_title")}</Label>
         <RadioGroup.Root
           key={defaultLayout}
+          dir={dir}
           className="border-subtle flex w-full gap-2 rounded-md border p-1"
           defaultValue={defaultLayout}
           onValueChange={(layout: BookerLayouts) => onDefaultLayoutChange(layout)}>
