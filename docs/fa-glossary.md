@@ -119,6 +119,12 @@ This guide is binding for every string in `packages/i18n/locales/fa/common.json`
 | optional / required | اختیاری / الزامی | |
 | secret (webhook/API) | کلید مخفی | |
 | slug | نشانی کوتاه (slug) | |
+| character (text length) | کاراکتر | not «نویسه» |
+| assign / assignment | تخصیص | reassign = واگذاری مجدد, reassigned = واگذارشده |
+| cancel (dismiss button) | لغو | the shared `cancel` key also serves the booking-cancel link, so «لغو» is used for both |
+| transcribe | تبدیل گفتار به متن | |
+| client secret | کلید مخفی کلاینت | never «رمز» |
+| video conferencing | کنفرانس تصویری | «تصویری», not «ویدیویی» |
 | 2FA | احراز هویت دومرحله‌ای | not abbreviated |
 | compliance | انطباق | |
 | feature opt-in | قابلیت‌های آزمایشی | |
