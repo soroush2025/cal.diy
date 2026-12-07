@@ -82,8 +82,7 @@ const Day = ({
   isFirstDayOfNextMonth?: boolean;
 }) => {
   const { t, i18n } = useLocale();
-  const formatMonthName = (month: "long" | "short") =>
-    formatMonthOfDate(date, i18n.language ?? "en", month);
+  const formatMonthName = (month: "long" | "short") => formatMonthOfDate(date, i18n.language ?? "en", month);
   const enabledDateButtonEmbedStyles = useEmbedStyles("enabledDateButton");
   const disabledDateButtonEmbedStyles = useEmbedStyles("disabledDateButton");
 

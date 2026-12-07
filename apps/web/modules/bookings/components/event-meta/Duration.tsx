@@ -101,6 +101,9 @@ export const EventDuration = ({
     return <>{getDurationFormatted(selectedDuration || event.length, t)}</>;
   }
 
+  // The arrows stay physical (left scrolls left, right scrolls right) because useShouldShowArrows
+  // reports physical distances. dir="ltr" keeps the icon-then-gradient order inside each button
+  // from being mirrored, which would put the fade on the wrong side of the arrow.
   return selectedDuration ? (
     <div className="border-default relative me-5 flex flex-row items-center justify-between rounded-md border">
       {leftVisible && (
