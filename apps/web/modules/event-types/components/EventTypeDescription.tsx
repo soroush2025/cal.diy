@@ -5,6 +5,7 @@ import { eventTypeMetaDataSchemaWithTypedApps } from "@calcom/app-store/zod-util
 import { Price } from "@calcom/features/bookings/components/event-meta/Price";
 import { PriceIcon } from "@calcom/web/modules/bookings/components/event-meta/PriceIcon";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
+import { localizeDigits } from "@calcom/lib/intlLocale";
 import { parseRecurringEvent } from "@calcom/lib/isRecurringEvent";
 import { markdownToSafeHTML } from "@calcom/lib/markdownToSafeHTML";
 import type { baseEventTypeSelect } from "@calcom/prisma";
@@ -35,6 +36,8 @@ export const EventTypeDescription = ({
   isPublic,
 }: EventTypeDescriptionProps) => {
   const { t, i18n } = useLocale();
+  const formatMinutes = (count: number) =>
+    localizeDigits(t("multiple_duration_timeUnit_short", { count, unit: "minute" }), i18n.language);
 
   const recurringEvent = useMemo(
     () => parseRecurringEvent(eventType.recurringEvent),
@@ -69,14 +72,14 @@ export const EventTypeDescription = ({
             metadata.multipleDuration.map((dur, idx) => (
               <li key={idx}>
                 <Badge variant="gray" startIcon="clock">
-                  {dur}m
+                  {formatMinutes(dur)}
                 </Badge>
               </li>
             ))
           ) : (
             <li>
               <Badge variant="gray" startIcon="clock">
-                {eventType.length}m
+                {formatMinutes(eventType.length)}
               </Badge>
             </li>
           )}

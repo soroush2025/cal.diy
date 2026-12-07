@@ -65,7 +65,7 @@ export const BookEventFormWrapperComponent = ({
         </Badge>
         {(selectedDuration || eventLength) && (
           <Badge variant="grayWithoutHover" startIcon="clock" size="lg">
-            <span>{getDurationFormatted(selectedDuration || eventLength, t)}</span>
+            <span>{getDurationFormatted(selectedDuration || eventLength, t, i18n.language)}</span>
           </Badge>
         )}
 
