@@ -148,7 +148,7 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(function
           className={classNames(labelClassName, labelSrOnly && "sr-only", props.error && "text-error")}>
           {label}
           {showAsteriskIndicator && !readOnly && passThrough.required ? (
-            <span className="text-default ml-1 font-medium">*</span>
+            <span className="text-default ms-1 font-medium">*</span>
           ) : null}
           {LockedIcon}
         </Label>
@@ -211,7 +211,7 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(function
           {type === "search" && inputValue?.toString().length > 0 && (
             <Icon
               name="x"
-              className="text-subtle absolute top-1.75 h-4 w-4 cursor-pointer ltr:right-2 rtl:left-2"
+              className="text-subtle absolute top-1.75 h-4 w-4 cursor-pointer right-2"
               onClick={(e) => {
                 setInputValue("");
                 props.onChange?.(e as unknown as React.ChangeEvent<HTMLInputElement>);
@@ -243,7 +243,7 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(function
       <HintsOrErrors hintErrors={hintErrors} fieldName={name} t={t} />
       {hint && (
         <div className="text-muted mt-2 flex items-center text-sm">
-          <InfoIcon className="text-muted h-4 w-4 mr-1" />
+          <InfoIcon className="text-muted me-1 h-4 w-4" />
           {hint}
         </div>
       )}
