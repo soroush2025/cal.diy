@@ -1,9 +1,8 @@
 import type dayjs from "@calcom/dayjs";
+import type { BorderColor } from "@calcom/features/calendars/weeklyview/types/common";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
 import { isRtlLocale } from "@calcom/lib/isRtlLocale";
 import classNames from "@calcom/ui/classNames";
-
-import type { BorderColor } from "@calcom/features/calendars/weeklyview/types/common";
 
 export const VerticalLines = ({ days, borderColor }: { days: dayjs.Dayjs[]; borderColor: BorderColor }) => {
   const { i18n } = useLocale();

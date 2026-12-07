@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-
 import { validateLocale } from "./validateLocale";
 
 const kinds = (issues: { kind: string }[]) => issues.map((issue) => issue.kind);
@@ -136,10 +135,7 @@ describe("validateLocale", () => {
     });
 
     it("handles {{var, format}} placeholders", () => {
-      const ok = validateLocale(
-        { a: "{{amount, currency}} fee" },
-        { a: "کارمزد {{ amount , currency }}" }
-      );
+      const ok = validateLocale({ a: "{{amount, currency}} fee" }, { a: "کارمزد {{ amount , currency }}" });
       const changed = validateLocale({ a: "{{amount, currency}} fee" }, { a: "کارمزد {{amount}}" });
 
       expect(ok.errors).toEqual([]);
@@ -216,10 +212,10 @@ describe("validateLocale", () => {
     });
 
     it("compares nesting tokens with options exactly, ignoring only whitespace runs", () => {
-      const en = { a: "$t(key, {\"count\": 2}) x" };
+      const en = { a: '$t(key, {"count": 2}) x' };
 
-      expect(validateLocale(en, { a: "$t(key,  {\"count\": 2}) ایکس" }).errors).toEqual([]);
-      expect(kinds(validateLocale(en, { a: "$t(key, {\"count\": 3}) ایکس" }).errors)).toEqual(["nesting"]);
+      expect(validateLocale(en, { a: '$t(key,  {"count": 2}) ایکس' }).errors).toEqual([]);
+      expect(kinds(validateLocale(en, { a: '$t(key, {"count": 3}) ایکس' }).errors)).toEqual(["nesting"]);
     });
 
     it("compares nesting tokens as a multiset", () => {
@@ -336,11 +332,7 @@ describe("validateLocale", () => {
 
   describe("Arabic characters in Persian", () => {
     it("warns about Arabic yeh and kaf when the locale is fa", () => {
-      const result = validateLocale(
-        { a: "Books", b: "Keys" },
-        { a: "كتاب", b: "کلید ي" },
-        { locale: "fa" }
-      );
+      const result = validateLocale({ a: "Books", b: "Keys" }, { a: "كتاب", b: "کلید ي" }, { locale: "fa" });
 
       expect(keysOfKind(result.warnings, "arabic-chars").sort()).toEqual(["a", "b"]);
       expect(result.errors).toEqual([]);
