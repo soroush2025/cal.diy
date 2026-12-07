@@ -75,18 +75,19 @@ How the work is split per surface:
 - [x] 4.1 Shell and Farsi menu: `SideBar`, `Shell`, `TopNav`, `NavigationItem` (tooltip side), `Navigation`, mobile nav, `useMobileMoreItems`, `user-dropdown/`, `Kbar`.
   → `fix(shell): mirror sidebar and navigation for RTL locales`
   - _Done 2026-12-07 (`664593c951`, `d30cd5ee99`, merged). Type-check, the 8 shell tests and the validator pass; `/code-review` found no issues. Screenshots are in `logs/screens/4.1/`._
-- [ ] 4.2 Booker: `packages/features/bookings/Booker/**` (month arrows, slots, form, phone input).
+- [x] 4.2 Booker: `packages/features/bookings/Booker/**` (month arrows, slots, form, phone input).
   → `fix(booker): support RTL layout`
+  - _Done 2026-12-07 in 5 commits, merged. 285 tests pass, type-check passes, `/code-review` found 2 issues: a month label using the browser timezone (fixed, with regression tests) and the duration scroller (verified correct, comment added). Screenshots are in `logs/screens/4.2/`._
 - [ ] 4.3 One commit and PR per surface:
   - `fix(event-types): support RTL layout`
-  - `fix(bookings): support RTL layout`
+  - `fix(bookings): support RTL layout` (also `BookingSuccessCard.tsx` and `DecoyBookingSuccessCard.tsx`: `text-left rtl:text-right`, `mr-2`)
   - `fix(availability): support RTL layout`
   - `fix(settings): support RTL layout`
-- [ ] 4.4 `packages/ui/components/**`: also make `Tooltip` take logical `side` values (inline-start/inline-end, `ms-2`/`me-2`) and remove the 3 hand-written `isRtlLocale` side flips in SideBar, NavigationItem and Kbar; add `iconClassName` to `Button` (or auto-flip arrow/chevron icons in RTL). Original scope:: dialog, dropdown, sheet side, toast, data-table, switch, pagination.
+- [ ] 4.4 `packages/ui/components/**`: also make `Tooltip` take logical `side` values (inline-start/inline-end, `ms-2`/`me-2`) and remove the 3 hand-written `isRtlLocale` side flips in SideBar, NavigationItem and Kbar; add `iconClassName` to `Button` (or auto-flip arrow/chevron icons in RTL). Also remove every `rtl:space-x-reverse`: Tailwind v4 `space-x` already follows direction, so the reverse breaks spacing (first seen in `ButtonGroup.tsx:25` and its `combined` branch, which needs `rounded-s/e` and `-ms-px`). Then drop the Header `rtl:ml-1`/`rtl:mr-1` workarounds. Original scope:: dialog, dropdown, sheet side, toast, data-table, switch, pagination.
   → `fix(ui): use logical properties in shared components`
 - [ ] 4.5 Weekly calendar view.
   → `fix(calendars): support RTL in weekly view`
-- [ ] 4.6 `[Sonnet/medium]` Persian digits through `Intl.NumberFormat("fa")` in `dateTimeFormatter.ts` (test first).
+- [ ] 4.6 `[Sonnet/medium]` **One calendar and one digit system for fa.** `Intl` defaults `fa` to the Jalali calendar with Persian digits, but dayjs and the picker are Gregorian with Latin digits, so the booker form and success page show «۱۷ آذر ۱۴۰۵» next to a «دسامبر 2026» picker. Until Phase 6, render fa as Gregorian everywhere (`calendar: "gregory"` exists on `formatDateTime`; check `Booker/utils/dates.tsx` FromTime/FromToTime, `formatToLocalizedDate`, `AvailableTimeSlots.tsx:219`, `WeekPicker.tsx:29-36` and `SlotSelectionModalHeader.tsx:82`), and use one digit system across picker, slots and text. Also fix the duration label spacing («30دقیقه» should be «30 دقیقه», and the event-types «60m» badge in `EventTypeDescription.tsx:72,79`). Test first.
   → `feat(i18n): render Persian digits for fa locale`
 - [ ] 4.7 `[Sonnet/medium]` Add a `fa` case to `apps/web/playwright/locale.e2e.ts` (`html[dir=rtl][lang=fa]` and Farsi sidebar labels).
   → `test(e2e): cover Persian RTL locale`

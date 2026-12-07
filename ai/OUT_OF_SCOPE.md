@@ -22,3 +22,6 @@ Add a row whenever one is found; do not fix silently.
 | 15 | 2026-12-07 | 4.1 | `apps/web/modules/shell/user-dropdown/UserDropdown.tsx` ~130 | The avatar `alt` text is hard-coded English ("… Avatar"). | Low | Add a `user_avatar_alt` key. |
 | 16 | 2026-12-07 | 4.1 | `apps/web/modules/shell/SideBar.tsx` ~135 | `justify-right` isn't a Tailwind class, so it does nothing. | Cosmetic | Remove it. |
 | 17 | 2026-12-07 | 4.1 | `ProfileDropdown.tsx` (org switcher), `WelcomeToCalcomModal.tsx` | Not rendered in fa, because the seed data has no org user and the modal isn't triggered. The changes are mechanical. | Low | Check visually once org/onboarding data exists. |
+| 18 | 2026-12-07 | 4.2 | `apps/web/modules/bookings/views/bookings-single-view.tsx:528` | The Giphy `alt` text is untranslated. | Low | Add a translation key. |
+| 19 | 2026-12-07 | 4.2 | Booker `Header` range label | "Dec 8- 15, 2026" has odd spacing, in English too (this was already there). | Low | Fix the range formatter. |
+| 20 | 2026-12-07 | 4.2 | Booker Locations, Occurences, overlay-calendar modals, `BookEventForm/Skeleton.tsx:25` | Converted to RTL but not checked visually: no seeded event has multiple locations, recurrence or a connected overlay calendar. The skeleton still has `ml-auto`. | Low | Check them visually with suitable seed data. |
