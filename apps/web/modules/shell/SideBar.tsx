@@ -2,6 +2,7 @@ import { ENABLE_PROFILE_SWITCHER, IS_VISUAL_REGRESSION_TESTING, WEBAPP_URL } fro
 import { getPlaceholderAvatar } from "@calcom/lib/defaultAvatarImage";
 import { useIsStandalone } from "@calcom/lib/hooks/useIsStandalone";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
+import { isRtlLocale } from "@calcom/lib/isRtlLocale";
 import classNames from "@calcom/ui/classNames";
 import { Avatar } from "@calcom/ui/components/avatar";
 import { Credits } from "@calcom/ui/components/credits";
@@ -42,7 +43,8 @@ export function SideBarContainer({ bannersHeight }: SideBarContainerProps) {
 }
 
 export function SideBar({ bannersHeight, user }: SideBarProps) {
-  const { t, isLocaleReady } = useLocale();
+  const { t, i18n, isLocaleReady } = useLocale();
+  const inlineEndSide = isRtlLocale(i18n.language) ? "left" : "right";
 
   const publicPageUrl = `${WEBAPP_URL}/${user?.orgAwareUsername}`;
 
@@ -60,7 +62,7 @@ export function SideBar({ bannersHeight, user }: SideBarProps) {
       <aside
         style={sidebarStylingAttributes}
         className={classNames(
-          "fixed left-0 hidden h-full w-14 flex-col overflow-y-auto overflow-x-hidden border-muted border-r bg-cal-muted md:sticky md:flex lg:w-56 lg:px-3",
+          "fixed start-0 hidden h-full w-14 flex-col overflow-y-auto overflow-x-hidden border-muted border-e bg-cal-muted md:sticky md:flex lg:w-56 lg:px-3",
           "max-h-screen"
         )}>
         <div className="flex h-full flex-col justify-between py-3 lg:pt-4">
@@ -92,18 +94,18 @@ export function SideBar({ bannersHeight, user }: SideBarProps) {
                 </span>
               </div>
             )}
-            <div className="flex w-full justify-end rtl:space-x-reverse">
+            <div className="flex w-full justify-end">
               <button
                 color="minimal"
                 onClick={() => window.history.back()}
                 className="group todesktop:block hidden font-medium text-sm text-subtle hover:text-emphasis">
-                <ArrowLeftIcon className="h-4 w-4 shrink-0 text-subtle group-hover:text-emphasis" />
+                <ArrowLeftIcon className="h-4 w-4 shrink-0 text-subtle group-hover:text-emphasis rtl:rotate-180" />
               </button>
               <button
                 color="minimal"
                 onClick={() => window.history.forward()}
                 className="group todesktop:block hidden font-medium text-sm text-subtle hover:text-emphasis">
-                <ArrowRightIcon className="h-4 w-4 shrink-0 text-subtle group-hover:text-emphasis" />
+                <ArrowRightIcon className="h-4 w-4 shrink-0 text-subtle group-hover:text-emphasis rtl:rotate-180" />
               </button>
               {!!user?.org && (
                 <div data-testid="user-dropdown-trigger" className="flex items-center">
@@ -122,14 +124,14 @@ export function SideBar({ bannersHeight, user }: SideBarProps) {
 
         <div className="md:px-2 md:pb-4 lg:p-0">
           {bottomNavItems.map((item, index) => (
-            <Tooltip side="right" content={t(item.name)} className="lg:hidden" key={item.name}>
+            <Tooltip side={inlineEndSide} content={t(item.name)} className="lg:hidden" key={item.name}>
               <ButtonOrLink
                 id={item.name}
                 href={item.href || undefined}
                 aria-label={t(item.name)}
                 target={item.target}
                 className={classNames(
-                  "text-left",
+                  "text-start",
                   "justify-right group flex items-center rounded-md px-2 py-1.5 font-medium text-default text-sm transition [&[aria-current='page']]:bg-emphasis",
                   "mt-0.5 w-full text-sm [&[aria-current='page']]:text-emphasis",
                   isLocaleReady ? "hover:bg-subtle hover:text-emphasis" : "",
@@ -141,7 +143,7 @@ export function SideBar({ bannersHeight, user }: SideBarProps) {
                     name={item.isLoading ? "rotate-cw" : item.icon}
                     className={classNames(
                       "h-4 w-4 shrink-0 aria-[aria-current='page']:text-inherit",
-                      "ml-3 md:mx-auto lg:ltr:mr-2 lg:rtl:ml-2",
+                      "ms-3 md:mx-auto lg:me-2",
                       item.isLoading && "animate-spin"
                     )}
                     aria-hidden="true"

@@ -18,7 +18,7 @@ export const ShellMainAppDirBackButton = ({ backPath }: { backPath: LayoutProps[
       onClick={() => (typeof backPath === "string" ? router.push(backPath as string) : router.back())}
       StartIcon="arrow-left"
       aria-label={t("go_back")}
-      className="rounded-md ltr:mr-2 rtl:ml-2"
+      className="me-2 rounded-md rtl:rotate-180"
       data-testid="go-back-button"
     />
   );

@@ -4,6 +4,7 @@ import { appStoreMetadata } from "@calcom/app-store/appStoreMetaData";
 import dayjs from "@calcom/dayjs";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
 import { isMac } from "@calcom/lib/isMac";
+import { isRtlLocale } from "@calcom/lib/isRtlLocale";
 import { trpc } from "@calcom/trpc/react";
 import { Tooltip } from "@calcom/ui/components/tooltip";
 import {
@@ -336,14 +337,16 @@ const KBarContent = (): JSX.Element => {
             />
           </div>
           <RenderResults />
-          <div className="hidden items-center space-x-1 border-subtle border-t px-2 py-1.5 text-subtle text-xs sm:flex">
+          <div className="hidden items-center gap-1 border-subtle border-t px-2 py-1.5 text-subtle text-xs sm:flex">
             <ArrowUpIcon className="h-4 w-4" />
-            <ArrowDownIcon className="h-4 w-4" /> <span className="pr-2">{t("navigate")}</span>
+            <ArrowDownIcon className="h-4 w-4" /> <span className="pe-2">{t("navigate")}</span>
             <CornerDownLeftIcon className="h-4 w-4" />
-            <span className="pr-2">{t("open")}</span>
-            <CommandKey />
-            <span className="pr-1">+ K </span>
-            <span className="pr-2">{t("close")}</span>
+            <span className="pe-2">{t("open")}</span>
+            <span dir="ltr" className="flex items-center">
+              <CommandKey />
+              <span className="pe-1">+ K </span>
+            </span>
+            <span className="pe-2">{t("close")}</span>
           </div>
         </KBarAnimator>
         <div className="fixed inset-0 z-1 bg-neutral-800/70" />
@@ -361,13 +364,14 @@ function getTooltipContent(): string {
 
 const KBarTrigger = (): JSX.Element | null => {
   const { query } = useKBar();
+  const { i18n } = useLocale();
 
   if (!query) {
     return null;
   }
 
   return (
-    <Tooltip side="right" content={getTooltipContent()}>
+    <Tooltip side={isRtlLocale(i18n.language) ? "left" : "right"} content={getTooltipContent()}>
       <button
         color="minimal"
         onClick={query.toggle}
@@ -382,7 +386,7 @@ function DisplayShortcuts(item: ShortcutArrayType): JSX.Element {
   const shortcuts = item.shortcuts;
 
   return (
-    <span className="space-x-1">
+    <span className="inline-flex gap-1">
       {shortcuts?.map((shortcut) => {
         return (
           <kbd
@@ -407,15 +411,15 @@ function renderResultItem(item: string | Action, active: boolean, t: (key: strin
   }
 
   let background = "var(--cal-bg-default)";
-  let borderLeft = "2px solid transparent";
+  let borderInlineStart = "2px solid transparent";
   if (active) {
     background = "var(--cal-bg-subtle)";
-    borderLeft = "2px solid var(--cal-border)";
+    borderInlineStart = "2px solid var(--cal-border)";
   }
 
   return (
     <div
-      style={{ background, borderLeft, color: "var(--cal-text)" }}
+      style={{ background, borderInlineStart, color: "var(--cal-text)" }}
       className="flex items-center justify-between px-4 py-2.5 text-sm transition hover:cursor-pointer">
       <span>{t(item.name)}</span>
       <DisplayShortcuts shortcuts={item.shortcut} />
