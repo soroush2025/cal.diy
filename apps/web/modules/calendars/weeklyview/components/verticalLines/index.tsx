@@ -1,20 +1,15 @@
 import type dayjs from "@calcom/dayjs";
+import { useLocale } from "@calcom/lib/hooks/useLocale";
+import { isRtlLocale } from "@calcom/lib/isRtlLocale";
 import classNames from "@calcom/ui/classNames";
 
 import type { BorderColor } from "@calcom/features/calendars/weeklyview/types/common";
 
 export const VerticalLines = ({ days, borderColor }: { days: dayjs.Dayjs[]; borderColor: BorderColor }) => {
-  const isRTL = () => {
-    let userLanguage = "en"; // Default to 'en' if navigator is not defined
+  const { i18n } = useLocale();
+  const isRTL = isRtlLocale(i18n.language);
 
-    if (typeof window !== "undefined" && typeof navigator !== "undefined") {
-      const userLocale = navigator.language;
-      userLanguage = new Intl.Locale(userLocale).language;
-    }
-    return ["ar", "he", "fa", "ur"].includes(userLanguage);
-  };
-
-  const direction = isRTL() ? "rtl" : "ltr";
+  const direction = isRTL ? "rtl" : "ltr";
 
   return (
     <div
@@ -31,7 +26,7 @@ export const VerticalLines = ({ days, borderColor }: { days: dayjs.Dayjs[]; bord
           key={`Key_vertical_${i}`}
           className="row-span-full"
           style={{
-            gridColumnStart: isRTL() ? days.length - i : i + 1,
+            gridColumnStart: isRTL ? days.length - i : i + 1,
           }}
         />
       ))}
