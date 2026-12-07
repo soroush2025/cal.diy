@@ -10,6 +10,7 @@ import type { Slots } from "@calcom/features/calendars/lib/types";
 import { formatDateTime } from "@calcom/lib/dateTimeFormatter";
 import { daysInMonth, yyyymmdd } from "@calcom/lib/dayjs";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
+import { localizeDigits } from "@calcom/lib/intlLocale";
 import { weekdayNames } from "@calcom/lib/weekday";
 import type { PeriodData } from "@calcom/types/Event";
 import classNames from "@calcom/ui/classNames";
@@ -107,7 +108,7 @@ const Day = ({
       disabled={disabled}
       {...props}>
       {away && <span data-testid="away-emoji">{emoji}</span>}
-      {!away && date.date()}
+      {!away && localizeDigits(date.date(), i18n.language)}
       {date.isToday() && (
         <span
           className={classNames(
@@ -430,7 +431,7 @@ const DatePicker = ({
                 {month}
               </strong>{" "}
               <span className={classNames(`text-subtle font-medium`, customClassNames?.datePickerTitle)}>
-                {browsingDate.format("YYYY")}
+                {localizeDigits(browsingDate.format("YYYY"), i18n.language)}
               </span>
             </time>
           ) : (
