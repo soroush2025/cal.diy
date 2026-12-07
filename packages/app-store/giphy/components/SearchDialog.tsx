@@ -126,9 +126,7 @@ export const SearchDialog = (props: ISearchDialog) => {
           {renderTab("search", t("search_giphy"), MODE_SEARCH)}
           {renderTab("link", t("add_link_from_giphy"), MODE_URL)}
         </div>
-        <form
-          className="flex w-full justify-center space-x-2 stack-y-2"
-          onSubmit={handleFormSubmit}>
+        <form className="flex w-full justify-center space-x-2 stack-y-2" onSubmit={handleFormSubmit}>
           <div className="relative block w-full pt-2">
             <Input
               type="text"

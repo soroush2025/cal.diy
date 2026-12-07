@@ -13,7 +13,8 @@ const renderOpenTooltip = (side: "inline-start" | "inline-end" | "top" | "left")
     </TooltipPrimitive.Provider>
   );
 
-const getSide = () => screen.getAllByText("Hello tooltip")[0].closest("[data-side]")?.getAttribute("data-side");
+const getSide = () =>
+  screen.getAllByText("Hello tooltip")[0].closest("[data-side]")?.getAttribute("data-side");
 
 describe("Tooltip side resolution", () => {
   afterEach(() => {

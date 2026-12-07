@@ -1055,9 +1055,7 @@ const EmbedTypeCodeAndPreviewDialogContent = ({
                     <div
                       className={classNames(
                         "mt-4 flex items-center justify-start",
-                        embedType === "floating-popup"
-                          ? "text-emphasis space-x-2"
-                          : "hidden"
+                        embedType === "floating-popup" ? "text-emphasis space-x-2" : "hidden"
                       )}>
                       <Switch
                         defaultChecked={true}

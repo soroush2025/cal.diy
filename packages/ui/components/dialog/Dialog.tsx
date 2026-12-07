@@ -162,9 +162,7 @@ export function DialogFooter(props: DialogFooterProps) {
         props.className
       )}>
       {props.showDivider && <div data-testid="divider" className="border-subtle border-t" />}
-      <div className={classNames("flex justify-end space-x-2 px-8 py-4 font-sans")}>
-        {props.children}
-      </div>
+      <div className={classNames("flex justify-end space-x-2 px-8 py-4 font-sans")}>{props.children}</div>
     </div>
   );
 }

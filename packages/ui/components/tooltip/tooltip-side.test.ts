@@ -3,7 +3,12 @@ import { afterEach, describe, expect, it } from "vitest";
 import { getDocumentDirection, resolveTooltipSide } from "./tooltip-side";
 
 describe("resolveTooltipSide", () => {
-  it.each(["top", "right", "bottom", "left"] as const)("keeps the physical side %s in both directions", (side) => {
+  it.each([
+    "top",
+    "right",
+    "bottom",
+    "left",
+  ] as const)("keeps the physical side %s in both directions", (side) => {
     expect(resolveTooltipSide(side, "ltr")).toBe(side);
     expect(resolveTooltipSide(side, "rtl")).toBe(side);
   });

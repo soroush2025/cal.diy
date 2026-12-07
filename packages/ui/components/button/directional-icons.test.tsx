@@ -5,21 +5,27 @@ import { Button } from "./Button";
 import { isDirectionalIcon, mirrorInRtl } from "./directional-icons";
 
 describe("directional icons", () => {
-  it.each(["arrow-left", "arrow-right", "chevron-left", "chevron-right", "chevrons-left", "chevrons-right"] as const)(
-    "treats %s as directional",
-    (name) => {
-      expect(isDirectionalIcon(name)).toBe(true);
-      expect(mirrorInRtl(name)).toBe("rtl:rotate-180");
-    }
-  );
+  it.each([
+    "arrow-left",
+    "arrow-right",
+    "chevron-left",
+    "chevron-right",
+    "chevrons-left",
+    "chevrons-right",
+  ] as const)("treats %s as directional", (name) => {
+    expect(isDirectionalIcon(name)).toBe(true);
+    expect(mirrorInRtl(name)).toBe("rtl:rotate-180");
+  });
 
-  it.each(["plus", "arrow-up-right", "external-link", "arrow-down"] as const)(
-    "does not mirror %s",
-    (name) => {
-      expect(isDirectionalIcon(name)).toBe(false);
-      expect(mirrorInRtl(name)).toBeUndefined();
-    }
-  );
+  it.each([
+    "plus",
+    "arrow-up-right",
+    "external-link",
+    "arrow-down",
+  ] as const)("does not mirror %s", (name) => {
+    expect(isDirectionalIcon(name)).toBe(false);
+    expect(mirrorInRtl(name)).toBeUndefined();
+  });
 });
 
 describe("Button icon mirroring", () => {
