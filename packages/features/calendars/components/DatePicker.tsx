@@ -54,6 +54,11 @@ export type DatePickerProps = {
   showNoAvailabilityDialog?: boolean;
 };
 
+// The Date is rebuilt from the calendar fields because date.toDate() would be formatted in the
+// browser timezone, which can fall in the previous month around midnight on the 1st.
+export const formatMonthOfDate = (date: Dayjs, locale: string, month: "long" | "short") =>
+  formatDateTime(new Date(date.year(), date.month(), 15), { locale, month, calendar: "gregory" });
+
 const Day = ({
   date,
   active,
@@ -78,7 +83,7 @@ const Day = ({
 }) => {
   const { t, i18n } = useLocale();
   const formatMonthName = (month: "long" | "short") =>
-    formatDateTime(date.toDate(), { locale: i18n.language ?? "en", month, calendar: "gregory" });
+    formatMonthOfDate(date, i18n.language ?? "en", month);
   const enabledDateButtonEmbedStyles = useEmbedStyles("enabledDateButton");
   const disabledDateButtonEmbedStyles = useEmbedStyles("disabledDateButton");
 

@@ -7,7 +7,7 @@ import dayjs from "@calcom/dayjs";
 import { BookerStoreProvider } from "@calcom/features/bookings/Booker/BookerStoreProvider";
 import { PeriodType } from "@calcom/prisma/enums";
 
-import { DatePicker } from "../components/DatePicker";
+import { DatePicker, formatMonthOfDate } from "../components/DatePicker";
 
 const noop = () => {
   /* noop */
@@ -202,5 +202,29 @@ describe("Tests for DatePicker Component", () => {
       const firstDayOfMonth = dayElements.find((day) => day.textContent === "1");
       expect(firstDayOfMonth).toBeTruthy();
     });
+  });
+});
+
+describe("formatMonthOfDate", () => {
+  it("uses the month of the dayjs calendar fields instead of the browser timezone", () => {
+    // 2026-12-01T00:00 in Tehran (+03:30) is 2026-11-30T20:30Z, i.e. November in a UTC browser.
+    const firstOfDecember = dayjs.tz("2026-12-01 00:00", "Asia/Tehran");
+
+    expect(formatMonthOfDate(firstOfDecember, "en", "long")).toBe("December");
+    expect(formatMonthOfDate(firstOfDecember, "en", "short")).toBe("Dec");
+  });
+
+  it("handles zones behind the browser timezone", () => {
+    const lastOfNovember = dayjs.tz("2026-11-30 23:30", "America/New_York");
+
+    expect(formatMonthOfDate(lastOfNovember, "en", "long")).toBe("November");
+  });
+
+  it("keeps the Gregorian month name for fa", () => {
+    const date = dayjs.tz("2026-12-01 00:00", "Asia/Tehran");
+
+    expect(formatMonthOfDate(date, "fa", "long")).toBe(
+      new Intl.DateTimeFormat("fa", { month: "long", calendar: "gregory" }).format(new Date(2026, 11, 15))
+    );
   });
 });
