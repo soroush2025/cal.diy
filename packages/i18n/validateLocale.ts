@@ -5,6 +5,8 @@ export type IssueKind =
   | "empty"
   | "placeholder"
   | "tag"
+  | "nesting"
+  | "variable"
   | "plural"
   | "untranslated"
   | "arabic-chars";
@@ -56,6 +58,9 @@ const UNTRANSLATED_ALLOWLIST = [
 ];
 
 const PLACEHOLDER_PATTERN = /\{\{([^{}]*)\}\}/g;
+const NESTING_PATTERN = /\$t\([^()]*\)/g;
+// Event-name variables such as {Organiser}; the lookarounds keep {{placeholders}} out.
+const VARIABLE_PATTERN = /(?<!\{)\{[A-Z][^{}]*\}(?!\})/g;
 // Requires whitespace, "/" or ">" right after the name so "<john@example.com>" is not read as a tag.
 const TAG_PATTERN = /<(\/)?(\d+|[a-z][a-z0-9]*)(?:\s[^<>]*?)?(\/)?>/g;
 const LATIN_WORD_PATTERN = /[A-Za-z]{3,}/;
@@ -108,6 +113,14 @@ function extractTags(value: string) {
   );
 }
 
+function extractNestingTokens(value: string) {
+  return Array.from(value.matchAll(NESTING_PATTERN), (match) => match[0].replace(/\s+/g, " "));
+}
+
+function extractVariables(value: string) {
+  return Array.from(value.matchAll(VARIABLE_PATTERN), (match) => match[0]);
+}
+
 function countTokens(tokens: string[]) {
   const counts = new Map<string, number>();
   for (const token of tokens) {
@@ -142,6 +155,8 @@ function describeMultisetDifference(expected: string[], actual: string[]) {
 function looksUntranslated(english: string) {
   const remainder = english
     .replace(PLACEHOLDER_PATTERN, " ")
+    .replace(NESTING_PATTERN, " ")
+    .replace(VARIABLE_PATTERN, " ")
     .replace(TAG_PATTERN, " ")
     .replace(brandPattern, " ");
   return LATIN_WORD_PATTERN.test(remainder);
@@ -157,21 +172,22 @@ function findPluralPairs(en: Map<string, unknown>) {
   return pairs;
 }
 
+const TOKEN_CHECKS: { kind: IssueKind; label: string; extract: (value: string) => string[] }[] = [
+  { kind: "placeholder", label: "Placeholder", extract: extractPlaceholders },
+  { kind: "nesting", label: "Nesting token", extract: extractNestingTokens },
+  { kind: "variable", label: "Variable", extract: extractVariables },
+  { kind: "tag", label: "Tag", extract: extractTags },
+];
+
 function checkValue(key: string, english: string, value: string, locale: string | undefined) {
   const errors: Issue[] = [];
   const warnings: Issue[] = [];
 
-  const placeholderDiff = describeMultisetDifference(
-    extractPlaceholders(english),
-    extractPlaceholders(value)
-  );
-  if (placeholderDiff) {
-    errors.push({ key, kind: "placeholder", message: `Placeholder mismatch: ${placeholderDiff}` });
-  }
-
-  const tagDiff = describeMultisetDifference(extractTags(english), extractTags(value));
-  if (tagDiff) {
-    errors.push({ key, kind: "tag", message: `Tag mismatch: ${tagDiff}` });
+  for (const check of TOKEN_CHECKS) {
+    const diff = describeMultisetDifference(check.extract(english), check.extract(value));
+    if (diff) {
+      errors.push({ key, kind: check.kind, message: `${check.label} mismatch: ${diff}` });
+    }
   }
 
   if (value === english && looksUntranslated(english)) {
