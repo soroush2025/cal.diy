@@ -37,9 +37,10 @@ Out-of-scope findings go to [OUT_OF_SCOPE.md](OUT_OF_SCOPE.md).
   - _Done 2026-12-07: the image is 7.48 GB. The build cache (about 20 GB, all from this build) was pruned because free disk hit 3.7 GB. The app redirects to `/auth/setup`. Reach it with `curl --noproxy '*'`, because the shell's `http_proxy` sends localhost through privoxy and returns 502._
 - [ ] 1.4 `[Sonnet/medium]` Run the setup wizard in the browser (claude-in-chrome), create an admin and an event type, make a test booking, and confirm Arabic flips `<html dir="rtl">` (baseline). *(no commit)*
 - [ ] 1.5 `[Haiku/low]` Optional: add mailhog on 1026/8026 through `docker-compose.override.yml` (local, not committed).
-- [ ] 1.6 `[Sonnet/medium]` Dev loop for Phases 2–5: expose the Docker Postgres on host port 5451 via the override file, `corepack enable && yarn` (detached), then `yarn dev` (detached), pointing at it. *(no commit)*
+- [x] 1.6 `[Sonnet/medium]` Dev loop for Phases 2–5: expose the Docker Postgres on host port 5451 via the override file, `corepack enable && yarn` (detached), then `yarn dev` (detached), pointing at it. *(no commit)*
+  - _Done 2026-12-07 with Node 22 (nvm) and dev on :3001 via `logs/dev.sh`. The dev loop uses a separate `calendso_dev` database (migrated and seeded with the test users), so the Docker instance's DB stays clean. Phase 2 verify: 61 tests pass, `yarn type-check:ci --force` passes._
 
-## Phase 2: Register the `fa` locale (branch `feat/fa-locale`)
+## Phase 2: Register the `fa` locale (branch `feat/fa-locale`) ✅ 2026-12-07
 - [x] 2.1 `[Haiku/low]` Add `"fa"` to `i18n.json` targets and create `packages/i18n/locales/fa/common.json` with the nav keys translated.
   → `feat(i18n): register fa (Persian) locale`
 - [x] 2.2 `[Haiku/low]` Import `dayjs/locale/fa` in `packages/dayjs/locales.ts`.
