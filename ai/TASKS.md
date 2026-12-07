@@ -1,0 +1,115 @@
+# Cal.diy — Farsi (fa) RTL version: task tracker
+
+Branch: `fa-rtl` · Status legend: `[ ]` todo · `[x]` done · phase heading gets ✅ + date when complete.
+Out-of-scope findings go to [OUT_OF_SCOPE.md](OUT_OF_SCOPE.md).
+
+## Execution rules
+
+**Model and effort per task.** Each task below is tagged `[model/effort]`. The main session (Opus) orchestrates, reviews every subagent result, and owns cross-cutting decisions.
+- **Haiku · low/medium**: fast, bounded, high-volume work, such as translation chunks, mechanical class swaps in a single file, grep and coverage reports, or reading logs.
+- **Sonnet · medium/high**: well-defined multi-step tasks that need stronger execution and checking, such as writing a script with tests, RTL refactors of a whole surface with screenshot checks, Docker bring-up and debugging, or e2e tests.
+- **Opus (main session)**: planning, glossary and style decisions, PR review (`/code-review`), and merging results.
+- Subagents launched with the Agent tool use `model: "haiku"` or `model: "sonnet"` and the tagged `effort`. They also follow the detached long-command rule below.
+
+**Conventional commit per step.** Every checklist step ends with its own commit, using the message shown (`feat|fix|chore|test|docs|refactor(scope): …`, ending with the Co-Authored-By trailer). A step that changes nothing (a verification step) gets no commit.
+
+**Tracking docs in `ai/` (repo root, committed to the fork).**
+- `ai/TASKS.md`: this whole task list, with phases, steps, `[model/effort]` tags and commit messages. Tick `[x]` on each step as it finishes, and mark the phase heading `✅` (with the date) when every step in it is done. The tick goes in the same commit as the step. Steps with no commit are ticked in the next commit.
+- `ai/OUT_OF_SCOPE.md`: every issue, task or bug found along the way that this work won't fix. It is a table: `# | Date | Phase/step | Area/file | Description | Severity | Suggested fix`. Examples: upstream bugs, missing translations in other locales (the 6 folders absent from `i18n.json`), the broken `prisma.seed` path in the root `package.json`, and the `cal-saml` vs `calendso` DB name mismatch. Subagents report these findings back, and the main session records them. They never fix them silently.
+- Both files are created as the first step of the work (step 0.3).
+
+**Long commands.** `docker compose build`, `yarn`, type-check and test runs go detached: `setsid nohup … > logs/<name>.log 2>&1 < /dev/null &`, or `docker compose exec -d` for commands inside containers. They are tracked through the log until the `exit N` line appears.
+
+**Superpowers workflow.** That plugin is not installed here, so we follow its loop with built-in tools: plan → task list → test first where code is involved → verify → `/code-review` per phase.
+
+---
+
+## Phase 0: Fork and branch setup
+- [ ] 0.1 `[Opus]` Get the user's fork URL and add it as remote `fork`. `origin` stays upstream. *(no commit)*
+- [x] 0.2 `[Haiku/low]` Create branch `fa-rtl`. Each later phase uses a branch off it (each under 500 lines / 10 code files; translation JSON is excluded from the count). Add `logs/` to `.git/info/exclude`. *(no commit)*
+- [x] 0.3 `[Haiku/low]` Create `ai/TASKS.md` (copied from this plan's phases) and `ai/OUT_OF_SCOPE.md` (empty table, plus the three findings already known from exploration).
+  → `docs(ai): add task tracker and out-of-scope log`
+
+## Phase 1: Bring up the Docker production stack
+- [ ] 1.1 `[Sonnet/medium]` `cp .env.example .env`. Generate `NEXTAUTH_SECRET` and `CALENDSO_ENCRYPTION_KEY`. Set `POSTGRES_USER/PASSWORD/DB`, `DATABASE_HOST=database:5432`, `DATABASE_URL`, `NEXT_PUBLIC_WEBAPP_URL=http://localhost:3000`, `NEXTAUTH_URL`, `CALCOM_TELEMETRY_DISABLED=1`, `NEXT_PUBLIC_LICENSE_CONSENT=agree`, and `REDIS_PORT=6380` (to avoid the bozorgrah clash). `cp .env.appStore.example .env.appStore`. *(no commit: .env is never committed)*
+- [ ] 1.2 `[Sonnet/high]` Check free RAM (the build needs about 6 GB), then run a detached `docker compose build calcom` writing to `logs/docker-build.log`, and fix any build errors. *(no commit unless a fix is needed: `fix(docker): …`)*
+- [ ] 1.3 `[Haiku/low]` `docker compose up -d database calcom` (skip `calcom-api` and `studio`), then watch the logs until Next reports it is ready. *(no commit)*
+- [ ] 1.4 `[Sonnet/medium]` Run the setup wizard in the browser (claude-in-chrome), create an admin and an event type, make a test booking, and confirm Arabic flips `<html dir="rtl">` (baseline). *(no commit)*
+- [ ] 1.5 `[Haiku/low]` Optional: add mailhog on 1026/8026 through `docker-compose.override.yml` (local, not committed).
+- [ ] 1.6 `[Sonnet/medium]` Dev loop for Phases 2–5: expose the Docker Postgres on host port 5451 via the override file, `corepack enable && yarn` (detached), then `yarn dev` (detached), pointing at it. *(no commit)*
+
+## Phase 2: Register the `fa` locale (branch `feat/fa-locale`)
+- [ ] 2.1 `[Haiku/low]` Add `"fa"` to `i18n.json` targets and create `packages/i18n/locales/fa/common.json` with the nav keys translated.
+  → `feat(i18n): register fa (Persian) locale`
+- [ ] 2.2 `[Haiku/low]` Import `dayjs/locale/fa` in `packages/dayjs/locales.ts`.
+  → `feat(dayjs): add Persian locale`
+- [ ] 2.3 `[Sonnet/medium]` Load Vazirmatn (`next/font/google`, arabic subset, `--font-fa`) in `apps/web/app/layout.tsx`. Under `html[lang="fa"]` in `apps/web/styles/globals.css`, set the font stack (Vazirmatn, then Inter) and a fallback for Cal Sans headings.
+  → `feat(web): add Vazirmatn font for Persian locale`
+- [ ] 2.4 `[Sonnet/medium]` Test first: add `isRtlLocale(locale)` to `packages/lib/i18n.ts` (based on i18next `dir()`) with unit tests. Replace the `navigator.language` `isRTL()` in `apps/web/modules/calendars/weeklyview/components/verticalLines/index.tsx` with it.
+  → `test(i18n): cover isRtlLocale helper` then `fix(calendars): detect RTL from app locale instead of navigator`
+- **Verify** `[Sonnet/medium]`: choose فارسی in settings and confirm `lang="fa" dir="rtl"` and the Vazirmatn font. Run `TZ=UTC yarn vitest run packages/lib/i18n.test.ts` and a type-check (detached).
+
+## Phase 3: Full Farsi translation (branch `feat/fa-translations`)
+- [ ] 3.1 `[Sonnet/high]` Test first: `scripts/i18n/validate-locale.ts` checks key parity with `en`, `{{var}}` placeholders, `<0>…</0>`/`<1/>` Trans tags, `_one`/`_other` plurals, non-empty values, and valid JSON. It also prints a coverage report.
+  → `test(i18n): add locale validator tests` then `feat(i18n): add locale validation script`
+- [ ] 3.2 `[Opus]` Write the glossary and style guide in `docs/fa-glossary.md`: formal "شما"; رویداد = event, رزرو = booking, دسترس‌پذیری = availability, نوع رویداد = event type, میزبان = host, شرکت‌کننده = attendee. Brand names, URLs and placeholders stay untouched.
+  → `docs(i18n): add Persian glossary and style guide`
+- [ ] 3.3 `[Haiku/medium, parallel]` Split `en/common.json` into about 16 chunks of 300 keys. Each Haiku subagent translates one chunk against the glossary into `logs/fa-chunks/NN.json`, then Opus merges them. Commit in batches so the diff stays reviewable:
+  → `feat(i18n): add Persian translations (part N/4)` ×4
+- [ ] 3.4 `[Sonnet/medium]` Run the validator and fix every failure (re-run Haiku only on the failing keys).
+  → `fix(i18n): correct Persian placeholders and plurals`
+- [ ] 3.5 `[Sonnet/high]` Quality pass on high-visibility keys: nav, booker, emails, auth, onboarding. Check them against the glossary and the rendered UI.
+  → `fix(i18n): refine Persian wording for core flows`
+- **Verify**: the validator reports 0 errors and 100% coverage.
+
+## Phase 4: RTL layout, Farsi menu first (one branch and PR per surface)
+Pattern used on each surface: replace physical classes with logical ones (`ml/mr/pl/pr/left/right/text-left/border-l/rounded-l` → `ms/me/ps/pe/start/end/text-start/border-s/rounded-s`). Drop the `ltr:x rtl:y` pairs that become redundant. Mirror directional icons with `rtl:rotate-180` or `rtl:-scale-x-100`. Flip Radix `side`/`align` props using `isRtlLocale`. Keep emails, phone numbers and URLs as `dir="ltr"`.
+How the work is split per surface:
+- `[Haiku/low]` Grep report listing the physical-class hits on the surface.
+- `[Sonnet/high]` Refactor, then compare LTR and RTL screenshots (claude-in-chrome) and run the `web-design-guidelines` audit.
+- `[Opus]` `/code-review` before merging.
+
+- [ ] 4.1 Shell and Farsi menu: `SideBar`, `Shell`, `TopNav`, `NavigationItem` (tooltip side), `Navigation`, mobile nav, `useMobileMoreItems`, `user-dropdown/`, `Kbar`.
+  → `fix(shell): mirror sidebar and navigation for RTL locales`
+- [ ] 4.2 Booker: `packages/features/bookings/Booker/**` (month arrows, slots, form, phone input).
+  → `fix(booker): support RTL layout`
+- [ ] 4.3 One commit and PR per surface:
+  - `fix(event-types): support RTL layout`
+  - `fix(bookings): support RTL layout`
+  - `fix(availability): support RTL layout`
+  - `fix(settings): support RTL layout`
+- [ ] 4.4 `packages/ui/components/**`: dialog, dropdown, sheet side, toast, data-table, switch, pagination.
+  → `fix(ui): use logical properties in shared components`
+- [ ] 4.5 Weekly calendar view.
+  → `fix(calendars): support RTL in weekly view`
+- [ ] 4.6 `[Sonnet/medium]` Persian digits through `Intl.NumberFormat("fa")` in `dateTimeFormatter.ts` (test first).
+  → `feat(i18n): render Persian digits for fa locale`
+- [ ] 4.7 `[Sonnet/medium]` Add a `fa` case to `apps/web/playwright/locale.e2e.ts` (`html[dir=rtl][lang=fa]` and Farsi sidebar labels).
+  → `test(e2e): cover Persian RTL locale`
+- **Verify** each PR: detached `yarn type-check:ci --force`, `yarn biome check --write` on the changed files, relevant unit and e2e tests, and no LTR regression in the English screenshots.
+
+## Phase 5: Production image with fa and RTL
+- [ ] 5.1 `[Sonnet/medium]` Optional `DEFAULT_LOCALE=fa` env fallback in `getLocale.ts` for a Farsi-first deployment (test first).
+  → `feat(auth): allow configurable default locale`
+- [ ] 5.2 `[Sonnet/high]` Detached `docker compose build calcom`, then `up -d`.
+- [ ] 5.3 `[Sonnet/medium]` Container smoke test: log in as a fa user, check the RTL menu, make an anonymous booking with `Accept-Language: fa`, and confirm the email is in Farsi.
+- [ ] 5.4 `[Haiku/low]` Write `docs/fa-rtl.md` (setup and maintenance), then tag `fa-rtl-v1`.
+  → `docs: add Persian RTL deployment guide`
+
+## Phase 6 (later): Jalali calendar
+- `[Sonnet/high]` `fa-IR-u-ca-persian` in `dateTimeFormatter.ts` for displayed dates and emails → `feat(i18n): display Jalali dates for fa locale`
+- Booker Jalali month grid: needs a new dependency (`jalaliday`), so ask first.
+- Per-user calendar-system setting: a schema change, so ask first.
+
+---
+
+## Critical files
+`i18n.json` · `packages/i18n/locales/fa/common.json` (new) · `packages/lib/i18n.ts` · `packages/dayjs/locales.ts` · `apps/web/app/layout.tsx` · `apps/web/styles/globals.css` · `apps/web/modules/shell/**` · `packages/features/bookings/Booker/**` · `packages/ui/components/**` · `packages/lib/dateTimeFormatter.ts` · `apps/web/playwright/locale.e2e.ts` · `scripts/i18n/validate-locale.ts` (new) · `.env`, `docker-compose.override.yml` (local, not committed)
+
+## Verification summary
+- Phase 1: the app runs from the Docker image at :3000 and a booking works end to end.
+- After every step: `ai/TASKS.md` is ticked, and any new out-of-scope finding is logged in `ai/OUT_OF_SCOPE.md`.
+- Every code step: its own conventional commit; type-check, Biome and tests with `TZ=UTC`; `/code-review` per PR.
+- Phase 3: the validator reports 0 errors and 100% coverage.
+- Phase 4: the fa Playwright test passes; LTR/RTL screenshot pairs for every surface.
+- Phase 5: a smoke test against the rebuilt Docker image.
