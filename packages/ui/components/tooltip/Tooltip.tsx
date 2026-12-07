@@ -4,6 +4,35 @@ import classNames from "@calcom/ui/classNames";
 import * as TooltipPrimitive from "@radix-ui/react-tooltip";
 import React from "react";
 
+import type { TooltipSide } from "./tooltip-side";
+import { getDocumentDirection, resolveTooltipSide } from "./tooltip-side";
+
+function TooltipContent({
+  side,
+  className,
+  children,
+  ...props
+}: { side: TooltipSide } & Omit<TooltipPrimitive.TooltipContentProps, "side">) {
+  const resolvedSide = resolveTooltipSide(side, getDocumentDirection());
+
+  return (
+    <TooltipPrimitive.Content
+      {...props}
+      className={classNames(
+        "calcom-tooltip",
+        resolvedSide === "top" && "-mt-7",
+        resolvedSide === "left" && "mr-2",
+        resolvedSide === "right" && "ml-2",
+        "bg-inverted text-inverted relative z-50 rounded-sm px-2 py-1 text-xs font-semibold shadow-lg",
+        className && `${className}`
+      )}
+      side={resolvedSide}
+      align="center">
+      {children}
+    </TooltipPrimitive.Content>
+  );
+}
+
 export function Tooltip({
   children,
   content,
@@ -19,24 +48,13 @@ export function Tooltip({
   delayDuration?: number;
   open?: boolean;
   defaultOpen?: boolean;
-  side?: "top" | "right" | "bottom" | "left";
+  side?: TooltipSide;
   onOpenChange?: (open: boolean) => void;
-} & TooltipPrimitive.TooltipContentProps) {
+} & Omit<TooltipPrimitive.TooltipContentProps, "side">) {
   const Content = (
-    <TooltipPrimitive.Content
-      {...props}
-      className={classNames(
-        "calcom-tooltip",
-        side === "top" && "-mt-7",
-        side === "left" && "mr-2",
-        side === "right" && "ml-2",
-        "bg-inverted text-inverted relative z-50 rounded-sm px-2 py-1 text-xs font-semibold shadow-lg",
-        props.className && `${props.className}`
-      )}
-      side={side}
-      align="center">
+    <TooltipContent side={side} {...props}>
       {content}
-    </TooltipPrimitive.Content>
+    </TooltipContent>
   );
 
   if (content === undefined || content === null || content === "") return <>{children}</>;

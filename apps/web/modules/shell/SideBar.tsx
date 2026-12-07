@@ -2,7 +2,6 @@ import { ENABLE_PROFILE_SWITCHER, IS_VISUAL_REGRESSION_TESTING, WEBAPP_URL } fro
 import { getPlaceholderAvatar } from "@calcom/lib/defaultAvatarImage";
 import { useIsStandalone } from "@calcom/lib/hooks/useIsStandalone";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
-import { isRtlLocale } from "@calcom/lib/isRtlLocale";
 import classNames from "@calcom/ui/classNames";
 import { Avatar } from "@calcom/ui/components/avatar";
 import { Credits } from "@calcom/ui/components/credits";
@@ -43,8 +42,7 @@ export function SideBarContainer({ bannersHeight }: SideBarContainerProps) {
 }
 
 export function SideBar({ bannersHeight, user }: SideBarProps) {
-  const { t, i18n, isLocaleReady } = useLocale();
-  const inlineEndSide = isRtlLocale(i18n.language) ? "left" : "right";
+  const { t, isLocaleReady } = useLocale();
 
   const publicPageUrl = `${WEBAPP_URL}/${user?.orgAwareUsername}`;
 
@@ -124,7 +122,7 @@ export function SideBar({ bannersHeight, user }: SideBarProps) {
 
         <div className="md:px-2 md:pb-4 lg:p-0">
           {bottomNavItems.map((item, index) => (
-            <Tooltip side={inlineEndSide} content={t(item.name)} className="lg:hidden" key={item.name}>
+            <Tooltip side="inline-end" content={t(item.name)} className="lg:hidden" key={item.name}>
               <ButtonOrLink
                 id={item.name}
                 href={item.href || undefined}
