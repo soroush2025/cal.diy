@@ -2,6 +2,7 @@ import { useMemo } from "react";
 
 import dayjs from "@calcom/dayjs";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
+import { localizeDigits, resolveIntlLocale } from "@calcom/lib/intlLocale";
 import { Button } from "@calcom/ui/components/button";
 import { ButtonGroup } from "@calcom/ui/components/buttonGroup";
 
@@ -30,15 +31,16 @@ export function TroubleshooterHeader({ extraDays, isMobile }: { extraDays: numbe
   const isSameYear = () => {
     return selectedDate.format("YYYY") === endDate.format("YYYY");
   };
-  const formattedMonth = new Intl.DateTimeFormat(i18n.language, { month: "short" });
+  const digits = (text: string) => localizeDigits(text, i18n.language);
+  const formattedMonth = new Intl.DateTimeFormat(resolveIntlLocale(i18n.language), { month: "short" });
   const FormattedSelectedDateRange = () => {
     return (
       <h3 className="min-w-[150px] text-base font-semibold leading-4">
-        {formattedMonth.format(selectedDate.toDate())} {selectedDate.format("D")}
-        {!isSameYear() && <span className="text-subtle">, {selectedDate.format("YYYY")} </span>}-{" "}
-        {!isSameMonth() && formattedMonth.format(endDate.toDate())} {endDate.format("D")},{" "}
+        {formattedMonth.format(selectedDate.toDate())} {digits(selectedDate.format("D"))}
+        {!isSameYear() && <span className="text-subtle">, {digits(selectedDate.format("YYYY"))} </span>}-{" "}
+        {!isSameMonth() && formattedMonth.format(endDate.toDate())} {digits(endDate.format("D"))},{" "}
         <span className="text-subtle">
-          {isSameYear() ? selectedDate.format("YYYY") : endDate.format("YYYY")}
+          {digits(isSameYear() ? selectedDate.format("YYYY") : endDate.format("YYYY"))}
         </span>
       </h3>
     );
