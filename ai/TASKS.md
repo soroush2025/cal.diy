@@ -72,8 +72,9 @@ How the work is split per surface:
 - `[Sonnet/high]` Refactor, then compare LTR and RTL screenshots (claude-in-chrome) and run the `web-design-guidelines` audit.
 - `[Opus]` `/code-review` before merging.
 
-- [ ] 4.1 Shell and Farsi menu: `SideBar`, `Shell`, `TopNav`, `NavigationItem` (tooltip side), `Navigation`, mobile nav, `useMobileMoreItems`, `user-dropdown/`, `Kbar`.
+- [x] 4.1 Shell and Farsi menu: `SideBar`, `Shell`, `TopNav`, `NavigationItem` (tooltip side), `Navigation`, mobile nav, `useMobileMoreItems`, `user-dropdown/`, `Kbar`.
   → `fix(shell): mirror sidebar and navigation for RTL locales`
+  - _Done 2026-12-07 (`664593c951`, `d30cd5ee99`, merged). Type-check, the 8 shell tests and the validator pass; `/code-review` found no issues. Screenshots are in `logs/screens/4.1/`._
 - [ ] 4.2 Booker: `packages/features/bookings/Booker/**` (month arrows, slots, form, phone input).
   → `fix(booker): support RTL layout`
 - [ ] 4.3 One commit and PR per surface:
@@ -81,7 +82,7 @@ How the work is split per surface:
   - `fix(bookings): support RTL layout`
   - `fix(availability): support RTL layout`
   - `fix(settings): support RTL layout`
-- [ ] 4.4 `packages/ui/components/**`: dialog, dropdown, sheet side, toast, data-table, switch, pagination.
+- [ ] 4.4 `packages/ui/components/**`: also make `Tooltip` take logical `side` values (inline-start/inline-end, `ms-2`/`me-2`) and remove the 3 hand-written `isRtlLocale` side flips in SideBar, NavigationItem and Kbar; add `iconClassName` to `Button` (or auto-flip arrow/chevron icons in RTL). Original scope:: dialog, dropdown, sheet side, toast, data-table, switch, pagination.
   → `fix(ui): use logical properties in shared components`
 - [ ] 4.5 Weekly calendar view.
   → `fix(calendars): support RTL in weekly view`
