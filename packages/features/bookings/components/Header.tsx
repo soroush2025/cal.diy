@@ -99,7 +99,7 @@ export function Header({
     return selectedDate.format("YYYY") === endDate.format("YYYY");
   };
   const formatMonthLabel = (date: Date) =>
-    formatDateTime(date, { locale: i18n.language ?? "en", month: "short" });
+    formatDateTime(date, { locale: i18n.language ?? "en", month: "short", calendar: "gregory" });
   const FormattedSelectedDateRange = () => {
     return (
       <h3 className="min-w-[150px] text-base font-semibold leading-4">
@@ -114,8 +114,8 @@ export function Header({
   };
 
   return (
-    <div className="border-default relative z-10 flex border-b px-5 py-4 ltr:border-l rtl:border-r">
-      <div className="flex items-center gap-5 rtl:grow">
+    <div className="border-default relative z-10 flex border-b border-s px-5 py-4">
+      <div className="flex items-center gap-5">
         <FormattedSelectedDateRange />
         <ButtonGroup>
           <Button
@@ -136,7 +136,7 @@ export function Header({
           />
           {selectedDateMin3DaysDifference && (
             <Button
-              className="capitalize ltr:ml-2 rtl:mr-2"
+              className="capitalize ms-2"
               color="secondary"
               onClick={() => {
                 const selectedDate = (isCalendarView ? today.startOf("week") : today).format("YYYY-MM-DD");
@@ -147,10 +147,10 @@ export function Header({
           )}
         </ButtonGroup>
       </div>
-      <div className="ml-auto flex gap-2">
+      <div className="ms-auto flex gap-2">
         {renderOverlay?.()}
         <TimeFormatToggle />
-        <div className="fixed top-4 ltr:right-4 rtl:left-4">
+        <div className="fixed top-4 end-4">
           <LayoutToggleWithData
             layout={layout}
             enabledLayouts={enabledLayouts}

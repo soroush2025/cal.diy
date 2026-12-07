@@ -7,6 +7,7 @@ import { useEmbedStyles } from "@calcom/embed-core/embed-iframe";
 import { useBookerStoreContext } from "@calcom/features/bookings/Booker/BookerStoreProvider";
 import { getAvailableDatesInMonth } from "@calcom/features/calendars/lib/getAvailableDatesInMonth";
 import type { Slots } from "@calcom/features/calendars/lib/types";
+import { formatDateTime } from "@calcom/lib/dateTimeFormatter";
 import { daysInMonth, yyyymmdd } from "@calcom/lib/dayjs";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
 import { weekdayNames } from "@calcom/lib/weekday";
@@ -75,7 +76,9 @@ const Day = ({
   showMonthTooltip?: boolean;
   isFirstDayOfNextMonth?: boolean;
 }) => {
-  const { t } = useLocale();
+  const { t, i18n } = useLocale();
+  const formatMonthName = (month: "long" | "short") =>
+    formatDateTime(date.toDate(), { locale: i18n.language ?? "en", month, calendar: "gregory" });
   const enabledDateButtonEmbedStyles = useEmbedStyles("enabledDateButton");
   const disabledDateButtonEmbedStyles = useEmbedStyles("disabledDateButton");
 
@@ -114,7 +117,7 @@ const Day = ({
   );
 
   const content = showMonthTooltip ? (
-    <Tooltip content={date.format("MMMM")}>{buttonContent}</Tooltip>
+    <Tooltip content={formatMonthName("long")}>{buttonContent}</Tooltip>
   ) : (
     buttonContent
   );
@@ -133,7 +136,7 @@ const Day = ({
             lineHeight: "13px",
             padding: disabled ? "0 3px" : "3px 3px 3px 4px",
           }}>
-          {date.format("MMM")}
+          {formatMonthName("short")}
         </div>
       )}
       {content}
@@ -407,7 +410,7 @@ const DatePicker = ({
     }
   };
   const month = browsingDate
-    ? new Intl.DateTimeFormat(i18n.language, { month: "long" }).format(
+    ? new Intl.DateTimeFormat(i18n.language, { month: "long", calendar: "gregory" }).format(
         new Date(browsingDate.year(), browsingDate.month())
       )
     : null;
