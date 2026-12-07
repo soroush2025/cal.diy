@@ -51,7 +51,7 @@ Out-of-scope findings go to [OUT_OF_SCOPE.md](OUT_OF_SCOPE.md).
   → `test(i18n): cover isRtlLocale helper` then `fix(calendars): detect RTL from app locale instead of navigator`
 - **Verify** `[Sonnet/medium]`: choose فارسی in settings and confirm `lang="fa" dir="rtl"` and the Vazirmatn font. Run `TZ=UTC yarn vitest run packages/lib/i18n.test.ts` and a type-check (detached).
 
-## Phase 3: Full Farsi translation (branch `feat/fa-translations`)
+## Phase 3: Full Farsi translation (branch `feat/fa-translations`) ✅ 2026-12-07
 - [x] 3.1 `[Sonnet/high]` Test first: `scripts/i18n/validate-locale.ts` checks key parity with `en`, `{{var}}` placeholders, `<0>…</0>`/`<1/>` Trans tags, `_one`/`_other` plurals, non-empty values, and valid JSON. It also prints a coverage report.
   → `test(i18n): add locale validator tests` then `feat(i18n): add locale validation script`
 - [x] 3.2 `[Opus]` Write the glossary and style guide in `docs/fa-glossary.md`: formal "شما"; رویداد = event, رزرو = booking, دسترس‌پذیری = availability, نوع رویداد = event type, میزبان = host, شرکت‌کننده = attendee. Brand names, URLs and placeholders stay untouched.
@@ -59,9 +59,9 @@ Out-of-scope findings go to [OUT_OF_SCOPE.md](OUT_OF_SCOPE.md).
 - [x] 3.3 `[Haiku/medium, parallel]` Split `en/common.json` into about 16 chunks of 300 keys. Each Haiku subagent translates one chunk against the glossary into `logs/fa-chunks/NN.json`, then Opus merges them. Commit in batches so the diff stays reviewable:
   → `feat(i18n): add Persian translations (part N/4)` ×4
   - _Done 2026-12-07 as one commit `feat(i18n): add full Persian translation`, because it is a single data file. Cross-chunk term fixes and the ZWNJ cleanup were applied at merge, with 0 token mismatches. Reviewer notes are in `logs/fa-chunks/review-notes.md`._
-- [ ] 3.4 `[Sonnet/medium]` Run the validator and fix every failure (re-run Haiku only on the failing keys).
+- [x] 3.4 `[Sonnet/medium]` Run the validator and fix every failure (re-run Haiku only on the failing keys).
   → `fix(i18n): correct Persian placeholders and plurals`
-- [ ] 3.5 `[Sonnet/high]` Quality pass on high-visibility keys: nav, booker, emails, auth, onboarding. Check them against the glossary and the rendered UI.
+- [x] 3.5 `[Sonnet/high]` Quality pass on high-visibility keys: nav, booker, emails, auth, onboarding. Check them against the glossary and the rendered UI.
   → `fix(i18n): refine Persian wording for core flows`
 - **Verify**: the validator reports 0 errors and 100% coverage.
 
