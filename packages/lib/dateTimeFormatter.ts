@@ -9,6 +9,7 @@ interface DateTimeFormatOptions {
   timeStyle?: DateTimeStyle;
   month?: "numeric" | "2-digit" | "long" | "short" | "narrow";
   hour12?: boolean;
+  calendar?: "gregory";
 }
 
 const MAX_FORMATTER_CACHE = 1000;
@@ -52,13 +53,14 @@ function getFormatter(locale: string, options: Intl.DateTimeFormatOptions): Intl
 }
 
 function buildIntlOptions(options: DateTimeFormatOptions, includeMonth = true): Intl.DateTimeFormatOptions {
-  const { timeZone, dateStyle, timeStyle, month, hour12 } = options;
+  const { timeZone, dateStyle, timeStyle, month, hour12, calendar } = options;
   return {
     ...(timeZone && { timeZone }),
     ...(dateStyle && { dateStyle }),
     ...(timeStyle && { timeStyle }),
     ...(includeMonth && month && { month }),
     ...(hour12 !== undefined && { hour12 }),
+    ...(calendar && { calendar }),
   };
 }
 

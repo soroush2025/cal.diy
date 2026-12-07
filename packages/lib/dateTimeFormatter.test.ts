@@ -338,4 +338,23 @@ describe("dateTimeFormatter", () => {
       expect(result).toContain("2"); // December 2nd
     });
   });
+  describe("calendar option", () => {
+    const date = new Date("2026-12-08T12:00:00Z");
+
+    it("keeps the Gregorian month name for locales that default to the Persian calendar", () => {
+      const defaultMonth = formatDateTime(date, { locale: "fa", month: "long" });
+      const gregorianMonth = formatDateTime(date, { locale: "fa", month: "long", calendar: "gregory" });
+
+      expect(gregorianMonth).not.toBe(defaultMonth);
+      expect(gregorianMonth).toBe(
+        new Intl.DateTimeFormat("fa", { month: "long", calendar: "gregory" }).format(date)
+      );
+    });
+
+    it("does not change the output for Gregorian locales", () => {
+      expect(formatDateTime(date, { locale: "en", month: "long", calendar: "gregory" })).toBe(
+        formatDateTime(date, { locale: "en", month: "long" })
+      );
+    });
+  });
 });

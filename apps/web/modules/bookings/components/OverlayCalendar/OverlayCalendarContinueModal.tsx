@@ -54,7 +54,7 @@ export function OverlayCalendarContinueModal(props: IOverlayCalendarContinueModa
                     props.onContinue(provider);
                   }}
                   className="gap w-full items-center justify-center font-semibold"
-                  CustomStartIcon={<img className="mr-2 size-4" src={icon} alt="" />}>
+                  CustomStartIcon={<img className="me-2 size-4" src={icon} alt="" />}>
                   {t("continue_with", { appName: name })}
                 </Button>
               );

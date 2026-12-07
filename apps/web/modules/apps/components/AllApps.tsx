@@ -15,6 +15,17 @@ import { ChevronLeftIcon, ChevronRightIcon } from "@coss/ui/icons";
 
 import { AppCard } from "./AppCard";
 
+// scrollLeft is 0 at the inline start and goes negative towards the end in RTL, so the
+// physical (left/right) distances have to be derived from the computed direction.
+function getScrollableDistances(element: HTMLElement) {
+  const { scrollLeft, scrollWidth, clientWidth } = element;
+  const isRtl = getComputedStyle(element).direction === "rtl";
+  const maxScroll = scrollWidth - clientWidth;
+  return isRtl
+    ? { left: maxScroll + scrollLeft, right: -scrollLeft }
+    : { left: scrollLeft, right: maxScroll - scrollLeft };
+}
+
 export function useShouldShowArrows() {
   const ref = useRef<HTMLUListElement>(null);
   const [showArrowScroll, setShowArrowScroll] = useState({
@@ -25,21 +36,19 @@ export function useShouldShowArrows() {
   useEffect(() => {
     const appCategoryList = ref.current;
     if (appCategoryList) {
-      const isAtStart = appCategoryList.scrollLeft <= 0;
-      const isAtEnd = appCategoryList.scrollWidth <= appCategoryList.clientWidth + appCategoryList.scrollLeft;
+      const distances = getScrollableDistances(appCategoryList);
       setShowArrowScroll({
-        left: !isAtStart,
-        right: !isAtEnd,
+        left: distances.left > 0,
+        right: distances.right > 0,
       });
     }
   }, [ref.current?.scrollWidth, ref.current?.clientWidth]);
 
   const calculateScroll = (e: UIEvent<HTMLUListElement>) => {
-    const target = e.currentTarget;
-    const isAtEnd = target.scrollWidth <= target.clientWidth + target.scrollLeft + 1;
+    const distances = getScrollableDistances(e.currentTarget);
     setShowArrowScroll({
-      left: target.scrollLeft > 0,
-      right: !isAtEnd,
+      left: distances.left > 0,
+      right: distances.right > 1,
     });
   };
 
