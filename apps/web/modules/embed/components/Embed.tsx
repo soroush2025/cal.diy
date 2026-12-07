@@ -1056,7 +1056,7 @@ const EmbedTypeCodeAndPreviewDialogContent = ({
                       className={classNames(
                         "mt-4 flex items-center justify-start",
                         embedType === "floating-popup"
-                          ? "text-emphasis space-x-2 rtl:space-x-reverse"
+                          ? "text-emphasis space-x-2"
                           : "hidden"
                       )}>
                       <Switch
@@ -1199,7 +1199,7 @@ const EmbedTypeCodeAndPreviewDialogContent = ({
                       {/* Conditionally render Hide Details Switch only if NOT Atom embed AND not disabled by prop */}
                       {!eventTypeHideOptionDisabled &&
                       embedParams.embedTabName !== EmbedTabName.ATOM_REACT ? (
-                        <div className="mb-6 flex items-center justify-start space-x-2 rtl:space-x-reverse">
+                        <div className="mb-6 flex items-center justify-start space-x-2">
                           <Switch
                             checked={previewState.hideEventTypeDetails}
                             onCheckedChange={(checked) => {

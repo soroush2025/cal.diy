@@ -86,7 +86,7 @@ function SkeletonItem() {
           <SkeletonText className="h-5 w-32" />
         </div>
         <div className="">
-          <ul className="mt-2 flex space-x-4 rtl:space-x-reverse ">
+          <ul className="mt-2 flex space-x-4 ">
             <li className="flex items-center whitespace-nowrap">
               <ClockIcon className="text-subtle mr-1.5 mt-0.5 inline h-4 w-4" />
               <SkeletonText className="h-4 w-12" />

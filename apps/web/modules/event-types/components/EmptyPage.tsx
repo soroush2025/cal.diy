@@ -4,16 +4,16 @@ const SkeletonEventType = () => {
   return (
     <div className="bg-default dark:bg-cal-muted h-24 w-full">
       <div className="p-5">
-        <div className="flex space-x-2 rtl:space-x-reverse">
+        <div className="flex space-x-2">
           <div className="bg-subtle dark:bg-default h-2 w-1/6 rounded-md" />
           <div className="bg-subtle dark:bg-default h-2 w-1/6 rounded-md" />
         </div>
-        <div className="flex space-x-2 py-2 rtl:space-x-reverse">
+        <div className="flex space-x-2 py-2">
           <div className="bg-subtle dark:bg-default h-2 w-1/12 rounded-md" />
           <div className="bg-subtle dark:bg-default h-2 w-1/6 rounded-md" />
           <div className="bg-subtle dark:bg-default h-2 w-1/12 rounded-md" />
         </div>
-        <div className="flex space-x-2 py-1 rtl:space-x-reverse">
+        <div className="flex space-x-2 py-1">
           <div className="bg-subtle dark:bg-default h-6 w-1/6 rounded-md" />
           <div className="bg-subtle dark:bg-default h-6 w-1/6 rounded-md" />
         </div>
