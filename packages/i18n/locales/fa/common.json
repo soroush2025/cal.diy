@@ -4748,5 +4748,7 @@
   "user_updated_successfully": "کاربر با موفقیت به‌روزرسانی شد.",
   "error_updating_user": "هنگام به‌روزرسانی این کاربر خطایی رخ داد.",
   "please_reschedule": "لطفاً زمان‌بندی مجدد کنید.",
+  "switch_to": "تغییر به",
+  "nameless_user": "کاربر بدون نام",
   "ADD_NEW_STRINGS_ABOVE_THIS_LINE_TO_PREVENT_MERGE_CONFLICTS": "↑↑↑↑↑↑↑↑↑↑↑↑↑ رشته‌های جدید خود را بالای این خط اضافه کنید ↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑"
 }
