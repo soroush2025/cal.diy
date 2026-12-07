@@ -32,8 +32,9 @@ Out-of-scope findings go to [OUT_OF_SCOPE.md](OUT_OF_SCOPE.md).
 
 ## Phase 1: Bring up the Docker production stack
 - [x] 1.1 `[Sonnet/medium]` `cp .env.example .env`. Generate `NEXTAUTH_SECRET` and `CALENDSO_ENCRYPTION_KEY`. Set `POSTGRES_USER/PASSWORD/DB`, `DATABASE_HOST=database:5432`, `DATABASE_URL`, `NEXT_PUBLIC_WEBAPP_URL=http://localhost:3000`, `NEXTAUTH_URL`, `CALCOM_TELEMETRY_DISABLED=1`, `NEXT_PUBLIC_LICENSE_CONSENT=agree`, and `REDIS_PORT=6380` (to avoid the bozorgrah clash). `cp .env.appStore.example .env.appStore`. *(no commit: .env is never committed)*
-- [ ] 1.2 `[Sonnet/high]` Check free RAM (the build needs about 6 GB), then run a detached `docker compose build calcom` writing to `logs/docker-build.log`, and fix any build errors. *(no commit unless a fix is needed: `fix(docker): …`)*
-- [ ] 1.3 `[Haiku/low]` `docker compose up -d database calcom` (skip `calcom-api` and `studio`), then watch the logs until Next reports it is ready. *(no commit)*
+- [x] 1.2 `[Sonnet/high]` Check free RAM (the build needs about 6 GB), then run a detached `docker compose build calcom` writing to `logs/docker-build.log`, and fix any build errors. *(no commit unless a fix is needed: `fix(docker): …`)*
+- [x] 1.3 `[Haiku/low]` `docker compose up -d database calcom` (skip `calcom-api` and `studio`), then watch the logs until Next reports it is ready. *(no commit)*
+  - _Done 2026-12-07: the image is 7.48 GB. The build cache (about 20 GB, all from this build) was pruned because free disk hit 3.7 GB. The app redirects to `/auth/setup`. Reach it with `curl --noproxy '*'`, because the shell's `http_proxy` sends localhost through privoxy and returns 502._
 - [ ] 1.4 `[Sonnet/medium]` Run the setup wizard in the browser (claude-in-chrome), create an admin and an event type, make a test booking, and confirm Arabic flips `<html dir="rtl">` (baseline). *(no commit)*
 - [ ] 1.5 `[Haiku/low]` Optional: add mailhog on 1026/8026 through `docker-compose.override.yml` (local, not committed).
 - [ ] 1.6 `[Sonnet/medium]` Dev loop for Phases 2–5: expose the Docker Postgres on host port 5451 via the override file, `corepack enable && yarn` (detached), then `yarn dev` (detached), pointing at it. *(no commit)*
