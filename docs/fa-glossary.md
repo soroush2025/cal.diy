@@ -117,6 +117,15 @@ This guide is binding for every string in `packages/i18n/locales/fa/common.json`
 | title | عنوان | |
 | name | نام | |
 | optional / required | اختیاری / الزامی | |
+| secret (webhook/API) | کلید مخفی | |
+| slug | نشانی کوتاه (slug) | |
+| 2FA | احراز هویت دومرحله‌ای | not abbreviated |
+| compliance | انطباق | |
+| feature opt-in | قابلیت‌های آزمایشی | |
+| dashboard | داشبورد | |
+| push notifications | اعلان‌های فوری | |
+| AM / PM | ق.ظ / ب.ظ | |
+| m / h (short duration units) | دقیقه / ساعت | Spell them out; one-letter forms are ambiguous in Persian |
 
 ## Process
 1. Translate in chunks against this file.
