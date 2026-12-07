@@ -1,4 +1,5 @@
 import { ENABLE_PROFILE_SWITCHER } from "@calcom/lib/constants";
+import { useLocale } from "@calcom/lib/hooks/useLocale";
 import { useRefreshData } from "@calcom/lib/hooks/useRefreshData";
 import { trpc } from "@calcom/trpc/react";
 import classNames from "@calcom/ui/classNames";
@@ -16,6 +17,7 @@ import { useSession } from "next-auth/react";
 import { useState } from "react";
 
 export function ProfileDropdown() {
+  const { t } = useLocale();
   const { update, data: sessionData } = useSession();
   const { data } = trpc.viewer.me.get.useQuery();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -70,7 +72,7 @@ export function ProfileDropdown() {
           }}
           className="min-w-56 hariom group overflow-hidden rounded-md">
           <DropdownMenuItem className="p-3 uppercase">
-            <span>Switch to</span>
+            <span>{t("switch_to")}</span>
           </DropdownMenuItem>
           {options.map((option) => {
             const isSelected = currentOption.value === option.value;
