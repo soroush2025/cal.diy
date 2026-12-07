@@ -8,6 +8,7 @@ import { formatToLocalizedTimezone } from "@calcom/lib/dayjs";
 import { getPlaceholderAvatar } from "@calcom/lib/defaultAvatarImage";
 import { getUserAvatarUrl } from "@calcom/lib/getAvatarUrl";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
+import { localizeDigits } from "@calcom/lib/intlLocale";
 import { getEveryFreqFor } from "@calcom/lib/recurringStrings";
 import { BookingStatus } from "@calcom/prisma/enums";
 import {
@@ -554,9 +555,9 @@ function DisplayTimestamp({
 
   return (
     <>
-      <span>{start.format("dddd, MMMM D, YYYY")}</span>
+      <span>{localizeDigits(start.locale(language).format("dddd, MMMM D, YYYY"), language)}</span>
       <span>
-        {start.format("h:mma")} - {end.format("h:mma")} ({localizedTimezone})
+        {localizeDigits(`${start.format("h:mma")} - ${end.format("h:mma")}`, language)} ({localizedTimezone})
       </span>
     </>
   );
