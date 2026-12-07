@@ -341,19 +341,68 @@ describe("dateTimeFormatter", () => {
   describe("calendar option", () => {
     const date = new Date("2026-12-08T12:00:00Z");
 
-    it("keeps the Gregorian month name for locales that default to the Persian calendar", () => {
+    it("renders fa in the Gregorian calendar by default", () => {
       const defaultMonth = formatDateTime(date, { locale: "fa", month: "long" });
-      const gregorianMonth = formatDateTime(date, { locale: "fa", month: "long", calendar: "gregory" });
 
-      expect(gregorianMonth).not.toBe(defaultMonth);
-      expect(gregorianMonth).toBe(
+      expect(defaultMonth).toBe("دسامبر");
+      expect(defaultMonth).toBe(
         new Intl.DateTimeFormat("fa", { month: "long", calendar: "gregory" }).format(date)
       );
+    });
+
+    it("lets an explicit calendar win over the fa default", () => {
+      expect(formatDateTime(date, { locale: "fa", month: "long", calendar: "gregory" })).toBe("دسامبر");
     });
 
     it("does not change the output for Gregorian locales", () => {
       expect(formatDateTime(date, { locale: "en", month: "long", calendar: "gregory" })).toBe(
         formatDateTime(date, { locale: "en", month: "long" })
+      );
+    });
+  });
+
+  describe("fa locale", () => {
+    const date = new Date("2026-12-08T10:30:00Z");
+
+    it("formats full dates in the Gregorian calendar with Persian digits", () => {
+      const result = formatDateTime(date, { locale: "fa", timeZone: "UTC", dateStyle: "full" });
+
+      expect(result).toContain("دسامبر");
+      expect(result).toContain("۸");
+      expect(result).toContain("۲۰۲۶");
+      expect(result).not.toContain("آذر");
+      expect(result).not.toMatch(/[0-9]/);
+    });
+
+    it("formats fa-IR the same way", () => {
+      expect(formatDateTime(date, { locale: "fa-IR", timeZone: "UTC", dateStyle: "long" })).toBe(
+        formatDateTime(date, { locale: "fa", timeZone: "UTC", dateStyle: "long" })
+      );
+    });
+
+    it("formats times with Persian digits", () => {
+      expect(formatDateTime(date, { locale: "fa", timeZone: "UTC", timeStyle: "short" })).toBe("۱۰:۳۰");
+    });
+
+    it("formats date ranges in the Gregorian calendar", () => {
+      const end = new Date("2026-12-08T11:00:00Z");
+      const result = formatDateTimeRange(date, end, { locale: "fa", timeZone: "UTC", dateStyle: "full" });
+
+      expect(result).toContain("دسامبر");
+      expect(result).not.toContain("آذر");
+    });
+
+    it("keeps ar output unchanged", () => {
+      const options = { timeZone: "UTC", dateStyle: "full" } as const;
+
+      expect(formatDateTime(date, { locale: "ar", ...options })).toBe(
+        new Intl.DateTimeFormat("ar", options).format(date)
+      );
+    });
+
+    it("keeps en output unchanged", () => {
+      expect(formatDateTime(date, { locale: "en", timeZone: "UTC", dateStyle: "long" })).toBe(
+        "December 8, 2026"
       );
     });
   });
