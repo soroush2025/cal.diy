@@ -7,7 +7,7 @@ import { validateLocale } from "../validateLocale";
 const MAX_ISSUES_PER_KIND = 50;
 const LOCALES_DIR = path.resolve(__dirname, "..", "locales");
 const USAGE =
-  "Usage: ts-node --transpile-only packages/i18n/scripts/validate-locale.ts <locale> [--no-strict] [--json <file>]";
+  "Usage: npx ts-node --transpile-only packages/i18n/scripts/validate-locale.ts <locale> [--no-strict] [--json <file>]";
 
 type CliArgs = { locale: string; strict: boolean; jsonPath: string | null };
 

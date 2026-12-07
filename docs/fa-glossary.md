@@ -129,5 +129,5 @@ This guide is binding for every string in `packages/i18n/locales/fa/common.json`
 
 ## Process
 1. Translate in chunks against this file.
-2. Run `scripts/i18n/validate-locale.ts fa` and fix every error.
+2. Run `npx ts-node --transpile-only packages/i18n/scripts/validate-locale.ts fa` and fix every error.
 3. Review the high-visibility areas by hand: nav, booker, emails, auth, onboarding.
