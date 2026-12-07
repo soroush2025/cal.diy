@@ -4750,5 +4750,9 @@
   "please_reschedule": "Please reschedule.",
   "switch_to": "Switch to",
   "nameless_user": "Nameless User",
+  "view_previous_day": "View previous day",
+  "view_next_day": "View next day",
+  "feedback_submitted_thank_you": "Thank you, feedback submitted",
+  "feedback_next_time_placeholder": "Next time I would like to ...",
   "ADD_NEW_STRINGS_ABOVE_THIS_LINE_TO_PREVENT_MERGE_CONFLICTS": "↑↑↑↑↑↑↑↑↑↑↑↑↑ Add your new strings above here ↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑"
 }

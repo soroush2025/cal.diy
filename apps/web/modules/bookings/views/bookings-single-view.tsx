@@ -214,7 +214,7 @@ export default function Success(props: PageProps) {
   const mutation = trpc.viewer.public.submitRating.useMutation({
     onSuccess: async () => {
       setIsFeedbackSubmitted(true);
-      showToast("Thank you, feedback submitted", "success");
+      showToast(t("feedback_submitted_thank_you"), "success");
     },
     onError: (err) => {
       showToast(err.message, "error");
@@ -223,7 +223,7 @@ export default function Success(props: PageProps) {
 
   const hostNoShowMutation = trpc.viewer.public.markHostAsNoShow.useMutation({
     onSuccess: async () => {
-      showToast("Thank you, feedback submitted", "success");
+      showToast(t("feedback_submitted_thank_you"), "success");
     },
     onError: (err) => {
       showToast(err.message, "error");
@@ -1113,7 +1113,7 @@ export default function Success(props: PageProps) {
                       <TextArea
                         id="comment"
                         name="comment"
-                        placeholder="Next time I would like to ..."
+                        placeholder={t("feedback_next_time_placeholder")}
                         rows={3}
                         disabled={isFeedbackSubmitted}
                         onChange={(event) => setComment(event.target.value)}
