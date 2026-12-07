@@ -9,6 +9,7 @@ import classNames from "@calcom/ui/classNames";
 import { Icon } from "../icon/Icon";
 import type { IconName } from "../icon/Icon";
 import { Tooltip } from "../tooltip/Tooltip";
+import { mirrorInRtl } from "./directional-icons";
 
 type InferredVariantProps = VariantProps<typeof buttonClasses>;
 
@@ -256,7 +257,13 @@ export const Button = forwardRef<HTMLAnchorElement | HTMLButtonElement, ButtonPr
           <>
             {variant === "fab" ? (
               <>
-                <Icon name={StartIcon} className="hidden h-4 w-4 shrink-0 stroke-[1.5px]  md:inline-flex" />
+                <Icon
+                  name={StartIcon}
+                  className={classNames(
+                    "hidden h-4 w-4 shrink-0 stroke-[1.5px]  md:inline-flex",
+                    mirrorInRtl(StartIcon)
+                  )}
+                />
                 <Icon name="plus" data-testid="plus" className="inline h-6 w-6 shrink-0 md:hidden" />
               </>
             ) : (
@@ -267,6 +274,7 @@ export const Button = forwardRef<HTMLAnchorElement | HTMLButtonElement, ButtonPr
                   "shrink-0",
                   loading ? "invisible" : "visible",
                   "button-icon group-[:not(div):active]:translate-y-[0.5px]",
+                  mirrorInRtl(StartIcon),
                   variant === "icon" && "h-4 w-4",
                   variant === "button" && "h-4 w-4 stroke-[1.5px] "
                 )}
@@ -306,7 +314,13 @@ export const Button = forwardRef<HTMLAnchorElement | HTMLButtonElement, ButtonPr
         <>
           {variant === "fab" ? (
             <>
-              <Icon name={EndIcon} className="hidden h-4 w-4 shrink-0 stroke-[1.5px] md:inline-flex" />
+              <Icon
+                name={EndIcon}
+                className={classNames(
+                  "hidden h-4 w-4 shrink-0 stroke-[1.5px] md:inline-flex",
+                  mirrorInRtl(EndIcon)
+                )}
+              />
               <Icon name="plus" data-testid="plus" className="inline h-6 w-6 shrink-0 md:hidden" />
             </>
           ) : (
@@ -316,6 +330,7 @@ export const Button = forwardRef<HTMLAnchorElement | HTMLButtonElement, ButtonPr
                 "shrink-0",
                 loading ? "invisible" : "visible",
                 "group-[:not(div):active]:translate-y-[0.5px]",
+                mirrorInRtl(EndIcon),
                 variant === "icon" && "h-4 w-4",
                 variant === "button" && "h-4 w-4 stroke-[1.5px] "
               )}

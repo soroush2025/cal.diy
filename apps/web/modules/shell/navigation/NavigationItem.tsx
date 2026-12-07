@@ -1,6 +1,5 @@
 import { useLocale } from "@calcom/lib/hooks/useLocale";
 import useMediaQuery from "@calcom/lib/hooks/useMediaQuery";
-import { isRtlLocale } from "@calcom/lib/isRtlLocale";
 import { sessionStorage } from "@calcom/lib/webstorage";
 import classNames from "@calcom/ui/classNames";
 import { Badge } from "@calcom/ui/components/badge";
@@ -74,8 +73,7 @@ export const NavigationItem: React.FC<{
   isChild?: boolean;
 }> = (props) => {
   const { item, isChild } = props;
-  const { t, i18n, isLocaleReady } = useLocale();
-  const inlineEndSide = isRtlLocale(i18n.language) ? "left" : "right";
+  const { t, isLocaleReady } = useLocale();
   const pathname = usePathname();
   const isCurrent: NavigationItemType["isCurrent"] = item.isCurrent || defaultIsCurrent;
   const current = isCurrent({ isChild: !!isChild, item, pathname });
@@ -98,7 +96,7 @@ export const NavigationItem: React.FC<{
     <Fragment>
       {isParentNavigationItem ? (
         <Tooltip
-          side={inlineEndSide}
+          side="inline-end"
           open={isTooltipOpen}
           content={
             hasChildren ? (
@@ -204,7 +202,7 @@ export const NavigationItem: React.FC<{
           </button>
         </Tooltip>
       ) : (
-        <Tooltip side={inlineEndSide} content={t(item.name)} className="lg:hidden">
+        <Tooltip side="inline-end" content={t(item.name)} className="lg:hidden">
           <Link
             data-test-id={item.name}
             onClick={() => trackNavigationClick(item.name)}

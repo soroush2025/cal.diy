@@ -2,6 +2,7 @@ import * as RadixToggleGroup from "@radix-ui/react-toggle-group";
 import type { ReactNode } from "react";
 import { useState } from "react";
 
+import { useTextDirection } from "@calcom/lib/hooks/useTextDirection";
 import classNames from "@calcom/ui/classNames";
 
 import { Tooltip } from "../../tooltip/Tooltip";
@@ -46,6 +47,7 @@ export const ToggleGroup = ({
   defaultValue,
   ...props
 }: ToggleGroupProps & { customClassNames?: string }) => {
+  const dir = useTextDirection();
   const isControlled = props.value !== undefined;
   const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue ?? "");
 
@@ -53,6 +55,7 @@ export const ToggleGroup = ({
     <>
       <RadixToggleGroup.Root
         type="single"
+        dir={dir}
         {...props}
         {...(isControlled ? { value: props.value } : { value: uncontrolledValue })}
         orientation={orientation}
@@ -70,7 +73,7 @@ export const ToggleGroup = ({
         }}
         className={classNames(
           `bg-muted rounded-[10px] p-0.5`,
-          orientation === "horizontal" && "inline-flex gap-0.5 rtl:flex-row-reverse",
+          orientation === "horizontal" && "inline-flex gap-0.5",
           orientation === "vertical" && "flex w-fit flex-col gap-0.5",
           props.className,
           isFullWidth && "w-full",

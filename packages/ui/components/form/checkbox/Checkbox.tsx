@@ -93,7 +93,7 @@ const CheckboxField = forwardRef<HTMLInputElement, Props>(
                   // biome-ignore lint/security/noDangerouslySetInnerHtml: Content is sanitized via descriptionAsSafeHtml prop
                   <span
                     className={classNames(
-                      "text-default ml-2 text-sm [&_a]:text-blue-500",
+                      "text-default ms-2 text-sm [&_a]:text-blue-500",
                       !label && "font-medium",
                       rest.descriptionClassName
                     )}
@@ -104,7 +104,7 @@ const CheckboxField = forwardRef<HTMLInputElement, Props>(
                 ) : (
                   <span
                     className={classNames(
-                      "text-default ml-2 text-sm",
+                      "text-default ms-2 text-sm",
                       !label && "font-medium",
                       rest.descriptionClassName
                     )}>

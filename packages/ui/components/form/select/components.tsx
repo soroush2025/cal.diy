@@ -65,7 +65,7 @@ export const OptionComponent = <
         ) : (
           <></>
         )}
-        {props.isSelected && <CheckIcon className="ml-2 h-4 w-4" />}
+        {props.isSelected && <CheckIcon className="ms-2 h-4 w-4" />}
       </div>
     </reactSelectComponents.Option>
   );

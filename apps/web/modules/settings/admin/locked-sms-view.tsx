@@ -38,7 +38,7 @@ export default function LockedSMSView() {
 
   return (
     <div>
-      <div className="mb-4 flex w-full items-center justify-between space-x-2 rtl:space-x-reverse">
+      <div className="mb-4 flex w-full items-center justify-between space-x-2">
         <div className="flex">
           <TextField
             name="Lock User"

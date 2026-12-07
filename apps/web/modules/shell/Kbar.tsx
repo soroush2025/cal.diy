@@ -4,7 +4,6 @@ import { appStoreMetadata } from "@calcom/app-store/appStoreMetaData";
 import dayjs from "@calcom/dayjs";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
 import { isMac } from "@calcom/lib/isMac";
-import { isRtlLocale } from "@calcom/lib/isRtlLocale";
 import { trpc } from "@calcom/trpc/react";
 import { Tooltip } from "@calcom/ui/components/tooltip";
 import {
@@ -364,14 +363,13 @@ function getTooltipContent(): string {
 
 const KBarTrigger = (): JSX.Element | null => {
   const { query } = useKBar();
-  const { i18n } = useLocale();
 
   if (!query) {
     return null;
   }
 
   return (
-    <Tooltip side={isRtlLocale(i18n.language) ? "left" : "right"} content={getTooltipContent()}>
+    <Tooltip side="inline-end" content={getTooltipContent()}>
       <button
         color="minimal"
         onClick={query.toggle}

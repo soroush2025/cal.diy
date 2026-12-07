@@ -36,7 +36,7 @@ export const SplitButton = forwardRef<HTMLButtonElement, SplitButtonProps>(funct
     <div className="inline-flex">
       <Button
         {...mainButtonProps}
-        className="rounded-r-none border-r-0"
+        className="rounded-e-none border-e-0"
         StartIcon={StartIcon}
         color={color}
         ref={forwardedRef}>
@@ -49,7 +49,7 @@ export const SplitButton = forwardRef<HTMLButtonElement, SplitButtonProps>(funct
               variant: "button",
               color,
               size: mainButtonProps.size,
-              className: "rounded-l-none px-2",
+              className: "rounded-s-none px-2",
             })}>
             <ChevronDownIcon className="h-4 w-4" />
           </button>

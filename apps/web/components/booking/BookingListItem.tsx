@@ -471,7 +471,7 @@ function BookingListItem(booking: BookingItemProps) {
         </div>
         <div className="flex flex-col flex-wrap items-end justify-end gap-2 py-4 pl-4 text-right text-sm font-medium ltr:pr-4 rtl:pl-4 sm:flex-shrink-0 sm:flex-row sm:flex-nowrap sm:items-start sm:pl-0">
           {shouldShowPendingActions(actionContext) && (
-            <div className="flex space-x-2 rtl:space-x-reverse">
+            <div className="flex space-x-2">
               <RejectBookingButton
                 bookingId={booking.id}
                 bookingUid={booking.uid}

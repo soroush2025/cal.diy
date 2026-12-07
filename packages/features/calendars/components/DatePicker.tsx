@@ -441,7 +441,7 @@ const DatePicker = ({
           <div className="flex">
             <Button
               className={classNames(
-                `group p-1 opacity-70 transition hover:opacity-100 rtl:rotate-180`,
+                `group p-1 opacity-70 transition hover:opacity-100`,
                 !browsingDate.isAfter(dayjs()) &&
                   `disabled:text-bookinglighter hover:bg-background hover:opacity-70`,
                 customClassNames?.datePickerToggle
@@ -456,7 +456,7 @@ const DatePicker = ({
             />
             <Button
               className={classNames(
-                `group p-1 opacity-70 transition hover:opacity-100 rtl:rotate-180`,
+                `group p-1 opacity-70 transition hover:opacity-100`,
                 `${customClassNames?.datePickerToggle}`
               )}
               onClick={() => changeMonth(+1)}

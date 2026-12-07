@@ -5,6 +5,7 @@ import { Root as ToggleGroupPrimitive, Item as ToggleGroupItemPrimitive } from "
 import { useState } from "react";
 
 import { useLocale } from "@calcom/lib/hooks/useLocale";
+import { useTextDirection } from "@calcom/lib/hooks/useTextDirection";
 import classNames from "@calcom/ui/classNames";
 
 import { Label } from "../../../components/form/inputs/Label";
@@ -48,6 +49,7 @@ export const BooleanToggleGroup = function BooleanToggleGroup({
   // Maintain a state because it is not necessary that onValueChange the parent component would re-render. Think react-hook-form
   // Also maintain a string as boolean isn't accepted as ToggleGroupPrimitive value
   const [yesNoValue, setYesNoValue] = useState<"yes" | "no" | undefined>(yesNo(value));
+  const dir = useTextDirection();
 
   if (!yesNoValue) {
     setYesNoValue(yesNo(defaultValue));
@@ -74,9 +76,10 @@ export const BooleanToggleGroup = function BooleanToggleGroup({
     <ToggleGroupPrimitive
       value={yesNoValue}
       type="single"
+      dir={dir}
       disabled={disabled}
       className={classNames(
-        "bg-subtle border-subtle inline-flex gap-0.5 rounded-[10px] border p-0.5 rtl:flex-row-reverse",
+        "bg-subtle border-subtle inline-flex gap-0.5 rounded-[10px] border p-0.5",
         getVariantStyles(variant).toggleGroupPrimitiveClass
       )}
       onValueChange={(yesNoValue: "yes" | "no") => {
