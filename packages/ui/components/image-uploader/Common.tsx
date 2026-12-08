@@ -1,3 +1,4 @@
+import { useTextDirection } from "@calcom/lib/hooks/useTextDirection";
 import * as SliderPrimitive from "@radix-ui/react-slider";
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
@@ -62,19 +63,23 @@ export const Slider = ({
   value: number;
   label: string;
   changeHandler: (value: number) => void;
-}) => (
-  <SliderPrimitive.Root
-    className="slider mt-2"
-    value={[value]}
-    aria-label={label}
-    onValueChange={(value: number[]) => changeHandler(value[0] ?? value)}
-    {...props}>
-    <SliderPrimitive.Track className="slider-track">
-      <SliderPrimitive.Range className="slider-range" />
-    </SliderPrimitive.Track>
-    <SliderPrimitive.Thumb className="slider-thumb" />
-  </SliderPrimitive.Root>
-);
+}) => {
+  const dir = useTextDirection();
+  return (
+    <SliderPrimitive.Root
+      dir={dir}
+      className="slider mt-2"
+      value={[value]}
+      aria-label={label}
+      onValueChange={(value: number[]) => changeHandler(value[0] ?? value)}
+      {...props}>
+      <SliderPrimitive.Track className="slider-track">
+        <SliderPrimitive.Range className="slider-range" />
+      </SliderPrimitive.Track>
+      <SliderPrimitive.Thumb className="slider-thumb" />
+    </SliderPrimitive.Root>
+  );
+};
 
 export interface FileEvent<T = Element> extends FormEvent<T> {
   target: EventTarget & T;
