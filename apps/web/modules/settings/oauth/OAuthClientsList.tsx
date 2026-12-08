@@ -65,7 +65,7 @@ export const OAuthClientsList = ({
           </div>
           <div className="flex items-center gap-4">
             {showStatus && client.status ? getStatusBadge(client.status, t) : null}
-            <ChevronRightIcon className="text-subtle h-5 w-5" />
+            <ChevronRightIcon className="text-subtle h-5 w-5 rtl:rotate-180" />
           </div>
         </div>
       ))}
