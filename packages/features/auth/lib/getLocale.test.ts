@@ -39,6 +39,10 @@ describe("getLocale", () => {
     expect(await getLocale(buildReq("xx-YY"))).toBe("fa");
   });
 
+  it("falls back to en when DEFAULT_LOCALE is unset and Accept-Language is not supported", async () => {
+    expect(await getLocale(buildReq("xx-YY"))).toBe("en");
+  });
+
   it("prefers the user's saved locale over DEFAULT_LOCALE", async () => {
     vi.stubEnv("DEFAULT_LOCALE", "fa");
     getTokenMock.mockResolvedValue({ locale: "fr" });

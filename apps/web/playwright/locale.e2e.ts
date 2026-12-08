@@ -340,7 +340,7 @@ test.describe("authorized user sees correct translations (ar)", async () => {
   });
 
   test("should return correct translations and html attributes", async ({ page, users }) => {
-    await test.step("should create a de user", async () => {
+    await test.step("should create an ar user", async () => {
       const user = await users.create({
         locale: "ar",
       });

@@ -17,6 +17,7 @@ const LimitedChipsContainer = <Option, IsMulti extends boolean, Group extends Gr
   if (!props.hasValue) {
     return <components.ValueContainer {...props}>{children as React.ReactNode[]}</components.ValueContainer>;
   }
+  const { t } = useLocale();
   const CHIPS_LIMIT = 2;
   // TODO:: fix the following ts error
   // @ts-expect-error: @see children is an array but identified as object resulting in the error
@@ -31,7 +32,7 @@ const LimitedChipsContainer = <Option, IsMulti extends boolean, Group extends Gr
         <span className="bg-subtle text-default flex items-center justify-center rounded-md px-2 py-[5px] text-[14px] font-medium leading-4">
           <>
             <Icon name="plus" className="me-1 inline h-3 w-3 stroke-[3px]" />{" "}
-            <span>{overflowCounter} more</span>
+            <span>{t("plus_more", { count: overflowCounter })}</span>
           </>
         </span>
       )}

@@ -130,7 +130,7 @@ export function SideBar({ bannersHeight, user }: SideBarProps) {
                 target={item.target}
                 className={classNames(
                   "text-start",
-                  "justify-right group flex items-center rounded-md px-2 py-1.5 font-medium text-default text-sm transition [&[aria-current='page']]:bg-emphasis",
+                  "group flex items-center rounded-md px-2 py-1.5 font-medium text-default text-sm transition [&[aria-current='page']]:bg-emphasis",
                   "mt-0.5 w-full text-sm [&[aria-current='page']]:text-emphasis",
                   isLocaleReady ? "hover:bg-subtle hover:text-emphasis" : "",
                   index === 0 && "mt-3"

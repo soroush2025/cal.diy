@@ -20,6 +20,10 @@ vi.mock("@calcom/ui/components/toast", () => ({
   showToast: (...args: unknown[]) => mockShowToast(...args),
 }));
 
+vi.mock("@calcom/lib/hooks/useLocale", () => ({
+  useLocale: () => ({ t: (key: string) => key }),
+}));
+
 vi.mock("@calcom/trpc/react", () => ({
   trpc: {
     viewer: {
@@ -76,7 +80,7 @@ describe("useSubmitOnboarding", () => {
 
     // After EE removal, intentToCreateOrg is a no-op stub returning {}
     // No checkoutUrl → migration flow (has migrated teams) → redirects to event-types
-    expect(mockShowToast).toHaveBeenCalledWith("Organization created successfully!", "success");
+    expect(mockShowToast).toHaveBeenCalledWith("organization_created_successfully", "success");
     expect(mockResetOnboarding).toHaveBeenCalled();
     expect(window.location.href).toBe("/event-types?newOrganizationModal=true");
   });
@@ -114,7 +118,7 @@ describe("useSubmitOnboarding", () => {
 
     await submitOnboarding(store, "user@example.com", store.invites);
 
-    expect(mockShowToast).toHaveBeenCalledWith("Organization created successfully!", "success");
+    expect(mockShowToast).toHaveBeenCalledWith("organization_created_successfully", "success");
     expect(mockResetOnboarding).toHaveBeenCalled();
     expect(window.location.href).toBe("/event-types?newOrganizationModal=true");
   });
@@ -147,7 +151,7 @@ describe("useSubmitOnboarding", () => {
 
     await submitOnboarding(store, "user@example.com", store.invites);
 
-    expect(mockShowToast).toHaveBeenCalledWith("Organization created successfully!", "success");
+    expect(mockShowToast).toHaveBeenCalledWith("organization_created_successfully", "success");
     expect(mockResetOnboarding).toHaveBeenCalled();
     expect(window.location.href).toBe("/event-types?newOrganizationModal=true");
   });
@@ -178,7 +182,7 @@ describe("useSubmitOnboarding", () => {
     await submitOnboarding(store, "user@example.com", []);
 
     // Regular flow: no migrated teams → redirects to getting-started
-    expect(mockShowToast).toHaveBeenCalledWith("Organization created successfully!", "success");
+    expect(mockShowToast).toHaveBeenCalledWith("organization_created_successfully", "success");
     expect(mockResetOnboarding).toHaveBeenCalled();
     expect(window.location.href).toBe("/getting-started");
   });

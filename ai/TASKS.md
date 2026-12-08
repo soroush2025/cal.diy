@@ -111,8 +111,8 @@ Source: `ai/OUT_OF_SCOPE.md` rows verified on 2026-12-08. Out of this phase: 1â€
 - [x] 5b.4 `[Sonnet/high]` One shared locale-aware `getFormattedDate()` on `BaseEmail` (55a). `fix(emails): format subject dates with recipient locale`
 - [x] 5b.5 `[Haiku/medium]` Event title instead of slug in 9 subjects (55b). `fix(emails): use event title in subjects`
 - [x] 5b.6 `[Haiku/low]` Translate `[Action Required]`, feedback and digest subjects (54). `fix(emails): translate remaining subject strings`
-- [ ] 5b.7 `[Haiku/low]` Hard-coded UI strings (14, 15, 18, 40). `fix(i18n): translate remaining hard-coded UI strings`
-- [ ] 5b.8 `[Haiku/low]` Small cleanups (16, 33, 50, 51). `fix: tidy RTL classes and locale fallback`
+- [x] 5b.7 `[Haiku/low]` Hard-coded UI strings (14, 15, 18, 40). `fix(i18n): translate remaining hard-coded UI strings`
+- [x] 5b.8 `[Haiku/low]` Small cleanups (16, 33, 50, 51). `fix: tidy RTL classes and locale fallback`
 - [ ] 5b.9 `[Sonnet/medium]` Localized dates and digits (37, 42, 44, 45). `fix(i18n): localize remaining dates and digits`
 - [ ] 5b.10 `[Haiku/medium]` Weekly view RTL edges (47, 48). `fix(calendars): correct weekly view RTL edges`
 - [ ] 5b.11 `[Sonnet/medium]` Editor block-type labels (36). `fix(ui): translate editor block type labels`
