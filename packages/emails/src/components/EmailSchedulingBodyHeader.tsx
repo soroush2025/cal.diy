@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { BASE_URL } from "@calcom/lib/constants";
 
 import EmailCommonDivider from "./EmailCommonDivider";
+import type { EmailDirection } from "./emailDirection";
 import Row from "./Row";
 
 export type BodyHeadType = "checkCircle" | "xCircle" | "calendarCircle" | "teamCircle";
@@ -20,12 +21,17 @@ export const getHeadImage = (headerType: BodyHeadType): string => {
   }
 };
 
-const EmailSchedulingBodyHeader = (props: { headerType: BodyHeadType; headStyles?: CSSProperties }) => {
+const EmailSchedulingBodyHeader = (props: {
+  headerType: BodyHeadType;
+  headStyles?: CSSProperties;
+  direction?: EmailDirection;
+}) => {
   const image = getHeadImage(props.headerType);
 
   return (
     <>
       <EmailCommonDivider
+        direction={props.direction}
         headStyles={{ padding: "30px 30px 0 30px", borderTop: "1px solid #E1E1E1", ...props.headStyles }}>
         <td
           align="center"

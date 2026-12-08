@@ -7,11 +7,15 @@ import EmailSchedulingBodyDivider from "./EmailSchedulingBodyDivider";
 import EmailSchedulingBodyHeader, { BodyHeadType } from "./EmailSchedulingBodyHeader";
 import RawHtml from "./RawHtml";
 import Row from "./Row";
+import type { EmailDirection } from "./emailDirection";
+import { getEmailDirection, getEmailStartAlign } from "./emailDirection";
 
-const Html = (props: { children: React.ReactNode }) => (
+const Html = (props: { children: React.ReactNode; locale?: string; dir?: EmailDirection }) => (
   <>
     <RawHtml html="<!doctype html>" />
-    <html>{props.children}</html>
+    <html lang={props.locale} dir={props.dir}>
+      {props.children}
+    </html>
   </>
 );
 
@@ -22,12 +26,18 @@ export const V2BaseEmailHtml = (props: {
   title?: string;
   subtitle?: React.ReactNode;
   headerType?: BodyHeadType;
+  locale?: string;
 }) => {
+  const direction = getEmailDirection(props.locale);
+  const start = getEmailStartAlign(direction);
+  // Without a locale the markup stays exactly as before, so existing emails are unaffected.
+  const dir = props.locale ? direction : undefined;
+
   return (
-    <Html>
+    <Html locale={props.locale} dir={dir}>
       <EmailHead title={props.subject} />
-      <body style={{ wordSpacing: "normal", backgroundColor: "#F3F4F6" }}>
-        <div style={{ backgroundColor: "#F3F4F6" }}>
+      <body dir={dir} style={{ wordSpacing: "normal", backgroundColor: "#F3F4F6" }}>
+        <div dir={dir} style={{ backgroundColor: "#F3F4F6" }}>
           <RawHtml
             html={`<!--[if mso | IE]><table align="center" border="0" cellpadding="0" cellspacing="0" class="" style="width:600px;" width="600" ><tr><td style="line-height:0px;font-size:0px;mso-line-height-rule:exactly;"><![endif]-->`}
           />
@@ -35,7 +45,7 @@ export const V2BaseEmailHtml = (props: {
             <Row align="center" border="0" style={{ width: "100%" }}>
               <td
                 style={{
-                  direction: "ltr",
+                  direction,
                   fontSize: "0px",
                   padding: "0px",
                   paddingTop: "40px",
@@ -47,9 +57,19 @@ export const V2BaseEmailHtml = (props: {
               </td>
             </Row>
           </div>
-          {props.headerType && <EmailSchedulingBodyHeader headerType={props.headerType} />}
-          {props.title && <EmailScheduledBodyHeaderContent title={props.title} subtitle={props.subtitle} />}
-          {(props.headerType || props.title || props.subtitle) && <EmailSchedulingBodyDivider />}
+          {props.headerType && (
+            <EmailSchedulingBodyHeader headerType={props.headerType} direction={direction} />
+          )}
+          {props.title && (
+            <EmailScheduledBodyHeaderContent
+              title={props.title}
+              subtitle={props.subtitle}
+              direction={direction}
+            />
+          )}
+          {(props.headerType || props.title || props.subtitle) && (
+            <EmailSchedulingBodyDivider direction={direction} />
+          )}
 
           <RawHtml
             html={`<!--[if mso | IE]></td></tr></table><table align="center" border="0" cellpadding="0" cellspacing="0" className="" style="width:600px;" width="600" bgcolor="#FFFFFF" ><tr><td style="line-height:0px;font-size:0px;mso-line-height-rule:exactly;"><![endif]-->`}
@@ -62,7 +82,7 @@ export const V2BaseEmailHtml = (props: {
             <Row align="center" border="0" style={{ width: "100%" }}>
               <td
                 style={{
-                  direction: "ltr",
+                  direction,
                   fontSize: 0,
                   padding: 0,
                   textAlign: "center",
@@ -74,8 +94,8 @@ export const V2BaseEmailHtml = (props: {
                   className="mj-column-per-100 mj-outlook-group-fix"
                   style={{
                     fontSize: 0,
-                    textAlign: "left",
-                    direction: "ltr",
+                    textAlign: start,
+                    direction,
                     display: "inline-block",
                     verticalAlign: "top",
                     width: "100%",
@@ -92,7 +112,7 @@ export const V2BaseEmailHtml = (props: {
                     }}
                     width="100%">
                     <td
-                      align="left"
+                      align={start}
                       style={{
                         fontSize: 0,
                         padding: "40px",
@@ -105,7 +125,7 @@ export const V2BaseEmailHtml = (props: {
                           fontSize: 16,
                           fontWeight: 500,
                           lineHeight: 1,
-                          textAlign: "left",
+                          textAlign: start,
                           color: "#3E3E3E",
                         }}>
                         {props.children}
@@ -117,7 +137,7 @@ export const V2BaseEmailHtml = (props: {
               </td>
             </Row>
           </div>
-          {props.callToAction && <EmailSchedulingBodyDivider />}
+          {props.callToAction && <EmailSchedulingBodyDivider direction={direction} />}
           <RawHtml
             html={`<!--[if mso | IE]></td></tr></table><table align="center" border="0" cellpadding="0" cellspacing="0" className="" style="width:600px;" width="600" bgcolor="#FFFFFF" ><tr><td style="line-height:0px;font-size:0px;mso-line-height-rule:exactly;"><![endif]-->`}
           />
@@ -130,7 +150,7 @@ export const V2BaseEmailHtml = (props: {
             <Row align="center" border="0" style={{ width: "100%" }}>
               <td
                 style={{
-                  direction: "ltr",
+                  direction,
                   fontSize: 0,
                   padding: 0,
                   textAlign: "center",
@@ -143,8 +163,8 @@ export const V2BaseEmailHtml = (props: {
                     className="mj-column-per-100 mj-outlook-group-fix"
                     style={{
                       fontSize: 0,
-                      textAlign: "left",
-                      direction: "ltr",
+                      textAlign: start,
+                      direction,
                       display: "inline-block",
                       verticalAlign: "top",
                       width: "100%",
@@ -161,14 +181,14 @@ export const V2BaseEmailHtml = (props: {
                         </tr>
                         <tr>
                           <td
-                            align="left"
+                            align={start}
                             style={{ fontSize: 0, padding: "10px 25px", wordBreak: "break-word" }}>
                             <div
                               style={{
                                 fontFamily: "Roboto, Helvetica, sans-serif",
                                 fontSize: 13,
                                 lineHeight: 1,
-                                textAlign: "left",
+                                textAlign: start,
                                 color: "#000000",
                               }}
                             />
@@ -182,7 +202,7 @@ export const V2BaseEmailHtml = (props: {
               </td>
             </Row>
           </div>
-          <EmailBodyLogo />
+          <EmailBodyLogo direction={direction} />
           <RawHtml html="<!--[if mso | IE]></td></tr></table><![endif]-->" />
         </div>
       </body>

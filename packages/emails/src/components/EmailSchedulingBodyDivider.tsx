@@ -1,10 +1,14 @@
 import { CSSProperties } from "react";
 
 import EmailCommonDivider from "./EmailCommonDivider";
+import type { EmailDirection } from "./emailDirection";
 import RawHtml from "./RawHtml";
 
-export const EmailSchedulingBodyDivider = (props: { headStyles?: CSSProperties }) => (
-  <EmailCommonDivider headStyles={props.headStyles}>
+export const EmailSchedulingBodyDivider = (props: {
+  headStyles?: CSSProperties;
+  direction?: EmailDirection;
+}) => (
+  <EmailCommonDivider headStyles={props.headStyles} direction={props.direction}>
     <td
       align="center"
       style={{
