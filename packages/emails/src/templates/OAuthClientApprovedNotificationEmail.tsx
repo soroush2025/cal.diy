@@ -3,6 +3,7 @@ import type { TFunction } from "i18next";
 import { APP_NAME, WEBAPP_URL } from "@calcom/lib/constants";
 
 import { BaseEmailHtml, CallToAction } from "../components";
+import { getTranslatorLocale } from "../components/emailDirection";
 
 type OAuthClientApprovedNotification = {
   language: TFunction;
@@ -19,6 +20,7 @@ export const OAuthClientApprovedNotificationEmail = ({
 }: OAuthClientApprovedNotification) => {
   return (
     <BaseEmailHtml
+      locale={getTranslatorLocale(language)}
       subject={language("oauth_client_approved_email_subject", { clientName, appName: APP_NAME })}
       callToAction={
         <CallToAction

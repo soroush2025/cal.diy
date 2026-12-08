@@ -3,6 +3,7 @@ import type { TFunction } from "i18next";
 import { APP_NAME, SUPPORT_MAIL_ADDRESS, COMPANY_NAME } from "@calcom/lib/constants";
 
 import { BaseEmailHtml } from "../components";
+import { getTranslatorLocale } from "../components/emailDirection";
 
 export type OrganizationEmailVerify = {
   language: TFunction;
@@ -16,7 +17,9 @@ export const OrganisationAccountVerifyEmail = (
   props: OrganizationEmailVerify & Partial<React.ComponentProps<typeof BaseEmailHtml>>
 ) => {
   return (
-    <BaseEmailHtml subject={props.language("organization_verify_header", { appName: APP_NAME })}>
+    <BaseEmailHtml
+      locale={props.locale ?? getTranslatorLocale(props.language)}
+      subject={props.language("organization_verify_header", { appName: APP_NAME })}>
       <p
         style={{
           fontWeight: 600,

@@ -3,6 +3,7 @@ import type { TFunction } from "i18next";
 import { APP_NAME, WEBAPP_URL } from "@calcom/lib/constants";
 
 import { BaseEmailHtml, CallToAction } from "../components";
+import { getTranslatorLocale } from "../components/emailDirection";
 
 type AdminOAuthClientNotification = {
   language: TFunction;
@@ -25,6 +26,7 @@ export const AdminOAuthClientNotificationEmail = ({
 }: AdminOAuthClientNotification) => {
   return (
     <BaseEmailHtml
+      locale={getTranslatorLocale(language)}
       subject={language("admin_oauth_notification_email_subject", { clientName, appName: APP_NAME })}
       callToAction={
         <CallToAction

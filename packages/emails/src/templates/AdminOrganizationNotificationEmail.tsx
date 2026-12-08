@@ -4,6 +4,7 @@ import ServerTrans from "@calcom/lib/components/ServerTrans";
 import { APP_NAME, WEBAPP_URL } from "@calcom/lib/constants";
 
 import { BaseEmailHtml, CallToAction } from "../components";
+import { getTranslatorLocale } from "../components/emailDirection";
 
 type AdminOrganizationNotification = {
   language: TFunction;
@@ -71,6 +72,7 @@ export const AdminOrganizationNotificationEmail = ({
   const webAppUrl = WEBAPP_URL.replace("https://", "")?.replace("http://", "").replace(/(:.*)/, "");
   return (
     <BaseEmailHtml
+      locale={getTranslatorLocale(language)}
       subject={language("admin_org_notification_email_subject", { appName: APP_NAME })}
       callToAction={
         <CallToAction

@@ -3,6 +3,7 @@ import type { TFunction } from "i18next";
 import ServerTrans from "@calcom/lib/components/ServerTrans";
 
 import { BaseEmailHtml, CallToAction } from "../components";
+import { getTranslatorLocale } from "../components/emailDirection";
 
 export type OrganizationAdminNoSlotsEmailInput = {
   language: TFunction;
@@ -21,7 +22,9 @@ export const OrganizationAdminNoSlotsEmail = (
   props: OrganizationAdminNoSlotsEmailInput & Partial<React.ComponentProps<typeof BaseEmailHtml>>
 ) => {
   return (
-    <BaseEmailHtml subject={`No availability found for ${props.user}`}>
+    <BaseEmailHtml
+      locale={props.locale ?? getTranslatorLocale(props.language)}
+      subject={`No availability found for ${props.user}`}>
       <p
         style={{
           fontWeight: 600,

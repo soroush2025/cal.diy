@@ -5,12 +5,14 @@ import {
 } from "@calcom/lib/constants";
 import type { EmailVerifyCode } from "../../lib/types/email-types";
 import { BaseEmailHtml } from "../components";
+import { getTranslatorLocale } from "../components/emailDirection";
 
 export const VerifyEmailByCode = (
   props: EmailVerifyCode & Partial<React.ComponentProps<typeof BaseEmailHtml>>
 ) => {
   return (
     <BaseEmailHtml
+      locale={props.locale ?? getTranslatorLocale(props.language)}
       hideLogo={props.hideLogo}
       subject={
         props.hideLogo

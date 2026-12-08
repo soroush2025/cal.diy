@@ -4,6 +4,7 @@ import ServerTrans from "@calcom/lib/components/ServerTrans";
 import { WEBAPP_URL } from "@calcom/lib/constants";
 
 import { BaseEmailHtml, CallToAction } from "../components";
+import { getTranslatorLocale } from "../components/emailDirection";
 
 export const SlugReplacementEmail = (
   props: {
@@ -17,6 +18,7 @@ export const SlugReplacementEmail = (
 
   return (
     <BaseEmailHtml
+      locale={props.locale ?? getTranslatorLocale(props.t)}
       subject={t("email_subject_slug_replacement", { slug: slug })}
       headerType="teamCircle"
       title={t("event_replaced_notice")}>
