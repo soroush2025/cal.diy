@@ -477,9 +477,9 @@ const DatePicker = ({
         </div>
       </div>
       <div className="border-subtle mb-2 grid grid-cols-7 gap-4 border-b border-t text-center md:mb-0 md:border-0">
-        {weekdayNames(locale, weekStart, getWeekdayHeaderFormat(locale)).map((weekDay) => (
+        {weekdayNames(locale, weekStart, getWeekdayHeaderFormat(locale)).map((weekDay, index) => (
           <div
-            key={weekDay}
+            key={`${index}-${weekDay}`}
             className={classNames(
               `text-emphasis my-4 text-xs font-medium uppercase tracking-widest rtl:tracking-normal`,
               customClassNames?.datePickerDays
