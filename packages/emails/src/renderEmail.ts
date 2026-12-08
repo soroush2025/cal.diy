@@ -12,9 +12,11 @@ async function renderEmail<K extends keyof typeof templates>(
     ReactDOMServer.renderToStaticMarkup(Component(props))
       // Remove `<RawHtml />` injected scripts
       .replace(/<script><\/script>/g, "")
+      // Keep any attributes (lang, dir) the layout rendered on <html> when adding the xmlns ones.
       .replace(
-        "<html>",
-        `<html xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">`
+        /<html((?:\s[^>]*)?)>/,
+        (_match, attributes: string) =>
+          `<html xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office"${attributes}>`
       )
   );
 }

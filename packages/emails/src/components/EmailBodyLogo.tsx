@@ -1,11 +1,12 @@
 import { WEBAPP_URL } from "@calcom/lib/constants";
 
+import type { EmailDirection } from "./emailDirection";
 import RawHtml from "./RawHtml";
 import Row from "./Row";
 
 const CommentIE = ({ html = "" }) => <RawHtml html={`<!--[if mso | IE]>${html}<![endif]-->`} />;
 
-const EmailBodyLogo = () => {
+const EmailBodyLogo = ({ direction = "ltr" }: { direction?: EmailDirection }) => {
   const image = `${WEBAPP_URL}/emails/logo.png`;
 
   return (
@@ -17,7 +18,7 @@ const EmailBodyLogo = () => {
         <Row align="center" border="0" style={{ width: "100%" }}>
           <td
             style={{
-              direction: "ltr",
+              direction,
               fontSize: "0px",
               padding: "0px",
               textAlign: "center",
@@ -29,8 +30,8 @@ const EmailBodyLogo = () => {
               className="mj-column-per-100 mj-outlook-group-fix"
               style={{
                 fontSize: "0px",
-                textAlign: "left",
-                direction: "ltr",
+                textAlign: direction === "rtl" ? "right" : "left",
+                direction,
                 display: "inline-block",
                 verticalAlign: "top",
                 width: "100%",

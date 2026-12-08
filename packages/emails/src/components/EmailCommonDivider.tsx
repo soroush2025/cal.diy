@@ -1,3 +1,4 @@
+import type { EmailDirection } from "./emailDirection";
 import RawHtml from "./RawHtml";
 import Row from "./Row";
 
@@ -5,6 +6,7 @@ const EmailCommonDivider = ({
   children,
   mutipleRows = false,
   headStyles,
+  direction = "ltr",
 }: {
   children: React.ReactNode;
   mutipleRows?: boolean;
@@ -12,6 +14,7 @@ const EmailCommonDivider = ({
     React.TdHTMLAttributes<HTMLTableCellElement>,
     HTMLTableCellElement
   >["style"];
+  direction?: EmailDirection;
 }) => {
   return (
     <>
@@ -37,7 +40,7 @@ const EmailCommonDivider = ({
             style={{
               borderLeft: "1px solid #E1E1E1",
               borderRight: "1px solid #E1E1E1",
-              direction: "ltr",
+              direction,
               fontSize: 0,
               padding: "15px 0px 0 0px",
               textAlign: "center",
@@ -50,8 +53,8 @@ const EmailCommonDivider = ({
               className="mj-column-per-100 mj-outlook-group-fix"
               style={{
                 fontSize: 0,
-                textAlign: "left",
-                direction: "ltr",
+                textAlign: direction === "rtl" ? "right" : "left",
+                direction,
                 display: "inline-block",
                 verticalAlign: "top",
                 width: "100%",

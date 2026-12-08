@@ -1,13 +1,18 @@
 import type { CSSProperties } from "react";
 
 import EmailCommonDivider from "./EmailCommonDivider";
+import type { EmailDirection } from "./emailDirection";
 
 const EmailScheduledBodyHeaderContent = (props: {
   title: string;
   subtitle?: React.ReactNode;
   headStyles?: CSSProperties;
+  direction?: EmailDirection;
 }) => (
-  <EmailCommonDivider headStyles={{ padding: 0, ...props.headStyles }} mutipleRows>
+  <EmailCommonDivider
+    direction={props.direction}
+    headStyles={{ padding: 0, ...props.headStyles }}
+    mutipleRows>
     <tr>
       <td
         align="center"
