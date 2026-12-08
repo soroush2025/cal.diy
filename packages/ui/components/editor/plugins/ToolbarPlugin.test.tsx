@@ -123,7 +123,7 @@ describe("ToolbarPlugin", () => {
       expect(screen.getByTestId("dropdown-content")).toBeDefined();
     });
 
-    const h1Button = screen.getByText("Large Heading");
+    const h1Button = screen.getByText("editor_large_heading");
     fireEvent.click(h1Button);
   });
 

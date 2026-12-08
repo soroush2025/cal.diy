@@ -4762,5 +4762,10 @@
   "dates": "تاریخ‌ها",
   "select_placeholder": "انتخاب کنید",
   "recurring_events_experimental_warning": "آزمایشی: رویدادهای تکرارشونده در حال حاضر آزمایشی هستند و گاهی هنگام بررسی دسترس‌پذیری مشکلاتی ایجاد می‌کنند. در حال رفع این مشکل هستیم.",
+  "editor_normal_text": "متن عادی",
+  "editor_large_heading": "عنوان بزرگ",
+  "editor_small_heading": "عنوان کوچک",
+  "editor_numbered_list": "فهرست شماره‌دار",
+  "editor_bulleted_list": "فهرست نقطه‌ای",
   "ADD_NEW_STRINGS_ABOVE_THIS_LINE_TO_PREVENT_MERGE_CONFLICTS": "↑↑↑↑↑↑↑↑↑↑↑↑↑ رشته‌های جدید خود را بالای این خط اضافه کنید ↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑"
 }

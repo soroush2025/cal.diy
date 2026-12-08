@@ -10,12 +10,14 @@
 import process from "node:process";
 import type { ParsedUrlQuery } from "node:querystring";
 import { FeatureProvider } from "@calcom/features/flags/context/provider";
+import { isRtlLocale } from "@calcom/lib/isRtlLocale";
 import { useFlags } from "@calcom/web/modules/feature-flags/hooks/useFlags";
 import { useViewerI18n } from "@components/I18nLanguageHandler";
 import useIsBookingPage from "@lib/hooks/useIsBookingPage";
 import { useNuqsParams } from "@lib/hooks/useNuqsParams";
 import type { WithLocaleProps } from "@lib/withLocale";
 import { TooltipProvider } from "@radix-ui/react-tooltip";
+import { AppDirectionProvider } from "app/AppDirectionProvider";
 import { dir } from "i18next";
 import type { AppProps as NextAppProps, AppProps as NextJsAppProps } from "next/app";
 import type { Session } from "next-auth";
@@ -114,7 +116,11 @@ const CustomI18nextProvider = (props: AppPropsWithChildren) => {
     },
   };
 
-  return <I18nextAdapter {...passedProps} />;
+  return (
+    <AppDirectionProvider dir={isRtlLocale(locale) ? "rtl" : "ltr"}>
+      <I18nextAdapter {...passedProps} />
+    </AppDirectionProvider>
+  );
 };
 
 enum ThemeSupport {
