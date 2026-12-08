@@ -639,7 +639,7 @@ export const AvailabilitySettings = forwardRef<AvailabilitySettingsFormRef, Avai
             <div className="border-default border-l-2" />
             <Button
               ref={saveButtonRef}
-              className="ml-4 lg:ml-0"
+              className="ms-4 lg:ms-0"
               type="submit"
               form="availability-form"
               loading={isSaving}

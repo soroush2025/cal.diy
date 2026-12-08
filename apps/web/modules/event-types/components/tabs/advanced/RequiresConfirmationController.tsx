@@ -92,7 +92,7 @@ export default function RequiresConfirmationController({
                 requiresConfirmation && "rounded-b-none",
                 customClassNames?.container
               )}
-              childrenClassName={classNames("lg:ml-0", customClassNames?.children)}
+              childrenClassName={classNames("lg:ms-0", customClassNames?.children)}
               descriptionClassName={customClassNames?.description}
               title={t("requires_confirmation")}
               data-testid="requires-confirmation"

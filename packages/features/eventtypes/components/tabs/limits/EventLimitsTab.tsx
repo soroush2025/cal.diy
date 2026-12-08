@@ -686,7 +686,7 @@ export const EventLimitsTab = ({ eventType, customClassNames }: EventLimitsTabPr
                 isChecked && "rounded-b-none",
                 customClassNames?.bookingFrequencyLimit?.container
               )}
-              childrenClassName={classNames("lg:ml-0", customClassNames?.bookingFrequencyLimit?.children)}
+              childrenClassName={classNames("lg:ms-0", customClassNames?.bookingFrequencyLimit?.children)}
               descriptionClassName={customClassNames?.bookingFrequencyLimit?.description}>
               <div
                 className={classNames(
@@ -744,7 +744,7 @@ export const EventLimitsTab = ({ eventType, customClassNames }: EventLimitsTabPr
                 isChecked && "rounded-b-none",
                 customClassNames?.totalDurationLimit?.container
               )}
-              childrenClassName={classNames("lg:ml-0", customClassNames?.totalDurationLimit?.children)}
+              childrenClassName={classNames("lg:ms-0", customClassNames?.totalDurationLimit?.children)}
               descriptionClassName={customClassNames?.totalDurationLimit?.description}
               title={t("limit_total_booking_duration")}
               description={t("limit_total_booking_duration_description")}
@@ -794,7 +794,7 @@ export const EventLimitsTab = ({ eventType, customClassNames }: EventLimitsTabPr
                 isChecked && "rounded-b-none",
                 customClassNames?.futureBookingLimit?.container
               )}
-              childrenClassName={classNames("lg:ml-0", customClassNames?.futureBookingLimit?.children)}
+              childrenClassName={classNames("lg:ms-0", customClassNames?.futureBookingLimit?.children)}
               descriptionClassName={customClassNames?.futureBookingLimit?.description}
               title={t("limit_future_bookings")}
               description={
@@ -865,7 +865,7 @@ export const EventLimitsTab = ({ eventType, customClassNames }: EventLimitsTabPr
             offsetToggle && "rounded-b-none",
             customClassNames?.offsetStartTimes?.container
           )}
-          childrenClassName={classNames("lg:ml-0", customClassNames?.offsetStartTimes?.children)}
+          childrenClassName={classNames("lg:ms-0", customClassNames?.offsetStartTimes?.children)}
           title={t("offset_toggle")}
           descriptionClassName={customClassNames?.offsetStartTimes?.description}
           description={t("offset_toggle_description")}

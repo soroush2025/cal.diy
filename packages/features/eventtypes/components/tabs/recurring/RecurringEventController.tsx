@@ -82,7 +82,7 @@ export default function RecurringEventController({
                 recurringEventState !== null && "rounded-b-none",
                 customClassNames?.recurringToggle?.container
               )}
-              childrenClassName={classNames("lg:ml-0", customClassNames?.recurringToggle?.children)}
+              childrenClassName={classNames("lg:ms-0", customClassNames?.recurringToggle?.children)}
               descriptionClassName={customClassNames?.recurringToggle?.description}
               title={t("recurring_event")}
               {...recurringLocked}
