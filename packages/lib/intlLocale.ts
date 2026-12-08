@@ -10,7 +10,7 @@ export function resolveIntlLocale(locale: string | undefined): string | undefine
 // names) is Gregorian. Pin the calendar until a Jalali calendar is supported end to end.
 export function resolveIntlLocale(locale: string | undefined): string | undefined {
   if (!locale || !isFarsi(locale) || locale.includes("-u-")) return locale;
-  return `${locale}-u-ca-gregory`;
+  return `${locale.replace(/_/g, "-")}-u-ca-gregory`;
 }
 
 // For text produced by dayjs or string formatting, which always emits ASCII digits.

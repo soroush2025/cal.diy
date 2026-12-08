@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vitest";
-
 import { localizeDigits, resolveIntlLocale } from "./intlLocale";
 
 describe("resolveIntlLocale", () => {
   it("pins the Gregorian calendar for fa until a Jalali calendar is supported", () => {
     expect(resolveIntlLocale("fa")).toBe("fa-u-ca-gregory");
     expect(resolveIntlLocale("fa-IR")).toBe("fa-IR-u-ca-gregory");
+  });
+
+  it("normalizes underscore locales into a valid BCP 47 tag", () => {
+    const resolved = resolveIntlLocale("fa_IR");
+    expect(resolved).toBe("fa-IR-u-ca-gregory");
+    expect(() => new Intl.DateTimeFormat(resolved)).not.toThrow();
   });
 
   it("keeps an explicit unicode extension untouched", () => {
