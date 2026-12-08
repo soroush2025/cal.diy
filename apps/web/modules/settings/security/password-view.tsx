@@ -239,7 +239,7 @@ const PasswordView = ({ user }: PasswordViewProps) => {
                   setSessionTimeout(10);
                 }
               }}
-              childrenClassName="lg:ml-0"
+              childrenClassName="lg:ms-0"
               switchContainerClassName={classNames(
                 "py-6 px-4 sm:px-6 border-subtle rounded-xl border",
                 !!sessionTimeout && "rounded-b-none"

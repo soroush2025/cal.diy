@@ -305,7 +305,7 @@ const AppearanceView = ({
                     });
                   }
                 }}
-                childrenClassName="lg:ml-0">
+                childrenClassName="lg:ms-0">
                 <div className="border-subtle flex flex-col gap-6 border-x p-6">
                   <Controller
                     name="brandColor"

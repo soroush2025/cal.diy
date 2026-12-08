@@ -805,7 +805,7 @@ export const EventAdvancedTab = ({
                 "border-subtle rounded-lg border py-6 px-4 sm:px-6",
                 interfaceLanguageVisible && "rounded-b-none"
               )}
-              childrenClassName="lg:ml-0"
+              childrenClassName="lg:ms-0"
               data-testid="event-interface-language-toggle"
               title={t("interface_language")}
               description={t("interface_language_description")}
@@ -913,7 +913,7 @@ export const EventAdvancedTab = ({
                 redirectUrlVisible && "rounded-b-none",
                 customClassNames?.bookingRedirect?.container
               )}
-              childrenClassName={classNames("lg:ml-0", customClassNames?.bookingRedirect?.children)}
+              childrenClassName={classNames("lg:ms-0", customClassNames?.bookingRedirect?.children)}
               descriptionClassName={customClassNames?.bookingRedirect?.description}
               title={t("redirect_success_booking")}
               data-testid="redirect-success-booking"
@@ -989,7 +989,7 @@ export const EventAdvancedTab = ({
                   "border-subtle rounded-lg border py-6 px-4 sm:px-6",
                   multiplePrivateLinksVisible && "rounded-b-none"
                 )}
-                childrenClassName="lg:ml-0"
+                childrenClassName="lg:ms-0"
                 data-testid="multiplePrivateLinksCheck"
                 title={t("multiple_private_links_title")}
                 {...multiplePrivateLinksLocked}
@@ -1041,7 +1041,7 @@ export const EventAdvancedTab = ({
                 value && "rounded-b-none",
                 customClassNames?.seatsOptions?.container
               )}
-              childrenClassName={classNames("lg:ml-0", customClassNames?.seatsOptions?.children)}
+              childrenClassName={classNames("lg:ms-0", customClassNames?.seatsOptions?.children)}
               descriptionClassName={customClassNames?.seatsOptions?.description}
               data-testid="offer-seats-toggle"
               title={t("offer_seats")}
@@ -1228,7 +1228,7 @@ export const EventAdvancedTab = ({
                 formMethods.setValue("lockedTimeZone", lockedTimeZone, { shouldDirty: true });
               }}
               data-testid="lock-timezone-toggle"
-              childrenClassName="lg:ml-0">
+              childrenClassName="lg:ms-0">
               {showSelector && (
                 <div className="flex flex-col gap-6 rounded-b-lg border border-subtle border-t-0 p-6">
                   <div>
@@ -1312,7 +1312,7 @@ export const EventAdvancedTab = ({
                 customClassNames?.customReplyToEmail?.container
               )}
               descriptionClassName={customClassNames?.customReplyToEmail?.description}
-              childrenClassName={classNames("lg:ml-0", customClassNames?.customReplyToEmail?.children)}
+              childrenClassName={classNames("lg:ms-0", customClassNames?.customReplyToEmail?.children)}
               title={t("custom_reply_to_email_title")}
               {...customReplyToEmailLocked}
               data-testid="custom-reply-to-email"
@@ -1365,7 +1365,7 @@ export const EventAdvancedTab = ({
               });
               setIsEventTypeColorChecked(e);
             }}
-            childrenClassName={classNames("lg:ml-0", customClassNames?.eventTypeColors?.children)}>
+            childrenClassName={classNames("lg:ms-0", customClassNames?.eventTypeColors?.children)}>
             <div className="flex flex-col gap-6 rounded-b-lg border border-subtle border-t-0 p-6">
               <div>
                 <p className="mb-2 block font-medium text-default text-sm">{t("light_event_type_color")}</p>
