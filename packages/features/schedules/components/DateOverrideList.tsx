@@ -107,7 +107,7 @@ const DateOverrideList = ({
               ))
             )}
           </div>
-          <div className="flex flex-row-reverse gap-5 space-x-2">
+          <div className="flex flex-row-reverse gap-5">
             <DateOverrideInputDialog
               userTimeFormat={userTimeFormat}
               excludedDates={excludedDates}
