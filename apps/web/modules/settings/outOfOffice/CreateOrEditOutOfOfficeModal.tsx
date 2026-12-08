@@ -3,6 +3,7 @@ import { Dialog } from "@calcom/features/components/controlled-dialog";
 import { useCompatSearchParams } from "@calcom/lib/hooks/useCompatSearchParams";
 import { useDebounce } from "@calcom/lib/hooks/useDebounce";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
+import { resolveIntlLocale } from "@calcom/lib/intlLocale";
 import { trpc } from "@calcom/trpc/react";
 import useMeQuery from "@calcom/trpc/react/hooks/useMeQuery";
 import classNames from "@calcom/ui/classNames";
@@ -38,7 +39,7 @@ export const CreateOrEditOutOfOfficeEntryModal = ({
   closeModal: () => void;
   currentlyEditingOutOfOfficeEntry: BookingRedirectForm | null;
 }) => {
-  const { t } = useLocale();
+  const { t, i18n } = useLocale();
   const utils = trpc.useUtils();
   const me = useMeQuery();
 
@@ -271,7 +272,10 @@ export const CreateOrEditOutOfOfficeEntryModal = ({
                     overlappingHolidays.length === 1
                       ? t("holiday_overlap_message_single", {
                           holiday: overlappingHolidays[0].holiday.name,
-                          date: dayjs(overlappingHolidays[0].date).format("D MMM"),
+                          date: new Intl.DateTimeFormat(resolveIntlLocale(i18n.language), {
+                            day: "numeric",
+                            month: "short",
+                          }).format(dayjs(overlappingHolidays[0].date).toDate()),
                         })
                       : t("holiday_overlap_message_multiple", {
                           count: overlappingHolidays.length,
