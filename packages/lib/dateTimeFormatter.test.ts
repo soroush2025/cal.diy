@@ -253,6 +253,12 @@ describe("dateTimeFormatter", () => {
       expect(result[6]).toBe("Saturday");
     });
 
+    it("supports narrow names, which Persian calendars use as column headers", () => {
+      const result = getWeekdayNames("fa", 6, "narrow");
+
+      expect(result).toEqual(["ش", "ی", "د", "س", "چ", "پ", "ج"]);
+    });
+
     it("supports custom week start (Monday)", () => {
       const result = getWeekdayNames("en-US", 1);
 

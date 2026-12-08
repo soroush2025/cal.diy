@@ -11,6 +11,7 @@ import { formatDateTime } from "@calcom/lib/dateTimeFormatter";
 import { daysInMonth, yyyymmdd } from "@calcom/lib/dayjs";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
 import { localizeDigits } from "@calcom/lib/intlLocale";
+import { isRtlLocale } from "@calcom/lib/isRtlLocale";
 import { weekdayNames } from "@calcom/lib/weekday";
 import type { PeriodData } from "@calcom/types/Event";
 import classNames from "@calcom/ui/classNames";
@@ -57,6 +58,11 @@ export type DatePickerProps = {
 
 // The Date is rebuilt from the calendar fields because date.toDate() would be formatted in the
 // browser timezone, which can fall in the previous month around midnight on the 1st.
+// Short weekday names in Persian and Arabic are the full words, which overflow the seven narrow
+// columns, so RTL calendars use the single-letter headers their users expect.
+export const getWeekdayHeaderFormat = (locale: string): "narrow" | "short" =>
+  isRtlLocale(locale) ? "narrow" : "short";
+
 export const formatMonthOfDate = (date: Dayjs, locale: string, month: "long" | "short") =>
   formatDateTime(new Date(date.year(), date.month(), 15), { locale, month, calendar: "gregory" });
 
@@ -471,11 +477,11 @@ const DatePicker = ({
         </div>
       </div>
       <div className="border-subtle mb-2 grid grid-cols-7 gap-4 border-b border-t text-center md:mb-0 md:border-0">
-        {weekdayNames(locale, weekStart, "short").map((weekDay) => (
+        {weekdayNames(locale, weekStart, getWeekdayHeaderFormat(locale)).map((weekDay) => (
           <div
             key={weekDay}
             className={classNames(
-              `text-emphasis my-4 text-xs font-medium uppercase tracking-widest`,
+              `text-emphasis my-4 text-xs font-medium uppercase tracking-widest rtl:tracking-normal`,
               customClassNames?.datePickerDays
             )}>
             {weekDay}

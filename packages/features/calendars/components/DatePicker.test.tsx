@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import dayjs from "@calcom/dayjs";
 
-import { DatePicker } from "./DatePicker";
+import { DatePicker, getWeekdayHeaderFormat } from "./DatePicker";
 
 let language = "en";
 
@@ -77,5 +77,17 @@ describe("DatePicker digits", () => {
     expect(label.textContent).toContain("December");
     expect(label.textContent).toContain("2026");
     expect(screen.getAllByTestId("day").map((day) => day.textContent)).toContain("8");
+  });
+});
+
+describe("getWeekdayHeaderFormat", () => {
+  it("uses narrow names for RTL locales, whose short names are full words", () => {
+    expect(getWeekdayHeaderFormat("fa")).toBe("narrow");
+    expect(getWeekdayHeaderFormat("ar")).toBe("narrow");
+  });
+
+  it("keeps short names for LTR locales", () => {
+    expect(getWeekdayHeaderFormat("en")).toBe("short");
+    expect(getWeekdayHeaderFormat("de")).toBe("short");
   });
 });
