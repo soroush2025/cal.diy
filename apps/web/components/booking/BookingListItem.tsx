@@ -414,7 +414,7 @@ function BookingListItem(booking: BookingItemProps) {
                   "max-w-10/12 text-emphasis sm:max-w-56 break-words text-sm font-medium leading-6 md:max-w-full",
                   isCancelled ? "line-through" : ""
                 )}>
-                {title}
+                <bdi>{title}</bdi>
                 <span> </span>
 
                 {showPendingPayment && (

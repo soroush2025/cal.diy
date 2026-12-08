@@ -91,6 +91,12 @@ describe("EventTypeListItem", () => {
     expect(screen.getByText(/30m/)).toBeInTheDocument();
   });
 
+  it("should isolate the title in a bdi element so RTL locales do not reorder it", () => {
+    renderComponent();
+
+    expect(screen.getByText("30 Min Meeting").tagName).toBe("BDI");
+  });
+
   it("should render as link when getEventTypeUrl is provided", () => {
     const getEventTypeUrl = (id: number) => `/event-types/${id}`;
     renderComponent({ getEventTypeUrl });

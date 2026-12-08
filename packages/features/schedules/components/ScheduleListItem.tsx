@@ -68,7 +68,9 @@ export function ScheduleListItem({
       <div className="hover:bg-cal-muted flex items-center justify-between px-3 py-5 transition sm:px-4">
         <Link href={redirectUrl} className="grow truncate text-sm" title={schedule.name}>
           <div className="space-x-2">
-            <span className="text-emphasis truncate font-medium">{schedule.name}</span>
+            <span className="text-emphasis truncate font-medium">
+              <bdi>{schedule.name}</bdi>
+            </span>
             {schedule.isDefault && (
               <Badge variant="gray" className="text-xs">
                 {t("default")}

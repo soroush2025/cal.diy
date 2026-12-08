@@ -24,7 +24,9 @@ const EventTypeContent = ({ eventType }: { eventType: AtomEventTypeListItem }) =
   return (
     <div>
       <div className="space-x-2">
-        <span className="text-emphasis truncate font-medium">{eventType.title}</span>
+        <span className="text-emphasis truncate font-medium">
+          <bdi>{eventType.title}</bdi>
+        </span>
       </div>
       <div className="text-subtle mt-1">
         {eventType.description && <span className="block">{eventType.description}</span>}

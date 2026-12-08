@@ -192,11 +192,12 @@ const Item = ({
       <span
         className="break-words font-semibold text-default me-1"
         data-testid={`event-type-title-${type.id}`}>
-        {type.title}
+        <bdi>{type.title}</bdi>
       </span>
       {group.profile.slug && type.schedulingType !== SchedulingType.MANAGED ? (
         <small
           className="hidden font-normal text-subtle leading-4 sm:inline"
+          dir="ltr"
           data-testid={`event-type-slug-${type.id}`}>
           {`/${group.profile.slug}/${type.slug}`}
         </small>
@@ -236,11 +237,12 @@ const Item = ({
               <span
                 className="break-words font-semibold text-default me-1"
                 data-testid={`event-type-title-${type.id}`}>
-                {type.title}
+                <bdi>{type.title}</bdi>
               </span>
               {group.profile.slug && type.schedulingType !== SchedulingType.MANAGED ? (
                 <small
                   className="hidden font-normal text-subtle leading-4 sm:inline"
+                  dir="ltr"
                   data-testid={`event-type-slug-${type.id}`}>
                   {`/${group.profile.slug}/${type.slug}`}
                 </small>
