@@ -24,7 +24,7 @@ const CalVideoSettings = ({ calVideoSettings }: { calVideoSettings?: CalVideoSet
   const hasTeamPlan = false;
   return (
     <>
-      <Tooltip content="expandable" side="right" className="lg:hidden">
+      <Tooltip content="expandable" side="inline-end" className="lg:hidden">
         <button
           aria-expanded={isExpanded}
           onClick={() => setIsExpanded(!isExpanded)}
@@ -36,7 +36,7 @@ const CalVideoSettings = ({ calVideoSettings }: { calVideoSettings?: CalVideoSet
           <span className="hidden w-full justify-between truncate text-ellipsis lg:flex">
             {!isExpanded ? t("show_advanced_settings") : t("hide_advanced_settings")}
           </span>
-          <Icon name={isExpanded ? "chevron-up" : "chevron-down"} className="ml-auto h-4 w-4" />
+          <Icon name={isExpanded ? "chevron-up" : "chevron-down"} className="ms-auto h-4 w-4" />
         </button>
       </Tooltip>
       <div ref={parent}>

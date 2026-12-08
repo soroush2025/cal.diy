@@ -216,7 +216,7 @@ const destinationCalendarComponents = {
                   color="minimal"
                   size="sm"
                   aria-label="edit custom name"
-                  className="-mr-1.5 min-w-fit px-1.5 py-0! hover:bg-transparent hover:stroke-3 hover:text-emphasis"
+                  className="-me-1.5 min-w-fit px-1.5 py-0! hover:bg-transparent hover:stroke-3 hover:text-emphasis"
                   onClick={() => setShowEventNameTip((old) => !old)}>
                   <PencilIcon className="h-4 w-4" />
                 </Button>
@@ -256,7 +256,7 @@ const destinationCalendarComponents = {
           {!useEventTypeDestinationCalendarEmail &&
             verifiedSecondaryEmails.length > 0 &&
             !isTeamEventType && (
-              <div className={classNames("flex w-full flex-col", showConnectedCalendarSettings && "pl-11")}>
+              <div className={classNames("flex w-full flex-col", showConnectedCalendarSettings && "ps-11")}>
                 <SelectField
                   placeholder={
                     selectedSecondaryEmailId === -1 && (
@@ -629,7 +629,7 @@ export const EventAdvancedTab = ({
 
       <div className="rounded-lg border border-subtle bg-cal-muted p-1">
         <div className="p-5">
-          <div className="font-semibold text-default text-sm leading-none ltr:mr-1 rtl:ml-1">
+          <div className="font-semibold text-default text-sm leading-none me-1">
             {t("booking_questions_title")}
           </div>
           <p className="wrap-break-word mt-1 max-w-[280px] text-sm text-subtle sm:max-w-[500px]">
