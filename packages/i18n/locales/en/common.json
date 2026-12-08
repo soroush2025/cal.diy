@@ -3875,6 +3875,8 @@
   "user_credits_low_warning": "You are running low on credits",
   "action_required_out_of_credits": "[Action Required] Your team {{teamName}} has run out of credits",
   "action_required_user_out_of_credits": "[Action Required] You have run out of credits",
+  "action_required_subject": "[Action Required] {{subject}}",
+  "monthly_digest_subject": "{{appName}}: Your monthly digest",
   "low_credits_warning_message": "Your Cal.diy team {{teamName}} is running low on credits. To avoid any disruption in service, please purchase additional credits. If your balance runs out, SMS messages will stop sending and will be sent as emails instead.",
   "low_credits_warning_message_user": "Your Cal.diy account is running low on credits. To avoid any disruption in service, please purchase additional credits. If your balance runs out, SMS messages will stop sending and will be sent as emails instead.",
   "credit_limit_reached_message": "Your Cal.diy team {{teamName}} has run out of credits. As a result, SMS messages are now being sent via email instead. To resume sending SMS, please purchase additional credits.",
