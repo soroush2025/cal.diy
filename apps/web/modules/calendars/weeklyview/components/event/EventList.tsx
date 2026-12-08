@@ -117,7 +117,7 @@ export function EventList({ day }: Props) {
             onMouseEnter={() => setHoveredEventId(event.id)}
             onMouseLeave={() => setHoveredEventId(null)}
             style={{
-              left: `${layout.leftOffsetPercent}%`,
+              insetInlineStart: `${layout.leftOffsetPercent}%`,
               width: `${layout.widthPercent}%`,
               zIndex,
               top: `calc(${eventStartDiff}*var(--one-minute-height))`,
