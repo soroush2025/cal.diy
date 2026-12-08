@@ -65,7 +65,7 @@ Out-of-scope findings go to [OUT_OF_SCOPE.md](OUT_OF_SCOPE.md).
   → `fix(i18n): refine Persian wording for core flows`
 - **Verify**: the validator reports 0 errors and 100% coverage.
 
-## Phase 4: RTL layout, Farsi menu first (one branch and PR per surface)
+## Phase 4: RTL layout, Farsi menu first (one branch and PR per surface) ✅ 2026-12-08
 Pattern used on each surface: replace physical classes with logical ones (`ml/mr/pl/pr/left/right/text-left/border-l/rounded-l` → `ms/me/ps/pe/start/end/text-start/border-s/rounded-s`). Drop the `ltr:x rtl:y` pairs that become redundant. Mirror directional icons with `rtl:rotate-180` or `rtl:-scale-x-100`. Flip Radix `side`/`align` props using `isRtlLocale`. Keep emails, phone numbers and URLs as `dir="ltr"`.
 How the work is split per surface:
 - `[Haiku/low]` Grep report listing the physical-class hits on the surface.
@@ -90,7 +90,7 @@ How the work is split per surface:
   → `fix(calendars): support RTL in weekly view`
 - [x] 4.6 `[Sonnet/medium]` **One calendar and one digit system for fa.** `Intl` defaults `fa` to the Jalali calendar with Persian digits, but dayjs and the picker are Gregorian with Latin digits, so the booker form and success page show «۱۷ آذر ۱۴۰۵» next to a «دسامبر 2026» picker. Until Phase 6, render fa as Gregorian everywhere (`calendar: "gregory"` exists on `formatDateTime`; check `Booker/utils/dates.tsx` FromTime/FromToTime, `formatToLocalizedDate`, `AvailableTimeSlots.tsx:219`, `WeekPicker.tsx:29-36` and `SlotSelectionModalHeader.tsx:82`), and use one digit system across picker, slots and text. Also fix the duration label spacing («30دقیقه» should be «30 دقیقه», and the event-types «60m» badge in `EventTypeDescription.tsx:72,79`). Test first.
   → `feat(i18n): render Persian digits for fa locale`
-- [ ] 4.7 `[Sonnet/medium]` Add a `fa` case to `apps/web/playwright/locale.e2e.ts` (`html[dir=rtl][lang=fa]` and Farsi sidebar labels).
+- [x] 4.7 `[Sonnet/medium]` Add a `fa` case to `apps/web/playwright/locale.e2e.ts` (`html[dir=rtl][lang=fa]` and Farsi sidebar labels). _Done 2026-12-08, merged. Logged-out (Accept-Language fa) and logged-in (fa user) cases check `lang=fa dir=rtl`, the Persian heading, and the sidebar labels for event types, bookings and availability. 6 of 6 pass for fa/ar/de against the dev server and calendso_dev, using an uncommitted override config (#49)._
   → `test(e2e): cover Persian RTL locale`
 - **Verify** each PR: detached `yarn type-check:ci --force`, `yarn biome check --write` on the changed files, relevant unit and e2e tests, and no LTR regression in the English screenshots.
 
