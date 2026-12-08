@@ -72,7 +72,7 @@ export function CurrentTime({
   return (
     <div
       ref={currentTimeRef}
-      className="absolute top-0 z-40 flex h-px items-center justify-center text-xs"
+      className="absolute inset-x-0 top-0 z-40 flex h-px items-center justify-center text-xs"
       aria-hidden="true"
       style={{
         top: `calc(${currentTimePos}*var(--one-minute-height) + var(--calendar-offset-top))`,
@@ -80,7 +80,7 @@ export function CurrentTime({
       }}>
       <div className="w-16 pe-2 text-end">{localizeDigits(dayjs().tz(timezone).format(timeFormat), i18n.language)}</div>
       <div className="bg-inverted h-3 w-px" />
-      <div className="bg-inverted h-px w-screen" />
+      <div className="bg-inverted h-px flex-1" />
     </div>
   );
 }
