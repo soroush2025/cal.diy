@@ -102,6 +102,26 @@ How the work is split per surface:
 - [x] 5.4 `[Haiku/low]` Write `docs/fa-rtl.md` (setup and maintenance), then tag `fa-rtl-v1`.
   → `docs: add Persian RTL deployment guide`
 
+## Phase 5b: fa/RTL backlog fixes before Phase 6 (one branch per step off `fa-rtl`)
+Source: `ai/OUT_OF_SCOPE.md` rows verified on 2026-12-08. Out of this phase: 1–13, 17, 19, 24, 26, 27, 30–32, 39, 41, 46, 49, 52 (upstream, process, by design or unused).
+- [ ] 5b.1 `[Sonnet/medium]` Bidi isolation for user-supplied titles and slugs (53). `fix(ui): isolate user-supplied titles in RTL lists`
+- [ ] 5b.2 `[Sonnet/high]` Email layout `dir`/`lang` from recipient locale, `renderEmail` keeps attributes (56a). `feat(emails): render RTL direction from recipient locale`
+- [ ] 5b.3 `[Haiku/medium]` Pass recipient locale to email layouts, batches of 10 files max (56b). `feat(emails): pass recipient locale to email layout`
+- [ ] 5b.4 `[Sonnet/high]` One shared locale-aware `getFormattedDate()` on `BaseEmail` (55a). `fix(emails): format subject dates with recipient locale`
+- [ ] 5b.5 `[Haiku/medium]` Event title instead of slug in 9 subjects (55b). `fix(emails): use event title in subjects`
+- [ ] 5b.6 `[Haiku/low]` Translate `[Action Required]`, feedback and digest subjects (54). `fix(emails): translate remaining subject strings`
+- [ ] 5b.7 `[Haiku/low]` Hard-coded UI strings (14, 15, 18, 40). `fix(i18n): translate remaining hard-coded UI strings`
+- [ ] 5b.8 `[Haiku/low]` Small cleanups (16, 33, 50, 51). `fix: tidy RTL classes and locale fallback`
+- [ ] 5b.9 `[Sonnet/medium]` Localized dates and digits (37, 42, 44, 45). `fix(i18n): localize remaining dates and digits`
+- [ ] 5b.10 `[Haiku/medium]` Weekly view RTL edges (47, 48). `fix(calendars): correct weekly view RTL edges`
+- [ ] 5b.11 `[Sonnet/medium]` Editor block-type labels (36). `fix(ui): translate editor block type labels`
+- [ ] 5b.12 `[Sonnet/high]` TextField addon direction (22). `fix(ui): let field addons follow text direction`
+- [ ] 5b.13 `[Sonnet/medium]` Direction for Radix slider and Pages Router (28, 29). `fix(ui): apply text direction to Pages Router and slider`
+- [ ] 5b.14 `[Haiku/medium]` Logical classes in `packages/ui/components`, batches (23). `refactor(ui): use logical spacing classes (batch N)`
+- [ ] 5b.15 `[Sonnet/medium]` Runtime checks (35, 38, 20). *(commit only if a fix is needed)*
+- [ ] 5b.16 `[Sonnet/high]` Rebuild image, recreate `calcom`, repeat smoke test incl. email `dir` and subjects. *(no commit)*
+- [ ] 5b.17 `[Opus]` `/code-review`, update OUT_OF_SCOPE statuses and `docs/fa-rtl.md`, close phase, tag `fa-rtl-v1.1`. `docs(ai): close phase 5b`
+
 ## Phase 6 (later): Jalali calendar
 - `[Sonnet/high]` `fa-IR-u-ca-persian` in `dateTimeFormatter.ts` for displayed dates and emails → `feat(i18n): display Jalali dates for fa locale`
 - Booker Jalali month grid: needs a new dependency (`jalaliday`), so ask first.
