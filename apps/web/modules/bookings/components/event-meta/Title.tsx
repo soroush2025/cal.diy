@@ -15,7 +15,7 @@ export const EventTitle = ({ children, as, className }: EventTitleProps) => {
     <El
       data-testid="event-title"
       className={classNames("text-text break-words text-xl font-semibold", className)}>
-      {children}
+      <bdi>{children}</bdi>
     </El>
   );
 };
