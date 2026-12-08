@@ -79,10 +79,10 @@ How the work is split per surface:
   → `fix(booker): support RTL layout`
   - _Done 2026-12-07 in 5 commits, merged. 285 tests pass, type-check passes, `/code-review` found 2 issues: a month label using the browser timezone (fixed, with regression tests) and the duration scroller (verified correct, comment added). Screenshots are in `logs/screens/4.2/`._
 - [ ] 4.3 One commit and PR per surface:
-  - `fix(event-types): support RTL layout`
-  - `fix(bookings): support RTL layout` (also `BookingSuccessCard.tsx` and `DecoyBookingSuccessCard.tsx`: `text-left rtl:text-right`, `mr-2`)
-  - `fix(availability): support RTL layout`
-  - `fix(settings): support RTL layout`
+  - [ ] `fix(event-types): support RTL layout`
+  - [ ] `fix(bookings): support RTL layout` (also `BookingSuccessCard.tsx` and `DecoyBookingSuccessCard.tsx`: `text-left rtl:text-right`, `mr-2`)
+  - [x] `fix(availability): support RTL layout`: _done 2026-12-08. Logical classes in the override dialog, schedule and `EditableHeading`. Narrow weekday headers in RTL `DatePicker`s (Persian «چهارشنبه» used to overflow, and `tracking-widest` broke letter joining). App-wide Radix and Base UI `DirectionProvider` (approved dependency `@radix-ui/react-direction@1.0.1`). Full suite green apart from the known flaky #26. `/code-review` found 1 nit (React key), fixed._
+  - [ ] `fix(settings): support RTL layout`
 - [x] 4.4 `packages/ui/components/**`: also make `Tooltip` take logical `side` values (inline-start/inline-end, `ms-2`/`me-2`) and remove the 3 hand-written `isRtlLocale` side flips in SideBar, NavigationItem and Kbar; add `iconClassName` to `Button` (or auto-flip arrow/chevron icons in RTL). Also remove every `rtl:space-x-reverse`: Tailwind v4 `space-x` already follows direction, so the reverse breaks spacing (first seen in `ButtonGroup.tsx:25` and its `combined` branch, which needs `rounded-s/e` and `-ms-px`). Then drop the Header `rtl:ml-1`/`rtl:mr-1` workarounds. Original scope:: dialog, dropdown, sheet side, toast, data-table, switch, pagination.
   → `fix(ui): use logical properties in shared components`
   - _Done 2026-12-07, moved ahead of 4.3 because the shared fixes affect every surface. 11 commits, merged. The double flip was measured in a browser: in fa, dialog buttons had a 0px gap before and 8px after, with en unchanged. Added logical `Tooltip` sides, automatic mirroring of directional `Button` icons, and Radix `dir` on Dropdown, ToggleGroup and RadioGroup. 363 tests pass, type-check passes on the final commit, `/code-review` found no issues. Commit `e1bc473d58` touches 13 files, all identical one-token removals._
