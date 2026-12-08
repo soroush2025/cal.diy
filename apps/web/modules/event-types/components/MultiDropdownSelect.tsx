@@ -1,6 +1,7 @@
 import type { CSSObjectWithLabel, GroupBase, Props, ValueContainerProps } from "react-select";
 import { components } from "react-select";
 
+import { useLocale } from "@calcom/lib/hooks/useLocale";
 import { Icon } from "@calcom/ui/components/icon";
 import { Select } from "@calcom/ui/components/form";
 
@@ -29,7 +30,7 @@ const LimitedChipsContainer = <Option, IsMulti extends boolean, Group extends Gr
       {overflowCounter > 0 && (
         <span className="bg-subtle text-default flex items-center justify-center rounded-md px-2 py-[5px] text-[14px] font-medium leading-4">
           <>
-            <Icon name="plus" className="mr-1 inline h-3 w-3 stroke-[3px]" />{" "}
+            <Icon name="plus" className="me-1 inline h-3 w-3 stroke-[3px]" />{" "}
             <span>{overflowCounter} more</span>
           </>
         </span>
@@ -40,7 +41,7 @@ const LimitedChipsContainer = <Option, IsMulti extends boolean, Group extends Gr
 };
 
 export const MultiDropdownSelect = ({ options = [], value = [], ...props }: Props) => {
-  // const { t } = useLocale();
+  const { t } = useLocale();
 
   return (
     <Select
@@ -59,7 +60,7 @@ export const MultiDropdownSelect = ({ options = [], value = [], ...props }: Prop
           }),
         multiValueLabel: (base) =>
           mergeStyles(base, {
-            paddingLeft: "0px",
+            paddingInlineStart: "0px",
             fontSize: "14px",
             padding: "0",
           }),
@@ -88,14 +89,14 @@ export const MultiDropdownSelect = ({ options = [], value = [], ...props }: Prop
           mergeStyles(base, {
             display: "flex",
             gap: "4px",
-            paddingLeft: "5px",
+            paddingInlineStart: "5px",
             padding: "0px",
             height: "36px",
           }),
       }}
       className="cal-multiselect"
       classNamePrefix="cal-multiselect"
-      placeholder="Select"
+      placeholder={t("select_placeholder")}
       defaultValue={value}
       options={options}
       hideSelectedOptions={false}
