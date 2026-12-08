@@ -23,7 +23,7 @@ export default class OrganizerLocationChangeEmail extends OrganizerScheduledEmai
         true
       ),
       subject: `${this.t("location_changed_event_type_subject", {
-        eventType: this.calEvent.type,
+        eventType: this.calEvent.title,
         name: this.calEvent.attendees[0].name,
         date: this.getFormattedDate(),
       })}`,

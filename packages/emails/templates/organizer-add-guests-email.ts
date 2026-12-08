@@ -30,7 +30,7 @@ export default class OrganizerAddGuestsEmail extends OrganizerScheduledEmail {
         true
       ),
       subject: `${this.t("guests_added_event_type_subject", {
-        eventType: this.calEvent.type,
+        eventType: this.calEvent.title,
         name: this.calEvent.attendees[0].name,
         date: this.getFormattedDate(),
       })}`,

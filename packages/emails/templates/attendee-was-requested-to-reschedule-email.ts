@@ -25,7 +25,7 @@ export default class AttendeeWasRequestedToRescheduleEmail extends OrganizerSche
       from: `${EMAIL_FROM_NAME} <${this.getMailerOptions().from}>`,
       to: toAddresses.join(","),
       subject: `${this.t("requested_to_reschedule_subject_attendee", {
-        eventType: this.calEvent.type,
+        eventType: this.calEvent.title,
         name: this.calEvent.attendees[0].name,
       })}`,
       html: await renderEmail("AttendeeWasRequestedToRescheduleEmail", {

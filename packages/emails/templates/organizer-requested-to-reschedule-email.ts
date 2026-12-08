@@ -23,7 +23,7 @@ export default class OrganizerRequestedToRescheduleEmail extends OrganizerSchedu
       from: `${EMAIL_FROM_NAME} <${this.getMailerOptions().from}>`,
       to: toAddresses.join(","),
       subject: `${this.t("rescheduled_event_type_subject", {
-        eventType: this.calEvent.type,
+        eventType: this.calEvent.title,
         name: this.calEvent.attendees[0].name,
         date: this.getFormattedDate(),
       })}`,
