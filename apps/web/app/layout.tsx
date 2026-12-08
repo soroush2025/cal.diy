@@ -165,7 +165,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           prerenderPathsOnHover={["/event-types", "/availability", "/bookings/upcoming", "/teams", "/apps"]}
         />
 
-        <Providers isEmbed={isEmbed} nonce={nonce} country={country}>
+        <Providers
+          isEmbed={isEmbed}
+          nonce={nonce}
+          country={country}
+          dir={direction === "rtl" ? "rtl" : "ltr"}>
           <AppRouterI18nProvider translations={translations} locale={locale} ns={ns}>
             {children}
           </AppRouterI18nProvider>
