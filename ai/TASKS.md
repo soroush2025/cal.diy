@@ -95,7 +95,7 @@ How the work is split per surface:
 - **Verify** each PR: detached `yarn type-check:ci --force`, `yarn biome check --write` on the changed files, relevant unit and e2e tests, and no LTR regression in the English screenshots.
 
 ## Phase 5: Production image with fa and RTL
-- [ ] 5.1 `[Sonnet/medium]` Optional `DEFAULT_LOCALE=fa` env fallback in `getLocale.ts` for a Farsi-first deployment (test first).
+- [x] 5.1 `[Sonnet/medium]` Optional `DEFAULT_LOCALE=fa` env fallback in `getLocale.ts` for a Farsi-first deployment (test first). _Done 2026-12-08, merged. `DEFAULT_LOCALE` is checked against supported locales and used only when Accept-Language is missing or unsupported; saved user locale and supported Accept-Language still win; unset means unchanged behaviour. Documented in `.env.example`, added to turbo `globalEnv`. 7 getLocale tests (TDD). Full suite green apart from #26 and load timeouts that pass in isolation._
   → `feat(auth): allow configurable default locale`
 - [ ] 5.2 `[Sonnet/high]` Detached `docker compose build calcom`, then `up -d`.
 - [ ] 5.3 `[Sonnet/medium]` Container smoke test: log in as a fa user, check the RTL menu, make an anonymous booking with `Accept-Language: fa`, and confirm the email is in Farsi.
