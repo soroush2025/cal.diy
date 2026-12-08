@@ -19,6 +19,13 @@ type ReadonlyRequestCookies = Awaited<ReturnType<typeof import("next/headers").c
  * token has expired (30 days). This should be fine as we call `/auth/session`
  * frequently enough on the client-side to keep the session alive.
  */
+// Ignore an unsupported value so a typo in the env can't produce a locale with no translations.
+const getConfiguredDefaultLocale = (): string | undefined => {
+  const configured = process.env.DEFAULT_LOCALE;
+  if (!configured) return undefined;
+  return lookup(i18n.locales, configured);
+};
+
 export const getLocale = async (
   req:
     | GetTokenParams["req"]
@@ -42,6 +49,12 @@ export const getLocale = async (
 
   const languages = acceptLanguage ? parse(acceptLanguage) : [];
 
+  const defaultLocale = getConfiguredDefaultLocale();
+
+  if (defaultLocale && !languages[0]?.code) {
+    return defaultLocale;
+  }
+
   const code: string = languages[0]?.code ?? "";
   const region: string = languages[0]?.region ?? "";
 
@@ -57,5 +70,5 @@ export const getLocale = async (
 
   // use fallback to closest supported locale.
   // for instance, es-419 will be transformed to es
-  return lookup(i18n.locales, requestedLocale) ?? requestedLocale;
+  return lookup(i18n.locales, requestedLocale) ?? defaultLocale ?? requestedLocale;
 };
