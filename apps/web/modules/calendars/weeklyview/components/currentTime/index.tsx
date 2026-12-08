@@ -1,5 +1,7 @@
 import dayjs from "@calcom/dayjs";
 import { useTimePreferences } from "@calcom/features/bookings/lib";
+import { useLocale } from "@calcom/lib/hooks/useLocale";
+import { localizeDigits } from "@calcom/lib/intlLocale";
 import { useCalendarStore } from "@calcom/features/calendars/weeklyview/state/store";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -19,6 +21,7 @@ export function CurrentTime({
   updateOnFocus?: boolean;
 }) {
   const { timeFormat } = useTimePreferences();
+  const { i18n } = useLocale();
   const currentTimeRef = useRef<HTMLDivElement>(null);
   const [scrolledIntoView, setScrolledIntoView] = useState(false);
   const [currentTimePos, setCurrentTimePos] = useState<number | null>(null);
@@ -75,7 +78,7 @@ export function CurrentTime({
         top: `calc(${currentTimePos}*var(--one-minute-height) + var(--calendar-offset-top))`,
         zIndex: 70,
       }}>
-      <div className="w-16 pe-2 text-end">{dayjs().tz(timezone).format(timeFormat)}</div>
+      <div className="w-16 pe-2 text-end">{localizeDigits(dayjs().tz(timezone).format(timeFormat), i18n.language)}</div>
       <div className="bg-inverted h-3 w-px" />
       <div className="bg-inverted h-px w-screen" />
     </div>

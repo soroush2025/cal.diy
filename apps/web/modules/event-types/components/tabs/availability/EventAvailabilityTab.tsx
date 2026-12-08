@@ -10,6 +10,7 @@ import type {
 } from "@calcom/features/eventtypes/lib/types";
 import CheckboxField from "@calcom/features/form/components/CheckboxField";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
+import { resolveIntlLocale } from "@calcom/lib/intlLocale";
 import { weekdayNames } from "@calcom/lib/weekday";
 import { weekStartNum } from "@calcom/lib/weekstart";
 import { SchedulingType } from "@calcom/prisma/enums";
@@ -174,8 +175,8 @@ const SingleValue = ({ ...props }: SingleValueProps<AvailabilityOption>) => {
   );
 };
 
-const format = (date: Date, hour12: boolean) =>
-  Intl.DateTimeFormat(undefined, {
+const format = (date: Date, hour12: boolean, locale: string) =>
+  Intl.DateTimeFormat(resolveIntlLocale(locale), {
     hour: "numeric",
     minute: "numeric",
     hourCycle: hour12 ? "h12" : "h24",
@@ -234,13 +235,13 @@ const EventTypeScheduleDetails = memo(
                               "w-16 sm:w-28 sm:text-start",
                               customClassNames?.dayAvailabilityFrom
                             )}>
-                            {format(dayRange.startTime, timeFormat === 12)}
+                            {format(dayRange.startTime, timeFormat === 12, i18n.language)}
                           </span>
                           <span className={classNames("ms-4", customClassNames?.dayAvailabilitySeperator)}>
                             -
                           </span>
                           <div className={classNames("ms-6 sm:w-28", customClassNames?.dayAvailabilityTo)}>
-                            {format(dayRange.endTime, timeFormat === 12)}
+                            {format(dayRange.endTime, timeFormat === 12, i18n.language)}
                           </div>
                         </div>
                       ))}
@@ -360,13 +361,13 @@ const EventTypeRestrictionScheduleDetails = memo(
                               "w-16 sm:w-28 sm:text-start",
                               customClassNames?.dayAvailabilityFrom
                             )}>
-                            {format(dayRange.startTime, timeFormat === 12)}
+                            {format(dayRange.startTime, timeFormat === 12, i18n.language)}
                           </span>
                           <span className={classNames("ms-4", customClassNames?.dayAvailabilitySeperator)}>
                             -
                           </span>
                           <div className={classNames("ms-6 sm:w-28", customClassNames?.dayAvailabilityTo)}>
-                            {format(dayRange.endTime, timeFormat === 12)}
+                            {format(dayRange.endTime, timeFormat === 12, i18n.language)}
                           </div>
                         </div>
                       ))}

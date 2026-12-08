@@ -2,6 +2,8 @@ import { useId } from "react";
 
 import type dayjs from "@calcom/dayjs";
 import { useTimePreferences } from "@calcom/features/bookings/lib";
+import { useLocale } from "@calcom/lib/hooks/useLocale";
+import { localizeDigits } from "@calcom/lib/intlLocale";
 import classNames from "@calcom/ui/classNames";
 
 import type { BorderColor } from "@calcom/features/calendars/weeklyview/types/common";
@@ -17,6 +19,7 @@ export const HorizontalLines = ({
   borderColor: BorderColor;
 }) => {
   const { timeFormat } = useTimePreferences();
+  const { i18n } = useLocale();
   // We need to force the minute to zero, because otherwise in ex GMT+5.5, it would show :30 minute times (but at the positino of :00)
   const finalHour = hours[hours.length - 1].add(1, "hour").minute(0).format(timeFormat);
   const id = useId();
@@ -35,13 +38,13 @@ export const HorizontalLines = ({
         <div key={`${id}-${hour.get("hour")}`}>
           <div className="text-muted sticky start-0 z-20 -ms-14 -mt-2.5 w-14 pe-2 text-end text-xs leading-5">
             {/* We need to force the minute to zero, because otherwise in ex GMT+5.5, it would show :30 minute times (but at the positino of :00) */}
-            {hour.minute(0).format(timeFormat)}
+            {localizeDigits(hour.minute(0).format(timeFormat), i18n.language)}
           </div>
         </div>
       ))}
       <div key={`${id}-${finalHour}`}>
         <div className="text-muted sticky start-0 z-20 -ms-14 -mt-2.5 w-14 pe-2 text-end text-xs leading-5">
-          {finalHour}
+          {localizeDigits(finalHour, i18n.language)}
         </div>
       </div>
     </div>

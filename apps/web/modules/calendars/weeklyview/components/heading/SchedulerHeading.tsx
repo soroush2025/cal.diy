@@ -1,10 +1,13 @@
 import dayjs from "@calcom/dayjs";
+import { useLocale } from "@calcom/lib/hooks/useLocale";
+import { resolveIntlLocale } from "@calcom/lib/intlLocale";
 import { Button } from "@calcom/ui/components/button";
 import { ButtonGroup } from "@calcom/ui/components/buttonGroup";
 
 import { useCalendarStore } from "@calcom/features/calendars/weeklyview/state/store";
 
 export function SchedulerHeading() {
+  const { t, i18n } = useLocale();
   const { startDate, endDate, handleDateChange } = useCalendarStore((state) => ({
     startDate: dayjs(state.startDate),
     endDate: dayjs(state.endDate),
@@ -14,8 +17,11 @@ export function SchedulerHeading() {
   return (
     <header className="flex flex-none flex-col justify-between py-4 sm:flex-row sm:items-center">
       <h1 className="text-emphasis text-xl font-semibold">
-        {startDate.format("MMM DD")}-{endDate.format("DD")}
-        <span className="text-subtle">,{startDate.format("YYYY")}</span>
+        {new Intl.DateTimeFormat(resolveIntlLocale(i18n.language), {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        }).formatRange(startDate.toDate(), endDate.toDate())}
       </h1>
       <div className="flex items-center space-x-2">
         {/* TODO: Renable when we have daily/mobile support */}
@@ -28,12 +34,11 @@ export function SchedulerHeading() {
         /> */}
 
         <ButtonGroup combined>
-          {/* TODO: i18n label with correct view */}
           <Button
             StartIcon="chevron-left"
             variant="icon"
             color="secondary"
-            aria-label="Previous Week"
+            aria-label={t("view_previous_week")}
             onClick={() => {
               handleDateChange("DECREMENT");
             }}
@@ -42,7 +47,7 @@ export function SchedulerHeading() {
             StartIcon="chevron-right"
             variant="icon"
             color="secondary"
-            aria-label="Next Week"
+            aria-label={t("view_next_week")}
             onClick={() => {
               handleDateChange("INCREMENT");
             }}

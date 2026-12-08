@@ -4,6 +4,7 @@ import dayjs from "@calcom/dayjs";
 import SettingsHeader from "@calcom/features/settings/appDir/SettingsHeader";
 import { getHolidayEmoji } from "@calcom/lib/holidays/getHolidayEmoji";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
+import { resolveIntlLocale } from "@calcom/lib/intlLocale";
 import type { RouterOutputs } from "@calcom/trpc/react";
 import { trpc } from "@calcom/trpc/react";
 import { Alert } from "@calcom/ui/components/alert";
@@ -105,7 +106,14 @@ const HolidayListItem = memo(function HolidayListItem({
   onToggle: (holidayId: string, enabled: boolean) => void;
   isToggling: boolean;
 }) {
-  const formattedDate = holiday.date ? dayjs(holiday.date).format("D MMM, YYYY") : null;
+  const { i18n } = useLocale();
+  const formattedDate = holiday.date
+    ? new Intl.DateTimeFormat(resolveIntlLocale(i18n.language), {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      }).format(dayjs(holiday.date).toDate())
+    : null;
   const emoji = getHolidayEmoji(holiday.name);
 
   return (
