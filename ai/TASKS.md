@@ -35,8 +35,8 @@ Out-of-scope findings go to [OUT_OF_SCOPE.md](OUT_OF_SCOPE.md).
 - [x] 1.2 `[Sonnet/high]` Check free RAM (the build needs about 6 GB), then run a detached `docker compose build calcom` writing to `logs/docker-build.log`, and fix any build errors. *(no commit unless a fix is needed: `fix(docker): …`)*
 - [x] 1.3 `[Haiku/low]` `docker compose up -d database calcom` (skip `calcom-api` and `studio`), then watch the logs until Next reports it is ready. *(no commit)*
   - _Done 2026-12-07: the image is 7.48 GB. The build cache (about 20 GB, all from this build) was pruned because free disk hit 3.7 GB. The app redirects to `/auth/setup`. Reach it with `curl --noproxy '*'`, because the shell's `http_proxy` sends localhost through privoxy and returns 502._
-- [ ] 1.4 `[Sonnet/medium]` Run the setup wizard in the browser (claude-in-chrome), create an admin and an event type, make a test booking, and confirm Arabic flips `<html dir="rtl">` (baseline). *(no commit)*
-- [ ] 1.5 `[Haiku/low]` Optional: add mailhog on 1026/8026 through `docker-compose.override.yml` (local, not committed).
+- [x] 1.4 `[Sonnet/medium]` Run the setup wizard in the browser (claude-in-chrome), create an admin and an event type, make a test booking, and confirm Arabic flips `<html dir="rtl">` (baseline). *(no commit)*
+- [x] 1.5 `[Haiku/low]` Optional: add mailhog on 1026/8026 through `docker-compose.override.yml` (local, not committed).
 - [x] 1.6 `[Sonnet/medium]` Dev loop for Phases 2–5: expose the Docker Postgres on host port 5451 via the override file, `corepack enable && yarn` (detached), then `yarn dev` (detached), pointing at it. *(no commit)*
   - _Done 2026-12-07 with Node 22 (nvm) and dev on :3001 via `logs/dev.sh`. The dev loop uses a separate `calendso_dev` database (migrated and seeded with the test users), so the Docker instance's DB stays clean. Phase 2 verify: 61 tests pass, `yarn type-check:ci --force` passes._
 
@@ -98,7 +98,7 @@ How the work is split per surface:
 - [x] 5.1 `[Sonnet/medium]` Optional `DEFAULT_LOCALE=fa` env fallback in `getLocale.ts` for a Farsi-first deployment (test first). _Done 2026-12-08, merged. `DEFAULT_LOCALE` is checked against supported locales and used only when Accept-Language is missing or unsupported; saved user locale and supported Accept-Language still win; unset means unchanged behaviour. Documented in `.env.example`, added to turbo `globalEnv`. 7 getLocale tests (TDD). Full suite green apart from #26 and load timeouts that pass in isolation._
   → `feat(auth): allow configurable default locale`
 - [x] 5.2 `[Sonnet/high]` Detached `docker compose build calcom`, then `up -d`.
-- [ ] 5.3 `[Sonnet/medium]` Container smoke test: log in as a fa user, check the RTL menu, make an anonymous booking with `Accept-Language: fa`, and confirm the email is in Farsi.
+- [x] 5.3 `[Sonnet/medium]` Container smoke test: log in as a fa user, check the RTL menu, make an anonymous booking with `Accept-Language: fa`, and confirm the email is in Farsi.
 - [ ] 5.4 `[Haiku/low]` Write `docs/fa-rtl.md` (setup and maintenance), then tag `fa-rtl-v1`.
   → `docs: add Persian RTL deployment guide`
 
