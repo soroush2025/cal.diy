@@ -644,7 +644,7 @@ export function BookingActionsDropdown({
             <DropdownMenuSeparator />
             <Tooltip
               content={isBookingInPast ? t("cannot_cancel_past_booking") : ""}
-              side="left"
+              side="inline-start"
               open={showPastBookingCancelTooltip ? undefined : false}>
               <DropdownMenuItem
                 className="rounded-lg"
