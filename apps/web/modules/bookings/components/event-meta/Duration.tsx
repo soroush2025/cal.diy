@@ -7,11 +7,12 @@ import { useShouldShowArrows } from "@calcom/web/modules/apps/components/AllApps
 import { useBookerStoreContext } from "@calcom/features/bookings/Booker/BookerStoreProvider";
 import type { BookerEvent } from "@calcom/features/bookings/types";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
+import { localizeDigits } from "@calcom/lib/intlLocale";
 import classNames from "@calcom/ui/classNames";
 import { ChevronLeftIcon, ChevronRightIcon } from "@coss/ui/icons";
 
 /** Render X mins as X hours or X hours Y mins instead of in minutes once >= 60 minutes */
-export const getDurationFormatted = (mins: number | undefined, t: TFunction) => {
+export const getDurationFormatted = (mins: number | undefined, t: TFunction, language?: string) => {
   if (!mins) return null;
 
   const hours = Math.floor(mins / 60);
@@ -33,8 +34,8 @@ export const getDurationFormatted = (mins: number | undefined, t: TFunction) => 
         : t("multiple_duration_timeUnit_short", { count: hours, unit: "hour" });
   }
 
-  if (hourStr && minStr) return `${hourStr} ${minStr}`;
-  return hourStr || minStr;
+  const formatted = hourStr && minStr ? `${hourStr} ${minStr}` : hourStr || minStr;
+  return localizeDigits(formatted, language);
 };
 
 export const EventDuration = ({
@@ -42,7 +43,7 @@ export const EventDuration = ({
 }: {
   event: Pick<BookerEvent, "length" | "metadata" | "isDynamic">;
 }) => {
-  const { t } = useLocale();
+  const { t, i18n } = useLocale();
   const itemRefs = useRef<(HTMLLIElement | null)[]>([]);
   const isPlatform = useIsPlatform();
   const [selectedDuration, setSelectedDuration, state] = useBookerStoreContext((state) => [
@@ -90,7 +91,7 @@ export const EventDuration = ({
   }, [selectedDuration, isEmbed]);
 
   if (!event?.metadata?.multipleDuration && !isDynamicEvent)
-    return <>{getDurationFormatted(event.length, t)}</>;
+    return <>{getDurationFormatted(event.length, t, i18n.language)}</>;
 
   const durations = event?.metadata?.multipleDuration || [15, 30, 60, 90];
   const hideDurationSelector = event?.metadata?.hideDurationSelectorInBookingPage;
@@ -98,7 +99,7 @@ export const EventDuration = ({
   // When duration selector is hidden, show only the selected/default duration as text
   // URL params can still set the duration, but the user cannot change it via UI
   if (hideDurationSelector) {
-    return <>{getDurationFormatted(selectedDuration || event.length, t)}</>;
+    return <>{getDurationFormatted(selectedDuration || event.length, t, i18n.language)}</>;
   }
 
   // The arrows stay physical (left scrolls left, right scrolls right) because useShouldShowArrows
@@ -131,7 +132,7 @@ export const EventDuration = ({
                 selectedDuration === duration ? "bg-emphasis" : "hover:text-emphasis",
                 "text-default cursor-pointer rounded-[4px] px-3 py-1.5 text-sm leading-tight transition"
               )}>
-              <div className="w-max">{getDurationFormatted(duration, t)}</div>
+              <div className="w-max">{getDurationFormatted(duration, t, i18n.language)}</div>
             </li>
           ))}
       </ul>

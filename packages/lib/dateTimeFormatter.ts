@@ -1,5 +1,7 @@
 import dayjs from "@calcom/dayjs";
 
+import { resolveIntlLocale } from "./intlLocale";
+
 type DateTimeStyle = "full" | "long" | "medium" | "short";
 
 interface DateTimeFormatOptions {
@@ -45,7 +47,7 @@ function getFormatter(locale: string, options: Intl.DateTimeFormatOptions): Intl
     if (formatterCache.size >= MAX_FORMATTER_CACHE) {
       formatterCache.clear();
     }
-    formatter = new Intl.DateTimeFormat(locale, options);
+    formatter = new Intl.DateTimeFormat(resolveIntlLocale(locale), options);
     formatterCache.set(key, formatter);
   }
 

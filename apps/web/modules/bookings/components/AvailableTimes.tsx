@@ -10,6 +10,7 @@ import { getQueryParam } from "@calcom/features/bookings/Booker/utils/query-para
 import { useCheckOverlapWithOverlay } from "@calcom/features/bookings/lib/useCheckOverlapWithOverlay";
 import type { BookerEvent, Slots } from "@calcom/features/bookings/types";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
+import { localizeDigits } from "@calcom/lib/intlLocale";
 import { localStorage } from "@calcom/lib/webstorage";
 import classNames from "@calcom/ui/classNames";
 import { Button } from "@calcom/ui/components/button";
@@ -96,7 +97,7 @@ const SlotItem = ({
   confirmButtonDisabled,
   confirmStepClassNames,
 }: SlotItemProps) => {
-  const { t } = useLocale();
+  const { t, i18n } = useLocale();
 
   const { data: eventData } = event;
 
@@ -181,7 +182,7 @@ const SlotItem = ({
                 )}
               />
             )}
-            {computedDateWithUsersTimezone.format(timeFormat)}
+            {localizeDigits(computedDateWithUsersTimezone.format(timeFormat), i18n.language)}
           </div>
           {bookingFull && <p className="text-sm">{t("booking_full")}</p>}
           {hasTimeSlots && !bookingFull && (

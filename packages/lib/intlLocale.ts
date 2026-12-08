@@ -1,0 +1,21 @@
+const PERSIAN_ZERO = 0x06f0;
+
+function isFarsi(locale: string | undefined): boolean {
+  return !!locale && locale.toLowerCase().split(/[-_]/)[0] === "fa";
+}
+
+export function resolveIntlLocale(locale: string): string;
+export function resolveIntlLocale(locale: string | undefined): string | undefined;
+// Intl defaults fa to the Persian calendar, while the rest of the UI (date picker, dayjs month
+// names) is Gregorian. Pin the calendar until a Jalali calendar is supported end to end.
+export function resolveIntlLocale(locale: string | undefined): string | undefined {
+  if (!locale || !isFarsi(locale) || locale.includes("-u-")) return locale;
+  return `${locale.replace(/_/g, "-")}-u-ca-gregory`;
+}
+
+// For text produced by dayjs or string formatting, which always emits ASCII digits.
+export function localizeDigits(text: string | number, locale: string | undefined): string {
+  const value = String(text);
+  if (!isFarsi(locale)) return value;
+  return value.replace(/[0-9]/g, (digit) => String.fromCharCode(PERSIAN_ZERO + Number(digit)));
+}

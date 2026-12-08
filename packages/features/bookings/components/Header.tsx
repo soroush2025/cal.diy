@@ -9,6 +9,7 @@ import { useInitializeWeekStart } from "@calcom/features/bookings/hooks/useIniti
 import { WEBAPP_URL } from "@calcom/lib/constants";
 import { formatDateTime } from "@calcom/lib/dateTimeFormatter";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
+import { localizeDigits } from "@calcom/lib/intlLocale";
 import { BookerLayouts } from "@calcom/prisma/zod-utils";
 import { Button } from "@calcom/ui/components/button";
 import { ButtonGroup } from "@calcom/ui/components/buttonGroup";
@@ -98,16 +99,17 @@ export function Header({
   const isSameYear = () => {
     return selectedDate.format("YYYY") === endDate.format("YYYY");
   };
+  const digits = (text: string) => localizeDigits(text, i18n.language);
   const formatMonthLabel = (date: Date) =>
     formatDateTime(date, { locale: i18n.language ?? "en", month: "short", calendar: "gregory" });
   const FormattedSelectedDateRange = () => {
     return (
       <h3 className="min-w-[150px] text-base font-semibold leading-4">
-        {formatMonthLabel(selectedDate.toDate())} {selectedDate.format("D")}
-        {!isSameYear() && <span className="text-subtle">, {selectedDate.format("YYYY")} </span>}-{" "}
-        {!isSameMonth() && formatMonthLabel(endDate.toDate())} {endDate.format("D")},{" "}
+        {formatMonthLabel(selectedDate.toDate())} {digits(selectedDate.format("D"))}
+        {!isSameYear() && <span className="text-subtle">, {digits(selectedDate.format("YYYY"))} </span>}-{" "}
+        {!isSameMonth() && formatMonthLabel(endDate.toDate())} {digits(endDate.format("D"))},{" "}
         <span className="text-subtle">
-          {isSameYear() ? selectedDate.format("YYYY") : endDate.format("YYYY")}
+          {digits(isSameYear() ? selectedDate.format("YYYY") : endDate.format("YYYY"))}
         </span>
       </h3>
     );

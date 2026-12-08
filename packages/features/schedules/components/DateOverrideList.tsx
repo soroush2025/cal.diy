@@ -4,6 +4,7 @@ import { formatInTimeZone } from "date-fns-tz";
 import { useIsPlatform } from "@calcom/atoms/hooks/useIsPlatform";
 import dayjs from "@calcom/dayjs";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
+import { resolveIntlLocale } from "@calcom/lib/intlLocale";
 import type { TimeRange, WorkingHours } from "@calcom/types/schedule";
 import { Button } from "@calcom/ui/components/button";
 import { DialogTrigger } from "@calcom/ui/components/dialog";
@@ -78,7 +79,7 @@ const DateOverrideList = ({
           <div>
             <h3 className="text-emphasis text-sm">
               {!isPlatform &&
-                new Intl.DateTimeFormat(i18n.language, {
+                new Intl.DateTimeFormat(resolveIntlLocale(i18n.language), {
                   weekday: "long",
                   month: "long",
                   day: "numeric",
@@ -143,7 +144,7 @@ const DateOverrideList = ({
                 title={t("date_overrides_delete_on_date", {
                   date: isPlatform
                     ? formatInTimeZone(new Date(item.ranges[0].start), "UTC", "h:mm a")
-                    : new Intl.DateTimeFormat(i18n.language, {
+                    : new Intl.DateTimeFormat(resolveIntlLocale(i18n.language), {
                         weekday: "long",
                         month: "long",
                         day: "numeric",

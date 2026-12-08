@@ -11,6 +11,7 @@ import "@calcom/dayjs/locales";
 import { formatTime } from "@calcom/lib/dayjs";
 import { useCopy } from "@calcom/lib/hooks/useCopy";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
+import { localizeDigits } from "@calcom/lib/intlLocale";
 import { useGetTheme } from "@calcom/lib/hooks/useTheme";
 import isSmsCalEmail from "@calcom/lib/isSmsCalEmail";
 import { getEveryFreqFor } from "@calcom/lib/recurringStrings";
@@ -60,6 +61,13 @@ import {
   isActionDisabled,
 } from "./actions/bookingActions";
 import type { BookingItemProps } from "./types";
+
+const formatLocalizedTime = (
+  date: Parameters<typeof formatTime>[0],
+  timeFormat: Parameters<typeof formatTime>[1],
+  timeZone: Parameters<typeof formatTime>[2],
+  language: string
+) => localizeDigits(formatTime(date, timeFormat, timeZone), language);
 
 type ParsedBooking = ReturnType<typeof buildParsedBooking>;
 type TeamEvent = Ensure<NonNullable<ParsedBooking["eventType"]>, "team">;
@@ -240,10 +248,13 @@ function BookingListItem(booking: BookingItemProps) {
   const currentYear = dayjs().year();
   const isDifferentYear = bookingYear !== currentYear;
 
-  const startTime = dayjs(booking.startTime)
-    .tz(userTimeZone)
-    .locale(language)
-    .format(isUpcoming ? (isDifferentYear ? "ddd, D MMM YYYY" : "ddd, D MMM") : "D MMMM YYYY");
+  const startTime = localizeDigits(
+    dayjs(booking.startTime)
+      .tz(userTimeZone)
+      .locale(language)
+      .format(isUpcoming ? (isDifferentYear ? "ddd, D MMM YYYY" : "ddd, D MMM") : "D MMMM YYYY"),
+    language
+  );
 
   // Getting accepted recurring dates to show
   const recurringDates = booking.recurringInfo?.bookings[BookingStatus.ACCEPTED]
@@ -296,8 +307,8 @@ function BookingListItem(booking: BookingItemProps) {
               <div className="cursor-pointer py-4">
                 <div className="text-emphasis text-sm leading-6">{startTime}</div>
                 <div className="text-subtle text-sm">
-                  {formatTime(booking.startTime, userTimeFormat, userTimeZone)} -{" "}
-                  {formatTime(booking.endTime, userTimeFormat, userTimeZone)}
+                  {formatLocalizedTime(booking.startTime, userTimeFormat, userTimeZone, language)} -{" "}
+                  {formatLocalizedTime(booking.endTime, userTimeFormat, userTimeZone, language)}
                   <MeetingTimeInTimezones
                     timeFormat={userTimeFormat}
                     userTimezone={userTimeZone}
@@ -350,8 +361,8 @@ function BookingListItem(booking: BookingItemProps) {
               <div className="flex w-full items-center justify-between sm:hidden">
                 <div className="text-emphasis text-sm leading-6">{startTime}</div>
                 <div className="text-subtle pr-2 text-sm">
-                  {formatTime(booking.startTime, userTimeFormat, userTimeZone)} -{" "}
-                  {formatTime(booking.endTime, userTimeFormat, userTimeZone)}
+                  {formatLocalizedTime(booking.startTime, userTimeFormat, userTimeZone, language)} -{" "}
+                  {formatLocalizedTime(booking.endTime, userTimeFormat, userTimeZone, language)}
                   <MeetingTimeInTimezones
                     timeFormat={userTimeFormat}
                     userTimezone={userTimeZone}
@@ -679,9 +690,9 @@ const RecurringBookingsTooltip = ({
                     .includes(aDate.toString());
                 return (
                   <p key={key} className={classNames(pastOrCancelled && "line-through")}>
-                    {formatTime(aDate, userTimeFormat, userTimeZone)}
+                    {formatLocalizedTime(aDate, userTimeFormat, userTimeZone, language)}
                     {" - "}
-                    {dayjs(aDate).locale(language).format("D MMMM YYYY")}
+                    {localizeDigits(dayjs(aDate).locale(language).format("D MMMM YYYY"), language)}
                   </p>
                 );
               })}>

@@ -3,6 +3,8 @@ import { z } from "zod";
 import type { Dayjs } from "@calcom/dayjs";
 import dayjs from "@calcom/dayjs";
 
+import { resolveIntlLocale } from "../intlLocale";
+
 // converts a date to 2022-04-25 for example.
 export const yyyymmdd = (date: Date | Dayjs) =>
   date instanceof Date ? dayjs(date).format("YYYY-MM-DD") : date.format("YYYY-MM-DD");
@@ -59,7 +61,7 @@ export const formatLocalizedDateTime = (
   locale: string | undefined = undefined
 ) => {
   const theDate = date instanceof dayjs ? (date as Dayjs).toDate() : (date as Date);
-  return Intl.DateTimeFormat(locale, options).format(theDate);
+  return Intl.DateTimeFormat(resolveIntlLocale(locale), options).format(theDate);
 };
 
 /**
@@ -107,7 +109,7 @@ export const formatToLocalizedTimezone = (
   // Intl.DateTimeFormat doesn't format into a timezone only, so we must
   //  formatToParts() and return the piece we want
   const theDate = date instanceof dayjs ? (date as Dayjs).toDate() : (date as Date);
-  return Intl.DateTimeFormat(locale, { timeZoneName, timeZone })
+  return Intl.DateTimeFormat(resolveIntlLocale(locale), { timeZoneName, timeZone })
     .formatToParts(theDate)
     .find((d) => d.type == "timeZoneName")?.value;
 };

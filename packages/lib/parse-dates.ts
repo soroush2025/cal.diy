@@ -5,6 +5,7 @@ import dayjs from "@calcom/dayjs";
 import { detectBrowserTimeFormat, TimeFormat } from "@calcom/lib/timeFormat";
 import type { RecurringEvent } from "@calcom/types/Calendar";
 
+import { localizeDigits, resolveIntlLocale } from "./intlLocale";
 import { parseZone } from "./parse-zone";
 
 type ExtraOptions = { withDefaultTimeFormat?: boolean; selectedTimeFormat?: TimeFormat };
@@ -22,9 +23,9 @@ const processDate = (
       ? TimeFormat.TWELVE_HOUR
       : options?.selectedTimeFormat || detectBrowserTimeFormat
   );
-  return `${formattedTime}, ${dayjs(date)
+  return `${localizeDigits(formattedTime, language)}, ${dayjs(date)
     .toDate()
-    .toLocaleString(language, { dateStyle: "full", timeZone })}`;
+    .toLocaleString(resolveIntlLocale(language), { dateStyle: "full", timeZone })}`;
 };
 
 export const parseDate = (
@@ -68,7 +69,7 @@ export const parseDateTimeWithTimeZone = (
       delete timeOptions.hour12;
     }
   }
-  const formattedDate = new Date(date).toLocaleDateString(language, dateOptions);
+  const formattedDate = new Date(date).toLocaleDateString(resolveIntlLocale(language), dateOptions);
   const formattedTime = new Date(date)
     .toLocaleTimeString(language, timeOptions)
     .replace(" ", "")
