@@ -97,7 +97,7 @@ How the work is split per surface:
 ## Phase 5: Production image with fa and RTL
 - [x] 5.1 `[Sonnet/medium]` Optional `DEFAULT_LOCALE=fa` env fallback in `getLocale.ts` for a Farsi-first deployment (test first). _Done 2026-12-08, merged. `DEFAULT_LOCALE` is checked against supported locales and used only when Accept-Language is missing or unsupported; saved user locale and supported Accept-Language still win; unset means unchanged behaviour. Documented in `.env.example`, added to turbo `globalEnv`. 7 getLocale tests (TDD). Full suite green apart from #26 and load timeouts that pass in isolation._
   → `feat(auth): allow configurable default locale`
-- [ ] 5.2 `[Sonnet/high]` Detached `docker compose build calcom`, then `up -d`.
+- [x] 5.2 `[Sonnet/high]` Detached `docker compose build calcom`, then `up -d`.
 - [ ] 5.3 `[Sonnet/medium]` Container smoke test: log in as a fa user, check the RTL menu, make an anonymous booking with `Accept-Language: fa`, and confirm the email is in Farsi.
 - [ ] 5.4 `[Haiku/low]` Write `docs/fa-rtl.md` (setup and maintenance), then tag `fa-rtl-v1`.
   → `docs: add Persian RTL deployment guide`
