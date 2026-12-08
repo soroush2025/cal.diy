@@ -107,6 +107,7 @@ Source: `ai/OUT_OF_SCOPE.md` rows verified on 2026-12-08. Out of this phase: 1â€
 - [x] 5b.1 `[Sonnet/medium]` Bidi isolation for user-supplied titles and slugs (53). `fix(ui): isolate user-supplied titles in RTL lists`
 - [x] 5b.2 `[Sonnet/high]` Email layout `dir`/`lang` from recipient locale, `renderEmail` keeps attributes (56a). `feat(emails): render RTL direction from recipient locale`
 - [x] 5b.3 `[Haiku/medium]` Pass recipient locale to email layouts, batches of 10 files max (56b). `feat(emails): pass recipient locale to email layout`
+- [ ] 5b.3b `[Haiku/medium]` Remaining email templates take their locale from the fixed `t` (`t.lng`), batches of 10 max (56c). `feat(emails): derive email locale from translator`
 - [ ] 5b.4 `[Sonnet/high]` One shared locale-aware `getFormattedDate()` on `BaseEmail` (55a). `fix(emails): format subject dates with recipient locale`
 - [ ] 5b.5 `[Haiku/medium]` Event title instead of slug in 9 subjects (55b). `fix(emails): use event title in subjects`
 - [ ] 5b.6 `[Haiku/low]` Translate `[Action Required]`, feedback and digest subjects (54). `fix(emails): translate remaining subject strings`
