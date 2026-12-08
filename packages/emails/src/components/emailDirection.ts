@@ -1,3 +1,5 @@
+import type { TFunction } from "i18next";
+
 import { isRtlLocale } from "@calcom/lib/isRtlLocale";
 
 export type EmailDirection = "ltr" | "rtl";
@@ -7,3 +9,7 @@ export type EmailDirection = "ltr" | "rtl";
 export const getEmailDirection = (locale?: string): EmailDirection => (isRtlLocale(locale) ? "rtl" : "ltr");
 
 export const getEmailStartAlign = (direction: EmailDirection) => (direction === "rtl" ? "right" : "left");
+
+// Fixed translators from getFixedT(locale) carry their language, so the locale can be read back from `t`.
+export const getTranslatorLocale = (t: TFunction): string | undefined =>
+  "lng" in t && typeof t.lng === "string" ? t.lng : undefined;

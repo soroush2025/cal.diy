@@ -3,6 +3,7 @@ import type { TFunction } from "i18next";
 import { APP_NAME, SUPPORT_MAIL_ADDRESS } from "@calcom/lib/constants";
 
 import { BaseEmailHtml, CallToAction } from "../components";
+import { getTranslatorLocale } from "../components/emailDirection";
 
 export type PasswordReset = {
   language: TFunction;
@@ -16,7 +17,9 @@ export const ForgotPasswordEmail = (
   props: PasswordReset & Partial<React.ComponentProps<typeof BaseEmailHtml>>
 ) => {
   return (
-    <BaseEmailHtml subject={props.language("reset_password_subject", { appName: APP_NAME })}>
+    <BaseEmailHtml
+      locale={props.locale ?? getTranslatorLocale(props.language)}
+      subject={props.language("reset_password_subject", { appName: APP_NAME })}>
       <p>
         <>{props.language("hi_user_name", { name: props.user.name })}!</>
       </p>

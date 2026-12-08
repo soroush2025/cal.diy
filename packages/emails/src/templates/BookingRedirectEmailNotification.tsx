@@ -1,11 +1,13 @@
 import type { IBookingRedirect } from "../../lib/types/booking-redirect-types";
 import { BaseEmailHtml } from "../components";
+import { getTranslatorLocale } from "../components/emailDirection";
 
 export const BookingRedirectEmailNotification = (
   props: IBookingRedirect & Partial<React.ComponentProps<typeof BaseEmailHtml>>
 ) => {
   return (
     <BaseEmailHtml
+      locale={props.locale ?? getTranslatorLocale(props.language)}
       subject={props.language(
         {
           add: "booking_redirect_email_subject",

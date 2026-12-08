@@ -3,6 +3,7 @@ import type { TFunction } from "i18next";
 import { APP_NAME, SENDER_NAME, SUPPORT_MAIL_ADDRESS } from "@calcom/lib/constants";
 
 import { BaseEmailHtml } from "../components";
+import { getTranslatorLocale } from "../components/emailDirection";
 
 export type MonthlyDigestEmailData = {
   language: TFunction;
@@ -100,7 +101,9 @@ export const MonthlyDigestEmail = (
   };
 
   return (
-    <BaseEmailHtml subject={props.language("verify_email_subject", { appName: APP_NAME })}>
+    <BaseEmailHtml
+      locale={props.locale ?? getTranslatorLocale(props.language)}
+      subject={props.language("verify_email_subject", { appName: APP_NAME })}>
       <div>
         <p
           style={{
