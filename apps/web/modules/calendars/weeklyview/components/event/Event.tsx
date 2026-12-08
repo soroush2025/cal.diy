@@ -1,5 +1,7 @@
 import dayjs from "@calcom/dayjs";
 import type { CalendarEvent } from "@calcom/features/calendars/weeklyview/types/events";
+import { useLocale } from "@calcom/lib/hooks/useLocale";
+import { isRtlLocale } from "@calcom/lib/isRtlLocale";
 import type { BookingStatus } from "@calcom/prisma/enums";
 import classNames from "@calcom/ui/classNames";
 import { Tooltip } from "@calcom/ui/components/tooltip";
@@ -67,6 +69,8 @@ export function Event({
 }: EventProps) {
   const selected = currentlySelectedEventId === event.id;
   const { options } = event;
+  const { i18n } = useLocale();
+  const isRtl = isRtlLocale(i18n.language);
 
   // Use custom color if provided, otherwise derive from status
   const colorClass = !options?.color ? getStatusColorClass(options?.status) : undefined;
@@ -78,7 +82,9 @@ export function Event({
   const eventTime = `${dayjs(event.start).format(timeFormat)} - ${dayjs(event.end).format(timeFormat)}`;
 
   const dayOfWeek = dayjs(event.start).day();
-  const tooltipSide = dayOfWeek >= 1 && dayOfWeek <= 4 ? "right" : "left";
+  const isLeadingColumns = dayOfWeek >= 1 && dayOfWeek <= 4;
+  // Columns run right to left in RTL, so the tooltip must open towards the opposite physical side.
+  const tooltipSide = isLeadingColumns !== isRtl ? "right" : "left";
 
   const tooltipContent = (
     <div className="flex min-w-[200px] max-w-[300px] flex-col gap-1 py-1">
@@ -127,34 +133,34 @@ export function Event({
         }}>
         {(options?.color || colorClass) && (
           <div
-            className={classNames("-ml-1.5 mr-1.5 h-full w-[3px] shrink-0", colorClass)}
+            className={classNames("-ms-1.5 me-1.5 h-full w-[3px] shrink-0", colorClass)}
             style={options?.color ? { backgroundColor: options.color } : undefined}></div>
         )}
         <div className={classNames("flex w-full", displayType !== "single-line" && "flex-col py-1")}>
           {displayType === "single-line" && (
             <div
               className={classNames(
-                "flex w-full shrink-0 gap-2 overflow-hidden text-ellipsis whitespace-nowrap text-left leading-4",
+                "flex w-full shrink-0 gap-2 overflow-hidden text-ellipsis whitespace-nowrap text-start leading-4",
                 "items-center"
               )}>
               <span>{event.title}</span>
               {!event.options?.hideTime && (
-                <p className="text-subtle mt-1 w-full whitespace-nowrap text-left text-[10px] leading-none">
+                <p className="text-subtle mt-1 w-full whitespace-nowrap text-start text-[10px] leading-none">
                   {eventTime}
                 </p>
               )}
             </div>
           )}
           {displayType !== "single-line" && (
-            <p className={classNames("shrink-0 whitespace-nowrap text-left leading-4")}>{event.title}</p>
+            <p className={classNames("shrink-0 whitespace-nowrap text-start leading-4")}>{event.title}</p>
           )}
           {displayType !== "single-line" && !event.options?.hideTime && (
-            <p className="text-subtle mt-1 whitespace-nowrap text-left text-[10px] leading-none">
+            <p className="text-subtle mt-1 whitespace-nowrap text-start text-[10px] leading-none">
               {eventTime}
             </p>
           )}
           {displayType === "full" && event.description && (
-            <p className="text-subtle mt-1 text-left text-[10px] leading-none">{event.description}</p>
+            <p className="text-subtle mt-1 text-start text-[10px] leading-none">{event.description}</p>
           )}
         </div>
       </Component>
