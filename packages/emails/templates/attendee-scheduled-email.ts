@@ -5,6 +5,7 @@ import type { CalendarEvent, Person } from "@calcom/types/Calendar";
 import type { TFunction } from "i18next";
 import { default as cloneDeep } from "lodash/cloneDeep";
 import generateIcsFile, { GenerateIcsRole } from "../lib/generateIcsFile";
+import { formatEventDateRange } from "../lib/utils/date-formatting";
 import renderEmail from "../src/renderEmail";
 import BaseEmail from "./_base-email";
 
@@ -87,25 +88,14 @@ ${getRichDescription(this.calEvent, this.t)}
     return this.attendee.language.locale;
   }
 
-  protected getInviteeStart(format: string) {
-    return this.getFormattedRecipientTime({
-      time: this.calEvent.startTime,
-      format,
-    });
-  }
-
-  protected getInviteeEnd(format: string) {
-    return this.getFormattedRecipientTime({
-      time: this.calEvent.endTime,
-      format,
-    });
-  }
-
   public getFormattedDate() {
-    const inviteeTimeFormat = this.calEvent.organizer.timeFormat || TimeFormat.TWELVE_HOUR;
-
-    return `${this.getInviteeStart(inviteeTimeFormat)} - ${this.getInviteeEnd(inviteeTimeFormat)}, ${this.t(
-      this.getInviteeStart("dddd").toLowerCase()
-    )}, ${this.t(this.getInviteeStart("MMMM").toLowerCase())} ${this.getInviteeStart("D, YYYY")}`;
+    return formatEventDateRange({
+      startTime: this.calEvent.startTime,
+      endTime: this.calEvent.endTime,
+      timeZone: this.getTimezone(),
+      locale: this.getLocale(),
+      timeFormat: this.calEvent.organizer.timeFormat || TimeFormat.TWELVE_HOUR,
+      translate: this.t,
+    });
   }
 }

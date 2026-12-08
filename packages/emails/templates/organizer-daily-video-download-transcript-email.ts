@@ -5,6 +5,7 @@ import { getReplyToHeader } from "@calcom/lib/getReplyToHeader";
 import { TimeFormat } from "@calcom/lib/timeFormat";
 import type { CalendarEvent } from "@calcom/types/Calendar";
 
+import { formatEventDateRange } from "../lib/utils/date-formatting";
 import renderEmail from "../src/renderEmail";
 import BaseEmail from "./_base-email";
 
@@ -60,25 +61,18 @@ export default class OrganizerDailyVideoDownloadTranscriptEmail extends BaseEmai
     return this.calEvent.organizer.timeZone;
   }
 
-  protected getOrganizerStart(format: string) {
-    return this.getFormattedRecipientTime({ time: this.calEvent.startTime, format });
-  }
-
-  protected getOrganizerEnd(format: string) {
-    return this.getFormattedRecipientTime({ time: this.calEvent.endTime, format });
-  }
-
   protected getLocale(): string {
     return this.calEvent.organizer.language.locale;
   }
 
   protected getFormattedDate() {
-    const organizerTimeFormat = this.calEvent.organizer.timeFormat || TimeFormat.TWELVE_HOUR;
-
-    return `${this.getOrganizerStart(organizerTimeFormat)} - ${this.getOrganizerEnd(
-      organizerTimeFormat
-    )}, ${this.t(this.getOrganizerStart("dddd").toLowerCase())}, ${this.t(
-      this.getOrganizerStart("MMMM").toLowerCase()
-    )} ${this.getOrganizerStart("D, YYYY")}`;
+    return formatEventDateRange({
+      startTime: this.calEvent.startTime,
+      endTime: this.calEvent.endTime,
+      timeZone: this.getTimezone(),
+      locale: this.getLocale(),
+      timeFormat: this.calEvent.organizer.timeFormat || TimeFormat.TWELVE_HOUR,
+      translate: this.t,
+    });
   }
 }

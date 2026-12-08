@@ -4,6 +4,7 @@ import { getReplyToHeader } from "@calcom/lib/getReplyToHeader";
 import { TimeFormat } from "@calcom/lib/timeFormat";
 import type { CalendarEvent, Person } from "@calcom/types/Calendar";
 
+import { formatEventDateRange } from "../lib/utils/date-formatting";
 import renderEmail from "../src/renderEmail";
 import BaseEmail from "./_base-email";
 
@@ -64,25 +65,14 @@ export default class AttendeeDailyVideoDownloadTranscriptEmail extends BaseEmail
     return this.attendee.language.locale;
   }
 
-  protected getInviteeStart(format: string) {
-    return this.getFormattedRecipientTime({
-      time: this.calEvent.startTime,
-      format,
-    });
-  }
-
-  protected getInviteeEnd(format: string) {
-    return this.getFormattedRecipientTime({
-      time: this.calEvent.endTime,
-      format,
-    });
-  }
-
   protected getFormattedDate() {
-    const inviteeTimeFormat = this.attendee.timeFormat || TimeFormat.TWELVE_HOUR;
-
-    return `${this.getInviteeStart(inviteeTimeFormat)} - ${this.getInviteeEnd(inviteeTimeFormat)}, ${this.t(
-      this.getInviteeStart("dddd").toLowerCase()
-    )}, ${this.t(this.getInviteeStart("MMMM").toLowerCase())} ${this.getInviteeStart("D, YYYY")}`;
+    return formatEventDateRange({
+      startTime: this.calEvent.startTime,
+      endTime: this.calEvent.endTime,
+      timeZone: this.getTimezone(),
+      locale: this.getLocale(),
+      timeFormat: this.attendee.timeFormat || TimeFormat.TWELVE_HOUR,
+      translate: this.t,
+    });
   }
 }
