@@ -525,7 +525,7 @@ export default function Success(props: PageProps) {
                       )}
                       {giphyImage && !needsConfirmation && isReschedulable && (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={giphyImage} className="w-full rounded-lg" alt="Gif from Giphy" />
+                        <img src={giphyImage} className="w-full rounded-lg" alt={t("gif_from_giphy")} />
                       )}
                       <div
                         className={classNames(

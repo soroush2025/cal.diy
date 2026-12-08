@@ -1,4 +1,5 @@
 import { useFlagMap } from "@calcom/features/flags/context/provider";
+import { useLocale } from "@calcom/lib/hooks/useLocale";
 import { CreationSource } from "@calcom/prisma/enums";
 import { trpc } from "@calcom/trpc/react";
 import { showToast } from "@calcom/ui/components/toast";
@@ -9,6 +10,7 @@ export const useSubmitOnboarding = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const flags = useFlagMap();
+  const { t } = useLocale();
 
   const intentToCreateOrg = {
     mutate: () => {},
@@ -108,7 +110,7 @@ export const useSubmitOnboarding = () => {
 
       // No checkout URL means billing is disabled (self-hosted flow)
       // Organization has already been created by the backend
-      showToast("Organization created successfully!", "success");
+      showToast(t("organization_created_successfully"), "success");
       // Set flag to show welcome modal after redirect
 
       // Check if this is a migration flow (user has already completed onboarding)
