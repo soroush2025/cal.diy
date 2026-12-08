@@ -19,6 +19,8 @@ vi.mock("next/link", () => ({
 vi.mock("@calcom/lib/hooks/useLocale", () => ({
   useLocale: () => ({
     t: (key: string) => key,
+    i18n: { language: "en" },
+    isLocaleReady: true,
   }),
 }));
 
