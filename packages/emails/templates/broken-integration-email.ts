@@ -28,11 +28,13 @@ export default class BrokenIntegrationEmail extends BaseEmail {
     return {
       from: `${EMAIL_FROM_NAME} <${this.getMailerOptions().from}>`,
       to: toAddresses.join(","),
-      subject: `[Action Required] ${this.t("confirmed_event_type_subject", {
-        eventType: this.calEvent.title,
-        name: this.calEvent.attendees[0].name,
-        date: this.getFormattedDate(),
-      })}`,
+      subject: this.t("action_required_subject", {
+        subject: this.t("confirmed_event_type_subject", {
+          eventType: this.calEvent.title,
+          name: this.calEvent.attendees[0].name,
+          date: this.getFormattedDate(),
+        }),
+      }),
       html: await renderEmail("BrokenIntegrationEmail", {
         calEvent: this.calEvent,
         attendee: this.calEvent.organizer,
