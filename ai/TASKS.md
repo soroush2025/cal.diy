@@ -99,7 +99,7 @@ How the work is split per surface:
   → `feat(auth): allow configurable default locale`
 - [x] 5.2 `[Sonnet/high]` Detached `docker compose build calcom`, then `up -d`.
 - [x] 5.3 `[Sonnet/medium]` Container smoke test: log in as a fa user, check the RTL menu, make an anonymous booking with `Accept-Language: fa`, and confirm the email is in Farsi.
-- [ ] 5.4 `[Haiku/low]` Write `docs/fa-rtl.md` (setup and maintenance), then tag `fa-rtl-v1`.
+- [x] 5.4 `[Haiku/low]` Write `docs/fa-rtl.md` (setup and maintenance), then tag `fa-rtl-v1`.
   → `docs: add Persian RTL deployment guide`
 
 ## Phase 6 (later): Jalali calendar
