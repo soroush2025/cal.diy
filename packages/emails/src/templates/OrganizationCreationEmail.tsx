@@ -3,6 +3,7 @@ import { APP_NAME, WEBAPP_URL } from "@calcom/lib/constants";
 
 import type { OrganizationCreation } from "../../lib/types/email-types";
 import { V2BaseEmailHtml } from "../components";
+import { getTranslatorLocale } from "../components/emailDirection";
 
 export const OrganizationCreationEmail = (
   props: OrganizationCreation & Partial<React.ComponentProps<typeof V2BaseEmailHtml>>
@@ -12,7 +13,9 @@ export const OrganizationCreationEmail = (
   const newLinkWithoutProtocol = props.newLink?.replace(/https?:\/\//, "");
   const isNewUser = props.ownerOldUsername === null;
   return (
-    <V2BaseEmailHtml subject={props.language(`email_organization_created|subject`)}>
+    <V2BaseEmailHtml
+      locale={props.locale ?? getTranslatorLocale(props.language)}
+      subject={props.language(`email_organization_created|subject`)}>
       <p style={{ fontSize: "24px", marginBottom: "16px", textAlign: "center" }}>
         <>{props.language(`You have created ${props.orgName} organization.`)}</>
       </p>

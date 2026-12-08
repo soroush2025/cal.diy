@@ -3,6 +3,7 @@ import type { TFunction } from "i18next";
 import { WEBAPP_URL } from "@calcom/lib/constants";
 
 import { BaseEmailHtml, CallToAction } from "../components";
+import { getTranslatorLocale } from "../components/emailDirection";
 
 export const DisabledAppEmail = (
   props: {
@@ -16,7 +17,9 @@ export const DisabledAppEmail = (
   const { title, appName, eventTypeId, t, appType } = props;
 
   return (
-    <BaseEmailHtml subject={t("app_disabled", { appName: appName })}>
+    <BaseEmailHtml
+      locale={props.locale ?? getTranslatorLocale(props.t)}
+      subject={t("app_disabled", { appName: appName })}>
       {appType.some((type) => type === "payment") ? (
         <>
           <p>

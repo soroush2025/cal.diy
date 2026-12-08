@@ -5,6 +5,7 @@ import { APP_NAME, WEBAPP_URL, IS_PRODUCTION } from "@calcom/lib/constants";
 
 import { getSubject, getTypeOfInvite } from "../../lib/utils/team-invite-utils";
 import { V2BaseEmailHtml, CallToAction } from "../components";
+import { getTranslatorLocale } from "../components/emailDirection";
 
 type TeamInvite = {
   language: TFunction;
@@ -29,7 +30,7 @@ export const TeamInviteEmail = (
   const heading = getHeading();
   const content = getContent();
   return (
-    <V2BaseEmailHtml subject={getSubject(props)}>
+    <V2BaseEmailHtml locale={props.locale ?? getTranslatorLocale(props.language)} subject={getSubject(props)}>
       <p style={{ fontSize: "24px", marginBottom: "16px", textAlign: "center" }}>
         <>{heading}</>
       </p>

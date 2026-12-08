@@ -3,6 +3,7 @@ import type { TFunction } from "i18next";
 import { WEBAPP_URL, COMPANY_NAME } from "@calcom/lib/constants";
 
 import { V2BaseEmailHtml } from "../components";
+import { getTranslatorLocale } from "../components/emailDirection";
 
 interface DailyVideoDownloadTranscriptEmailProps {
   language: TFunction;
@@ -18,6 +19,7 @@ export const DailyVideoDownloadTranscriptEmail = (
   const image = `${WEBAPP_URL}/emails/logo.png`;
   return (
     <V2BaseEmailHtml
+      locale={props.locale ?? getTranslatorLocale(props.language)}
       subject={props.language("download_transcript_email_subject", {
         title: props.title,
         date: props.date,

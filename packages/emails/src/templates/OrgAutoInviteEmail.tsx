@@ -3,6 +3,7 @@ import type { TFunction } from "i18next";
 import { APP_NAME, WEBAPP_URL, IS_PRODUCTION } from "@calcom/lib/constants";
 
 import { V2BaseEmailHtml, CallToAction } from "../components";
+import { getTranslatorLocale } from "../components/emailDirection";
 
 type TeamInvite = {
   language: TFunction;
@@ -17,6 +18,7 @@ export const OrgAutoInviteEmail = (
 ) => {
   return (
     <V2BaseEmailHtml
+      locale={props.locale ?? getTranslatorLocale(props.language)}
       subject={props.language("user_invited_you", {
         user: props.from,
         team: props.orgName,
