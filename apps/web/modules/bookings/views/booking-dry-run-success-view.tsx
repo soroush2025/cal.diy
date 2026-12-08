@@ -47,7 +47,7 @@ export default function DryRunSuccessful() {
         </h1>
         <p className="text-default mb-8 max-w-2xl text-sm">{t("booking_dry_run_successful_description")}</p>
 
-        {/* <div className="border-subtle text-default mt-8 grid grid-cols-3 border-t pt-8 text-left">
+        {/* <div className="border-subtle text-default mt-8 grid grid-cols-3 border-t pt-8 text-start">
           <div className="font-medium">{t("what")}</div>
           <div className="col-span-2 mb-6">{sampleBookingInfo.title}</div>
 
@@ -58,7 +58,7 @@ export default function DryRunSuccessful() {
           <div className="col-span-2 mb-6">
             <div className="mb-3">
               <div>
-                <span className="mr-2">{sampleBookingInfo.user.name}</span>
+                <span className="me-2">{sampleBookingInfo.user.name}</span>
                 <Badge variant="blue">{t("Host")}</Badge>
               </div>
               <p className="text-default">{sampleBookingInfo.user.email}</p>

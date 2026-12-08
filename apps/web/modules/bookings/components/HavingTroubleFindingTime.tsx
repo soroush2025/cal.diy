@@ -41,7 +41,7 @@ export function HavingTroubleFindingTime(props: Props) {
           props.onButtonClick();
           setInternalClick(true);
         }}>
-        {t("show_more")} <ArrowRightIcon className="h-4 w-4" />
+        {t("show_more")} <ArrowRightIcon className="h-4 w-4 rtl:rotate-180" />
       </button>
     </div>
   );

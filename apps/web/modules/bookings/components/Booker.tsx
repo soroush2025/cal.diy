@@ -599,7 +599,7 @@ const BookerComponent = ({
         <DialogContent
           type={undefined}
           enableOverflow
-          className="fixed! inset-0! top-0! left-0! h-screen! max-h-screen! w-screen! max-w-none! translate-x-0! translate-y-0! rounded-none! m-0! px-8 pt-0 pb-8">
+          className="fixed! inset-0! top-0! start-0! h-screen! max-h-screen! w-screen! max-w-none! translate-x-0! translate-y-0! rounded-none! m-0! px-8 pt-0 pb-8">
           <SlotSelectionModalHeader
             onClick={() => setIsSlotSelectionModalVisible(false)}
             event={event.data}
