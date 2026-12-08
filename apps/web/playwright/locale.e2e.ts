@@ -45,6 +45,26 @@ test.describe("unauthorized user sees correct translations (ar)", async () => {
   });
 });
 
+test.describe("unauthorized user sees correct translations (fa)", async () => {
+  test.use({
+    locale: "fa",
+  });
+
+  test("should use correct translations and html attributes", async ({ page }) => {
+    await page.goto("/");
+    await page.waitForLoadState("domcontentloaded");
+
+    await page.locator("html[lang=fa]").waitFor({ state: "attached" });
+    await page.locator("html[dir=rtl]").waitFor({ state: "attached" });
+
+    {
+      const subtitle = page.getByTestId("login-subtitle");
+      await expect(subtitle).toBeVisible();
+      await expect(subtitle).not.toHaveText(/Welcome back/i);
+    }
+  });
+});
+
 test.describe("unauthorized user sees correct translations (zh)", async () => {
   test.use({
     locale: "zh",
@@ -382,6 +402,56 @@ test.describe("authorized user sees correct translations (ar)", async () => {
         const locator = page.getByText("Bookings", { exact: true });
         await expect(locator).toHaveCount(0, { timeout: 0 });
       }
+    });
+  });
+});
+
+test.describe("authorized user sees correct translations (fa)", async () => {
+  test.use({
+    locale: "en",
+  });
+
+  test("should return correct translations and html attributes", async ({ page, users }) => {
+    await test.step("should create a fa user", async () => {
+      const user = await users.create({
+        locale: "fa",
+      });
+      await user.apiLogin();
+    });
+
+    await test.step("should navigate to /event-types and show Persian translations", async () => {
+      await page.goto("/event-types");
+
+      await page.waitForLoadState("domcontentloaded");
+
+      await page.locator("html[lang=fa]").waitFor({ state: "attached" });
+      await page.locator("html[dir=rtl]").waitFor({ state: "attached" });
+
+      {
+        const locator = page.getByRole("heading", { name: "انواع رویداد", exact: true });
+        await expect(locator).toHaveCount(1);
+      }
+
+      {
+        const locator = page.getByText("Event Types", { exact: true });
+        await expect(locator).toHaveCount(0, { timeout: 0 });
+      }
+    });
+
+    await test.step("should show Persian labels in the navigation", async () => {
+      await expect(page.getByTestId("event_types_page_title-test").first()).toContainText("انواع رویداد");
+      await expect(page.getByTestId("bookings-test").first()).toContainText("رزروها");
+      await expect(page.getByTestId("availability-test").first()).toContainText("دسترس‌پذیری");
+    });
+
+    await test.step("should reload the /bookings and keep Persian RTL", async () => {
+      await page.goto("/bookings");
+      await page.waitForLoadState("domcontentloaded");
+
+      await page.locator("html[lang=fa]").waitFor({ state: "attached" });
+      await page.locator("html[dir=rtl]").waitFor({ state: "attached" });
+
+      await expect(page.getByTestId("bookings-test").first()).toContainText("رزروها");
     });
   });
 });
