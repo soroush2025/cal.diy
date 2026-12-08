@@ -8,6 +8,7 @@ export const OrganizerPaymentRefundFailedEmail = (
 
   return (
     <BaseEmailHtml
+      locale={props.calEvent.organizer.language.locale}
       headerType="xCircle"
       subject="refund_failed_subject"
       title={t("a_refund_failed")}

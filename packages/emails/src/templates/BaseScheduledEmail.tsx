@@ -64,6 +64,7 @@ export const BaseScheduledEmail = (
   return (
     <BaseEmailHtml
       hideLogo={Boolean(props.calEvent.platformClientId) || Boolean(props.calEvent.hideBranding)}
+      locale={locale}
       headerType={props.headerType || "checkCircle"}
       subject={props.subject || subject}
       title={t(
