@@ -27,6 +27,8 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
+import { useLocale } from "@calcom/lib/hooks/useLocale";
+
 import { Button } from "../../button";
 import { Dropdown, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../../dropdown";
 import { ChevronDownIcon, ChevronUpIcon } from "@coss/ui/icons";
@@ -35,17 +37,7 @@ import { AddVariablesDropdown } from "./AddVariablesDropdown";
 
 const LowPriority = 1;
 
-interface BlockType {
-  [key: string]: string;
-}
-
-const blockTypeToBlockName: BlockType = {
-  paragraph: "Normal",
-  ol: "Numbered List",
-  ul: "Bulleted List",
-  h1: "Large Heading",
-  h2: "Small Heading",
-};
+const BLOCK_TYPES = ["paragraph", "ol", "ul", "h1", "h2"] as const;
 
 function positionEditorElement(editor: HTMLInputElement, rect: DOMRect | null) {
   if (rect === null) {
@@ -241,7 +233,15 @@ function getSelectedNode(selection: RangeSelection) {
 }
 
 export default function ToolbarPlugin(props: TextEditorProps) {
+  const { t } = useLocale();
   const [editor] = useLexicalComposerContext();
+  const blockTypeToBlockName: Record<string, string> = {
+    paragraph: t("editor_normal_text"),
+    ol: t("editor_numbered_list"),
+    ul: t("editor_bulleted_list"),
+    h1: t("editor_large_heading"),
+    h2: t("editor_small_heading"),
+  };
   const toolbarRef = useRef(null);
   const [blockType, setBlockType] = useState("paragraph");
   const [isLink, setIsLink] = useState(false);
@@ -464,7 +464,7 @@ export default function ToolbarPlugin(props: TextEditorProps) {
                 <>
                   <span className={`icon${blockType}`} />
                   <span className="text text-default hidden sm:flex">
-                    {blockTypeToBlockName[blockType as keyof BlockType]}
+                    {blockTypeToBlockName[blockType]}
                   </span>
                   {
                     isOpen ? (<ChevronUpIcon className="text-default ml-2 h-4 w-4" />) : (<ChevronDownIcon className="text-default ml-2 h-4 w-4" />)
@@ -472,7 +472,7 @@ export default function ToolbarPlugin(props: TextEditorProps) {
                 </>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" className="flex flex-col gap-1">
-                {Object.keys(blockTypeToBlockName).map((key) => {
+                {BLOCK_TYPES.map((key) => {
                   return (
                     <DropdownMenuItem
                       key={key}

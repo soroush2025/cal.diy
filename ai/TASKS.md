@@ -115,7 +115,7 @@ Source: `ai/OUT_OF_SCOPE.md` rows verified on 2026-12-08. Out of this phase: 1â€
 - [x] 5b.8 `[Haiku/low]` Small cleanups (16, 33, 50, 51). `fix: tidy RTL classes and locale fallback`
 - [x] 5b.9 `[Sonnet/medium]` Localized dates and digits (37, 42, 44, 45). `fix(i18n): localize remaining dates and digits`
 - [x] 5b.10 `[Haiku/medium]` Weekly view RTL edges (47, 48). `fix(calendars): correct weekly view RTL edges`
-- [ ] 5b.11 `[Sonnet/medium]` Editor block-type labels (36). `fix(ui): translate editor block type labels`
+- [x] 5b.11 `[Sonnet/medium]` Editor block-type labels (36). `fix(ui): translate editor block type labels`
 - [ ] 5b.12 `[Sonnet/high]` TextField addon direction (22). `fix(ui): let field addons follow text direction`
 - [ ] 5b.13 `[Sonnet/medium]` Direction for Radix slider and Pages Router (28, 29). `fix(ui): apply text direction to Pages Router and slider`
 - [ ] 5b.14 `[Haiku/medium]` Logical classes in `packages/ui/components`, batches (23). `refactor(ui): use logical spacing classes (batch N)`
