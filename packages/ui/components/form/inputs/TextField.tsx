@@ -182,8 +182,8 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(function
               "w-full min-w-0 truncate border-0 bg-transparent focus:outline-none focus:ring-0",
               "text-default rounded-lg text-sm font-medium leading-none",
               "placeholder:text-muted disabled:cursor-not-allowed disabled:bg-transparent",
-              addOnLeading && "rounded-none pl-0.5 pr-0",
-              addOnSuffix && "pl-0",
+              addOnLeading && "rounded-none ps-0.5 pe-0",
+              addOnSuffix && "ps-0",
               className
             )}
             {...passThrough}
@@ -212,7 +212,7 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(function
           {type === "search" && inputValue?.toString().length > 0 && (
             <Icon
               name="x"
-              className="text-subtle absolute top-1.75 h-4 w-4 cursor-pointer right-2"
+              className="text-subtle absolute top-1.75 h-4 w-4 cursor-pointer end-2"
               onClick={(e) => {
                 setInputValue("");
                 props.onChange?.(e as unknown as React.ChangeEvent<HTMLInputElement>);
@@ -230,8 +230,8 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(function
             "w-full min-w-0 truncate focus:outline-none focus:ring-0",
             "text-default rounded-lg text-sm font-medium leading-none",
             "placeholder:text-muted disabled:cursor-not-allowed",
-            addOnLeading && "rounded-none pl-0.5 pr-0",
-            addOnSuffix && !addOnLeading && "pl-0.5",
+            addOnLeading && "rounded-none ps-0.5 pe-0",
+            addOnSuffix && !addOnLeading && "ps-0.5",
             className
           )}
           {...passThrough}

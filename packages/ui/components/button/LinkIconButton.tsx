@@ -9,7 +9,7 @@ interface LinkIconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonEleme
 
 export default function LinkIconButton(props: LinkIconButtonProps) {
   return (
-    <div className="-ml-2">
+    <div className="-ms-2">
       <button
         type="button"
         {...props}
