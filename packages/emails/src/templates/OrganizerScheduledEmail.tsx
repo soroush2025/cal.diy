@@ -44,7 +44,7 @@ export const OrganizerScheduledEmail = (
       locale={locale}
       timeZone={props.teamMember?.timeZone || props.calEvent.organizer.timeZone}
       t={t}
-      subject={t(subject)}
+      subject={subject}
       title={t(title)}
       includeAppsStatus
       timeFormat={timeFormat}
