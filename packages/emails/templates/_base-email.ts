@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import dayjs from "@calcom/dayjs";
 import { FeaturesRepository } from "@calcom/features/flags/features.repository";
+import { formatInLocaleCalendar } from "@calcom/lib/calendarDateFormat";
 import isSmsCalEmail from "@calcom/lib/isSmsCalEmail";
 import { serverConfig } from "@calcom/lib/serverConfig";
 import { getServerErrorFromUnknown } from "@calcom/lib/server/getServerErrorFromUnknown";
@@ -10,6 +11,14 @@ import { setTestEmail } from "@calcom/lib/testEmails";
 import { prisma } from "@calcom/prisma";
 
 import { sanitizeDisplayName } from "../lib/sanitizeDisplayName";
+
+// Single-token date formats that callers assemble piecewise; the rest are time formats dayjs handles.
+const DATE_PART_INTL_OPTIONS: Record<string, Intl.DateTimeFormatOptions> = {
+  dddd: { weekday: "long" },
+  MMMM: { month: "long" },
+  D: { day: "numeric" },
+  YYYY: { year: "numeric" },
+};
 
 export default class BaseEmail {
   name = "";
@@ -23,7 +32,10 @@ export default class BaseEmail {
   }
 
   protected getFormattedRecipientTime({ time, format }: { time: string; format: string }) {
-    return dayjs(time).tz(this.getTimezone()).locale(this.getLocale()).format(format);
+    const date = dayjs(time).tz(this.getTimezone());
+    const intlOptions = DATE_PART_INTL_OPTIONS[format];
+    if (intlOptions) return formatInLocaleCalendar(date, this.getLocale(), format, intlOptions);
+    return date.locale(this.getLocale()).format(format);
   }
 
   protected async getNodeMailerPayload(): Promise<Record<string, unknown>> {
