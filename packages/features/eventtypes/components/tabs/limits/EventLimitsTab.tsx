@@ -1,3 +1,5 @@
+import type { TFunction } from "i18next";
+
 import { LearnMoreLink } from "@calcom/features/eventtypes/components/LearnMoreLink";
 import { getDefinedBufferTimes } from "@calcom/features/eventtypes/lib/getDefinedBufferTimes";
 import type {
@@ -13,8 +15,8 @@ import type { DurationType } from "@calcom/lib/convertToNewDurationType";
 import convertToNewDurationType from "@calcom/lib/convertToNewDurationType";
 import findDurationType from "@calcom/lib/findDurationType";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
-import { ascendingLimitKeys, intervalLimitKeyToUnit } from "@calcom/lib/intervalLimits/intervalLimit";
-import type { IntervalLimit } from "@calcom/lib/intervalLimits/intervalLimitSchema";
+import { ascendingLimitKeys } from "@calcom/lib/intervalLimits/intervalLimit";
+import type { IntervalLimit, IntervalLimitKey } from "@calcom/lib/intervalLimits/intervalLimitSchema";
 import { PeriodType, SchedulingType } from "@calcom/prisma/enums";
 import classNames from "@calcom/ui/classNames";
 import { Badge } from "@calcom/ui/components/badge";
@@ -906,10 +908,18 @@ export const EventLimitsTab = ({ eventType, customClassNames }: EventLimitsTabPr
 
 type IntervalLimitsKey = keyof IntervalLimit;
 
-const INTERVAL_LIMIT_OPTIONS = ascendingLimitKeys.map((key) => ({
-  value: key as keyof IntervalLimit,
-  label: `Per ${intervalLimitKeyToUnit(key)}`,
-}));
+const INTERVAL_LIMIT_LABEL_KEYS = {
+  PER_DAY: "per_day",
+  PER_WEEK: "per_week",
+  PER_MONTH: "per_month",
+  PER_YEAR: "per_year",
+} as const satisfies Record<IntervalLimitKey, string>;
+
+const getIntervalLimitOptions = (t: TFunction) =>
+  ascendingLimitKeys.map((key) => ({
+    value: key as keyof IntervalLimit,
+    label: t(INTERVAL_LIMIT_LABEL_KEYS[key]),
+  }));
 
 type IntervalLimitItemCustomClassNames = {
   addLimitButton?: string;
@@ -946,6 +956,7 @@ const IntervalLimitItem = ({
   onIntervalSelect,
   customClassNames,
 }: IntervalLimitItemProps) => {
+  const { t } = useLocale();
   return (
     <div
       data-testid="add-limit"
@@ -972,7 +983,7 @@ const IntervalLimitItem = ({
         options={selectOptions}
         isSearchable={false}
         isDisabled={disabled}
-        defaultValue={INTERVAL_LIMIT_OPTIONS.find((option) => option.value === limitKey)}
+        defaultValue={getIntervalLimitOptions(t).find((option) => option.value === limitKey)}
         onChange={onIntervalSelect}
         className={classNames("w-36", customClassNames?.limitSelect?.select)}
         innerClassNames={customClassNames?.limitSelect?.innerClassNames}
@@ -1010,6 +1021,7 @@ export const IntervalLimitsManager = <K extends "durationLimits" | "bookingLimit
   const { watch, setValue, control } = useFormContext<FormValues>();
   const watchIntervalLimits = watch(propertyName);
   const { t } = useLocale();
+  const intervalLimitOptions = getIntervalLimitOptions(t);
 
   const [animateRef] = useAutoAnimate<HTMLUListElement>();
 
@@ -1024,9 +1036,7 @@ export const IntervalLimitsManager = <K extends "durationLimits" | "bookingLimit
           if (!currentIntervalLimits || !watchIntervalLimits) return;
           const currentKeys = Object.keys(watchIntervalLimits);
 
-          const [rest] = Object.values(INTERVAL_LIMIT_OPTIONS).filter(
-            (option) => !currentKeys.includes(option.value)
-          );
+          const [rest] = intervalLimitOptions.filter((option) => !currentKeys.includes(option.value));
           if (!rest || !currentKeys.length) return;
           //currentDurationLimits is always defined so can be casted
 
@@ -1063,7 +1073,7 @@ export const IntervalLimitsManager = <K extends "durationLimits" | "bookingLimit
                       disabled={disabled}
                       textFieldSuffix={textFieldSuffix}
                       hasDeleteButton={Object.keys(currentIntervalLimits).length > 1}
-                      selectOptions={INTERVAL_LIMIT_OPTIONS.filter(
+                      selectOptions={intervalLimitOptions.filter(
                         (option) => !Object.keys(currentIntervalLimits).includes(option.value)
                       )}
                       onLimitChange={(intervalLimitKey, val) =>

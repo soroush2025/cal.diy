@@ -54,6 +54,7 @@ const EventTypeAppSettingsInterface: EventTypeAppSettingsComponent = ({
                 labelSrOnly
                 addOnLeading={<SatSymbol className="h-4 w-4" />}
                 addOnSuffix={selectedCurrency.unit || selectedCurrency.value}
+                addOnDir="inherit"
                 type="number"
                 required
                 className="block w-full rounded-sm border-gray-300 pl-2 pr-12 text-sm"

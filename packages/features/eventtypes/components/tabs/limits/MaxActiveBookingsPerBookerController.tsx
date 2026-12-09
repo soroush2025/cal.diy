@@ -77,7 +77,8 @@ export default function MaxActiveBookingsPerBookerController({
                 min={1}
                 step={1}
                 containerClassName={classNames("max-w-80")}
-                addOnSuffix="bookings"
+                addOnSuffix={t("bookings")}
+                addOnDir="inherit"
                 data-testid="booker-booking-limit-input"
               />
               <CheckboxField
