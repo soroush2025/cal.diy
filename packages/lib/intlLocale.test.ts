@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isFarsi, localizeDigits, resolveIntlLocale } from "./intlLocale";
+import { getCalendarSystem, isFarsi, localizeDigits, resolveIntlLocale } from "./intlLocale";
 
 describe("resolveIntlLocale", () => {
   it("pins the Gregorian calendar for fa until a Jalali calendar is supported", () => {
@@ -84,5 +84,15 @@ describe("isFarsi", () => {
     expect(isFarsi("en")).toBe(false);
     expect(isFarsi("ar")).toBe(false);
     expect(isFarsi(undefined)).toBe(false);
+  });
+});
+
+describe("getCalendarSystem", () => {
+  it("returns the Gregorian calendar for every locale until fa switches in step 6.5", () => {
+    expect(getCalendarSystem("fa")).toBe("gregory");
+    expect(getCalendarSystem("fa-IR")).toBe("gregory");
+    expect(getCalendarSystem("en")).toBe("gregory");
+    expect(getCalendarSystem(undefined)).toBe("gregory");
+    expect(getCalendarSystem(null)).toBe("gregory");
   });
 });

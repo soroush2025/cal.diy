@@ -1,3 +1,5 @@
+import type { CalendarSystem } from "./jalali";
+
 const PERSIAN_ZERO = 0x06f0;
 
 export function isFarsi(locale: string | undefined): boolean {
@@ -11,6 +13,11 @@ export function resolveIntlLocale(locale: string | undefined): string | undefine
 export function resolveIntlLocale(locale: string | undefined): string | undefined {
   if (!locale || !isFarsi(locale) || locale.includes("-u-")) return locale;
   return `${locale.replace(/_/g, "-")}-u-ca-gregory`;
+}
+
+// Stays Gregorian for every locale until step 6.5 flips fa to persian, once every surface can draw Jalali.
+export function getCalendarSystem(_locale?: string | null): CalendarSystem {
+  return "gregory";
 }
 
 // For text produced by dayjs or string formatting, which always emits ASCII digits.
