@@ -107,7 +107,7 @@ export function ListLinkItem(props: ListLinkItemProps) {
         <div className="flex items-center">
           <h1 className="text-sm font-semibold leading-none">{heading}</h1>
           {readOnly && (
-            <Badge data-testid="badge" variant="gray" className="ml-2">
+            <Badge data-testid="badge" variant="gray" className="ms-2">
               {t("readonly")}
             </Badge>
           )}

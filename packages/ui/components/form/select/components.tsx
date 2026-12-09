@@ -49,7 +49,7 @@ export const OptionComponent = <
       <div className="flex items-center justify-between">
         <span className="w-full" data-testid={`select-option-${(props as unknown as ExtendedOption).value}`}>
           {(props.data as unknown as ExtendedOption).isCalAi ? (
-            <Badge startIcon="sparkles" variant="purple" className="mr-1 hidden md:inline-flex">
+            <Badge startIcon="sparkles" variant="purple" className="me-1 hidden md:inline-flex">
               Cal.ai
             </Badge>
           ) : (
