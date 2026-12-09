@@ -79,6 +79,8 @@ export default function BannerUploader({
   width,
 }: BannerUploaderProps) {
   const { t } = useLocale();
+  // Callers pass an English key such as "avatar"; fall back to the raw value for ad-hoc targets.
+  const translatedTarget = t(target, { defaultValue: target });
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
 
   const [{ result }, setFile] = useFileReader({
@@ -150,18 +152,20 @@ export default function BannerUploader({
           {buttonMsg}
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:w-180 sm:max-w-180" title={t("upload_target", { target })}>
+      <DialogContent
+        className="sm:w-180 sm:max-w-180"
+        title={t("upload_target", { target: translatedTarget })}>
         <div className="mb-4">
           <div className="cropper mt-6 flex flex-col items-center justify-center p-8">
             {!result && (
               <div className="bg-cal-muted flex h-60 w-full items-center justify-start">
                 {!imageSrc || checkIfItFallbackImage(imageSrc) ? (
                   <p className="text-emphasis w-full text-center text-sm sm:text-xs">
-                    {t("no_target", { target })}
+                    {t("no_target", { target: translatedTarget })}
                   </p>
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img className="h-full w-full" src={imageSrc} alt={target} />
+                  <img className="h-full w-full" src={imageSrc} alt={translatedTarget} />
                 )}
               </div>
             )}
