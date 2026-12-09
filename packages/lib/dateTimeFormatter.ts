@@ -10,6 +10,7 @@ interface DateTimeFormatOptions {
   dateStyle?: DateTimeStyle;
   timeStyle?: DateTimeStyle;
   month?: "numeric" | "2-digit" | "long" | "short" | "narrow";
+  year?: "numeric";
   hour12?: boolean;
   calendar?: "gregory";
 }
@@ -56,25 +57,28 @@ function getFormatter(locale: string, options: Intl.DateTimeFormatOptions): Intl
 }
 
 function buildIntlOptions(options: DateTimeFormatOptions, includeMonth = true): Intl.DateTimeFormatOptions {
-  const { timeZone, dateStyle, timeStyle, month, hour12, calendar } = options;
+  const { timeZone, dateStyle, timeStyle, month, year, hour12, calendar } = options;
   return {
     ...(timeZone && { timeZone }),
     ...(dateStyle && { dateStyle }),
     ...(timeStyle && { timeStyle }),
     ...(includeMonth && month && { month }),
+    ...(year && { year }),
     ...(hour12 !== undefined && { hour12 }),
     ...(calendar && { calendar }),
   };
 }
 
 function formatWithDayjs(date: Date, options: DateTimeFormatOptions): string {
-  const { locale, dateStyle, timeStyle, month, hour12, timeZone } = options;
+  const { locale, dateStyle, timeStyle, month, year, hour12, timeZone } = options;
   const dayjsDate = timeZone ? dayjs(date).tz(timeZone).locale(locale) : dayjs(date).locale(locale);
 
   if (month) {
     const formatted = dayjsDate.format(MONTH_FORMATS[month] || "MMM");
     return month === "narrow" ? formatted.charAt(0) : formatted;
   }
+
+  if (year) return dayjsDate.format("YYYY");
 
   const parts: string[] = [];
   if (dateStyle) parts.push(DATE_FORMATS[dateStyle]);

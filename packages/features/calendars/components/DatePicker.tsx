@@ -8,10 +8,17 @@ import { useBookerStoreContext } from "@calcom/features/bookings/Booker/BookerSt
 import { getAvailableDatesInMonth } from "@calcom/features/calendars/lib/getAvailableDatesInMonth";
 import type { Slots } from "@calcom/features/calendars/lib/types";
 import { formatDateTime } from "@calcom/lib/dateTimeFormatter";
-import { daysInMonth, yyyymmdd } from "@calcom/lib/dayjs";
+import { yyyymmdd } from "@calcom/lib/dayjs";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
-import { localizeDigits } from "@calcom/lib/intlLocale";
+import { getCalendarSystem, localizeDigits } from "@calcom/lib/intlLocale";
 import { isRtlLocale } from "@calcom/lib/isRtlLocale";
+import {
+  addCalendarMonths,
+  calendarDayOfMonth,
+  daysInCalendarMonth,
+  isSameCalendarMonth,
+  startOfCalendarMonth,
+} from "@calcom/lib/jalali";
 import { weekdayNames } from "@calcom/lib/weekday";
 import type { PeriodData } from "@calcom/types/Event";
 import classNames from "@calcom/ui/classNames";
@@ -63,8 +70,26 @@ export type DatePickerProps = {
 export const getWeekdayHeaderFormat = (locale: string): "narrow" | "short" =>
   isRtlLocale(locale) ? "narrow" : "short";
 
+// A Jalali month straddles two Gregorian months, so the name and year come from its middle day, which
+// always lies in the Gregorian month that holds most of it.
+const getMonthMiddleDate = (date: Dayjs, locale: string) => {
+  const middle = startOfCalendarMonth(date, getCalendarSystem(locale)).add(14, "day");
+  return new Date(middle.year(), middle.month(), middle.date());
+};
+
 export const formatMonthOfDate = (date: Dayjs, locale: string, month: "long" | "short") =>
-  formatDateTime(new Date(date.year(), date.month(), 15), { locale, month, calendar: "gregory" });
+  formatDateTime(getMonthMiddleDate(date, locale), {
+    locale,
+    month,
+    // The Gregorian pin only applies to Gregorian grids, otherwise the title would not match the days.
+    ...(getCalendarSystem(locale) === "gregory" && { calendar: "gregory" as const }),
+  });
+
+// Gregorian years keep dayjs digits localized by hand, as before; other calendars need Intl for the year.
+export const formatYearOfDate = (date: Dayjs, locale: string) =>
+  getCalendarSystem(locale) === "gregory"
+    ? localizeDigits(date.format("YYYY"), locale)
+    : formatDateTime(getMonthMiddleDate(date, locale), { locale, year: "numeric" });
 
 const Day = ({
   date,
@@ -89,6 +114,7 @@ const Day = ({
   isFirstDayOfNextMonth?: boolean;
 }) => {
   const { t, i18n } = useLocale();
+  const system = getCalendarSystem(i18n.language);
   const formatMonthName = (month: "long" | "short") => formatMonthOfDate(date, i18n.language ?? "en", month);
   const enabledDateButtonEmbedStyles = useEmbedStyles("enabledDateButton");
   const disabledDateButtonEmbedStyles = useEmbedStyles("disabledDateButton");
@@ -114,7 +140,7 @@ const Day = ({
       disabled={disabled}
       {...props}>
       {away && <span data-testid="away-emoji">{emoji}</span>}
-      {!away && localizeDigits(date.date(), i18n.language)}
+      {!away && localizeDigits(calendarDayOfMonth(date, system), i18n.language)}
       {date.isToday() && (
         <span
           className={classNames(
@@ -188,22 +214,27 @@ const Days = ({
   isCompact?: boolean;
 }) => {
   const slotsViewOnSmallScreen = useSlotsViewOnSmallScreen();
+  const { i18n } = useLocale();
+  const system = getCalendarSystem(i18n.language);
   const layout = useBookerStoreContext((state) => state.layout);
   const isMobile = layout === "mobile";
 
+  const firstDayOfMonth = startOfCalendarMonth(browsingDate, system);
+
   const includedDates = getAvailableDatesInMonth({
-    browsingDate: browsingDate.toDate(),
+    browsingDate: firstDayOfMonth.toDate(),
     minDate,
     includedDates: props.includedDates,
+    system,
   });
 
   const today = dayjs();
-  const firstDayOfMonth = browsingDate.startOf("month");
   const isSecondWeekOver = today.isAfter(firstDayOfMonth.add(2, "week"));
   let days: (Dayjs | null)[] = [];
 
-  const getPadding = (day: number) => (browsingDate.set("date", day).day() - weekStart + 7) % 7;
-  const totalDays = daysInMonth(browsingDate);
+  const dayOfMonth = (monthStart: Dayjs, day: number) => monthStart.add(day - 1, "day");
+  const getPadding = (day: number) => (dayOfMonth(firstDayOfMonth, day).day() - weekStart + 7) % 7;
+  const totalDays = daysInCalendarMonth(firstDayOfMonth, system);
 
   const showNextMonthDays = isSecondWeekOver && !isCompact;
 
@@ -214,16 +245,16 @@ const Days = ({
     days = Array(pad).fill(null);
 
     for (let day = startDay; day <= totalDays; day++) {
-      days.push(browsingDate.set("date", day));
+      days.push(dayOfMonth(firstDayOfMonth, day));
     }
 
     const remainingInRow = days.length % 7;
     const extraDays = (remainingInRow > 0 ? 7 - remainingInRow : 0) + 7;
-    const nextMonth = browsingDate.add(1, "month");
+    const nextMonth = addCalendarMonths(firstDayOfMonth, 1, system);
 
     // Add days starting from day 1 of next month
     for (let i = 0; i < extraDays; i++) {
-      days.push(nextMonth.set("date", 1 + i));
+      days.push(dayOfMonth(nextMonth, 1 + i));
     }
   } else {
     // Traditional calendar grid logic for compact sidebar or early in month
@@ -231,7 +262,7 @@ const Days = ({
     days = Array(pad).fill(null);
 
     for (let day = 1; day <= totalDays; day++) {
-      days.push(browsingDate.set("date", day));
+      days.push(dayOfMonth(firstDayOfMonth, day));
     }
   }
 
@@ -269,8 +300,9 @@ const Days = ({
     const daySlots = slots?.[dateKey] || [];
     const oooInfo = daySlots.find((slot) => slot.away) || null;
 
-    const isNextMonth = day.month() !== browsingDate.month();
-    const isFirstDayOfNextMonth = isSecondWeekOver && !isCompact && isNextMonth && day.date() === 1;
+    const isNextMonth = !isSameCalendarMonth(day, firstDayOfMonth, system);
+    const isFirstDayOfNextMonth =
+      isSecondWeekOver && !isCompact && isNextMonth && calendarDayOfMonth(day, system) === 1;
 
     const included = includedDates?.includes(dateKey);
     const excluded = excludedDates.includes(dateKey);
@@ -355,7 +387,9 @@ const Days = ({
               active={isActive(day)}
               away={away}
               emoji={emoji}
-              showMonthTooltip={showNextMonthDays && !disabled && day.month() !== browsingDate.month()}
+              showMonthTooltip={
+                showNextMonthDays && !disabled && !isSameCalendarMonth(day, firstDayOfMonth, system)
+              }
               isFirstDayOfNextMonth={isFirstDayOfNextMonth}
             />
           )}
@@ -413,31 +447,29 @@ const DatePicker = ({
     minDate && rawBrowsingDate.valueOf() < minDate.valueOf() ? dayjs(minDate) : rawBrowsingDate;
 
   const { i18n, t } = useLocale();
+  const system = getCalendarSystem(i18n.language);
   const bookingData = useBookerStoreContext((state) => state.bookingData);
   const isBookingInPast = bookingData ? new Date(bookingData.endTime) < new Date() : false;
+  const firstDayOfMonth = startOfCalendarMonth(browsingDate, system);
   const changeMonth = (newMonth: number) => {
     if (onMonthChange) {
-      onMonthChange(browsingDate.add(newMonth, "month"));
+      onMonthChange(addCalendarMonths(firstDayOfMonth, newMonth, system));
     }
   };
-  const month = browsingDate
-    ? new Intl.DateTimeFormat(i18n.language, { month: "long", calendar: "gregory" }).format(
-        new Date(browsingDate.year(), browsingDate.month())
-      )
-    : null;
+  const month = formatMonthOfDate(browsingDate, i18n.language ?? "en", "long");
 
   return (
     <div className={className}>
       <div className="mb-1 flex items-center justify-between text-xl">
         <span className="text-default w-1/2 text-base">
           {browsingDate ? (
-            <time dateTime={browsingDate.format("YYYY-MM")} data-testid="selected-month-label">
+            <time dateTime={firstDayOfMonth.format("YYYY-MM")} data-testid="selected-month-label">
               <strong
                 className={classNames(`text-emphasis font-semibold`, customClassNames?.datePickerTitle)}>
                 {month}
               </strong>{" "}
               <span className={classNames(`text-subtle font-medium`, customClassNames?.datePickerTitle)}>
-                {localizeDigits(browsingDate.format("YYYY"), i18n.language)}
+                {formatYearOfDate(browsingDate, i18n.language ?? "en")}
               </span>
             </time>
           ) : (
@@ -449,12 +481,12 @@ const DatePicker = ({
             <Button
               className={classNames(
                 `group p-1 opacity-70 transition hover:opacity-100`,
-                !browsingDate.isAfter(dayjs()) &&
+                !firstDayOfMonth.isAfter(dayjs()) &&
                   `disabled:text-bookinglighter hover:bg-background hover:opacity-70`,
                 customClassNames?.datePickerToggle
               )}
               onClick={() => changeMonth(-1)}
-              disabled={!browsingDate.isAfter(dayjs())}
+              disabled={!firstDayOfMonth.isAfter(dayjs())}
               data-testid="decrementMonth"
               color="minimal"
               variant="icon"
