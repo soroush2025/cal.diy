@@ -16,7 +16,10 @@ export default class MonthlyDigestEmail extends BaseEmail {
     return {
       from: `${EMAIL_FROM_NAME} <${this.getMailerOptions().from}>`,
       to: this.eventData.admin.email,
-      subject: this.eventData.language("monthly_digest_subject", { appName: APP_NAME }),
+      subject: this.eventData.language("monthly_digest_subject", {
+        appName: APP_NAME,
+        interpolation: { escapeValue: false },
+      }),
       html: await renderEmail("MonthlyDigestEmail", this.eventData),
       text: "",
     };
