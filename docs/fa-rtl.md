@@ -11,7 +11,7 @@ The fork adds four things on top of upstream Cal.diy:
 - **RTL layout.** Physical CSS classes were replaced with logical ones (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`), directional icons were mirrored, and a Radix/Base UI direction provider was added so primitives follow the reading direction. Surfaces covered: shell, booker, bookings, event types, availability, settings, weekly calendar view.
 - **Configurable default locale.** `DEFAULT_LOCALE` sets the locale used when the user has no saved locale and the browser sends no usable `Accept-Language` (Phase 5.1).
 
-Dates for `fa` are shown in the Gregorian calendar with Latin digits in some places and Persian digits in others. Jalali (Persian) calendar support is not done; see section 5.
+Dates for `fa` use the Jalali (Persian) calendar everywhere: the booker month grid, admin date pickers, bookings lists, the success page and emails (Phase 6). `getCalendarSystem(locale)` in `packages/lib/intlLocale.ts` is the single switch; calendar arithmetic lives in `packages/lib/jalali.ts` (ICU's 33-year rule, no dependency). Other locales stay Gregorian. There is no per-user calendar setting.
 
 ## 2. Setup
 
@@ -31,7 +31,7 @@ Notes:
 
 - The `calcom` build args pass `NEXT_PUBLIC_*` values from `.env` into the image. Changing a `NEXT_PUBLIC_*` value needs a rebuild.
 - `DEFAULT_LOCALE` is read at runtime on the server (`process.env.DEFAULT_LOCALE` in `packages/features/auth/lib/getLocale.ts`). It is listed in `turbo.json` so that turbo tracks it, but it does not need an image rebuild. After changing it in `.env`, run `docker compose up -d calcom` to recreate the container.
-- If `apt-get` cannot reach the Debian mirror during the build because the local Docker client proxy config lists it in `noProxy`, pass `--build-arg no_proxy=...` and `--build-arg NO_PROXY=...` for that build only. See `ai/OUT_OF_SCOPE.md` item 8.
+- If `apt-get` cannot reach the Debian mirror during the build because the local Docker client proxy config lists it in `noProxy`, pass the proxy and an override for that build only, for example `docker compose build --build-arg http_proxy=http://172.17.0.1:8118 --build-arg https_proxy=http://172.17.0.1:8118 --build-arg no_proxy=localhost,127.0.0.1 calcom`. See `ai/OUT_OF_SCOPE.md` items 8 and 73.
 
 ### Default locale (`DEFAULT_LOCALE`)
 
@@ -145,7 +145,7 @@ Run the project checks before pushing: `yarn type-check:ci --force`, `yarn biome
 
 ## 5. Known limitations
 
-- **Jalali calendar is not done.** Phase 6 is planned but not started. Until then, `fa` dates use the Gregorian calendar (`calendar: "gregory"`) with Persian or Latin digits depending on the surface. Phase 6 needs a new dependency (`jalaliday`), which requires approval first.
+- **Jalali calendar.** fa is always Jalali; there is no per-user switch and the week still starts on the user's saved `weekStart` (default Sunday, not Saturday; item 71). The booker `month` URL param holds the first day of the Jalali month (`YYYY-MM-DD`); an old `YYYY-MM` link opens the Jalali month that contains the 1st of that Gregorian month (item 69).
 - **Mixed digits.** Most labels now use Persian digits in fa (weekly view, booker time slots, email subjects). A few remain Latin: disabled day numbers in the booker calendar, the 12h/24h toggle and the location count (`ai/OUT_OF_SCOPE.md` items 64, 65). Editable time and number inputs keep ASCII by design (item 30).
 - **Untranslated or English strings remain** on admin and playground pages (item 39) and in the admin feedback email subject (item 57).
 - **Not verified visually.** Org onboarding modals were converted but are not reachable with the seed data (item 17). The booker duration selector for multi-duration events may look clipped in fa (item 66).
