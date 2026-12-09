@@ -134,6 +134,7 @@ Decisions 2026-12-09: `jalaliday@2.3.0` (no dayjs bump), react-day-picker v9 upg
 - [x] 6.6 `[Haiku/medium]` Remaining dayjs-formatted dates through Intl, 2 batches. `fix(i18n): format remaining dates with the locale calendar` _Done 2026-12-09, 2 commits. New `formatInLocaleCalendar` (packages/lib/calendarDateFormat.ts) keeps the dayjs output for gregorian locales and routes persian through Intl; day numbers use `calendarDayOfMonth`, same-month checks `isSameCalendarMonth`. `Header.tsx` no longer pins `calendar: "gregory"`; only the conditional pin in `DatePicker.tsx` remains._
 - [x] 6.7 `[Sonnet/medium]` Email body dates (`WhenInfo`, `getFormattedRecipientTime`). `fix(emails): show Jalali dates in fa email body` _Done 2026-12-09, WhenInfo and getFormattedRecipientTime render Jalali date parts for fa via Intl; gregory output unchanged._
 - [ ] 6.8 `[Sonnet/high]` Rebuild image, smoke test across a Jalali month boundary. *(no commit)*
+- [x] 6.8b `[Sonnet/medium]` Smoke-test fix: booking success page full Jalali date order. `fix(i18n): natural order for Jalali dates on the success page` _Done 2026-12-09._
 - [ ] 6.9 `[Opus]` `/code-review`, docs, close phase, tag `fa-rtl-v1.2`, push. `docs(ai): close phase 6`
 
 ---
