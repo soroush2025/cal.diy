@@ -546,6 +546,7 @@ function Options({
                       readOnly={readOnly}
                       placeholder="0"
                       addOnLeading={getCurrencySymbol(paymentCurrency)}
+                      addOnDir="inherit"
                     />
                   </div>
                 )}
@@ -792,6 +793,7 @@ function FieldEditDialog({
                         min={0}
                         placeholder="0"
                         addOnLeading={getCurrencySymbol(paymentCurrency)}
+                        addOnDir="inherit"
                       />
                     )}
 

@@ -77,6 +77,7 @@ const EventTypeAppSettingsInterface: EventTypeAppSettingsComponent = ({
                 <>{selectedCurrency.value ? getCurrencySymbol("en", selectedCurrency.value) : ""}</>
               }
               addOnSuffix={currency.toUpperCase()}
+              addOnDir="inherit"
               addOnClassname="h-[38px]"
               step="1"
               min="1"

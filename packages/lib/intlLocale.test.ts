@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { localizeDigits, resolveIntlLocale } from "./intlLocale";
+import { isFarsi, localizeDigits, resolveIntlLocale } from "./intlLocale";
 
 describe("resolveIntlLocale", () => {
   it("pins the Gregorian calendar for fa until a Jalali calendar is supported", () => {
@@ -70,5 +70,19 @@ describe("localizeDigits", () => {
 
   it("is a no-op for an empty locale", () => {
     expect(localizeDigits("12", "")).toBe("12");
+  });
+});
+
+describe("isFarsi", () => {
+  it("matches fa with or without a region", () => {
+    expect(isFarsi("fa")).toBe(true);
+    expect(isFarsi("fa-IR")).toBe(true);
+    expect(isFarsi("fa_IR")).toBe(true);
+  });
+
+  it("rejects other locales and empty values", () => {
+    expect(isFarsi("en")).toBe(false);
+    expect(isFarsi("ar")).toBe(false);
+    expect(isFarsi(undefined)).toBe(false);
   });
 });

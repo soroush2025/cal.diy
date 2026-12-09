@@ -2,7 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import "@calcom/dayjs/locales";
 
-import { formatDateTime, formatDateTimeRange, formatWeekday, getWeekdayNames } from "./dateTimeFormatter";
+import {
+  formatDateTime,
+  formatDateTimeRange,
+  formatTimeOfDay,
+  formatWeekday,
+  getWeekdayNames,
+} from "./dateTimeFormatter";
 
 describe("dateTimeFormatter", () => {
   describe("formatDateTime", () => {
@@ -410,6 +416,27 @@ describe("dateTimeFormatter", () => {
       expect(formatDateTime(date, { locale: "en", timeZone: "UTC", dateStyle: "long" })).toBe(
         "December 8, 2026"
       );
+    });
+  });
+
+  describe("formatTimeOfDay", () => {
+    it("formats 12h time in English", () => {
+      expect(formatTimeOfDay(9, 0, { locale: "en", hour12: true })).toMatch(/^9:00\s?AM$/);
+      expect(formatTimeOfDay(15, 30, { locale: "en", hour12: true })).toMatch(/^3:30\s?PM$/);
+    });
+
+    it("formats 24h time in English", () => {
+      expect(formatTimeOfDay(9, 5, { locale: "en", hour12: false })).toBe("09:05");
+    });
+
+    it("uses Persian digits and a Persian day period in fa", () => {
+      const result = formatTimeOfDay(15, 0, { locale: "fa", hour12: true });
+      expect(result).toContain("۳:۰۰");
+      expect(result).not.toMatch(/[A-Za-z0-9]/);
+    });
+
+    it("uses Persian digits for 24h time in fa", () => {
+      expect(formatTimeOfDay(21, 30, { locale: "fa", hour12: false })).toBe("۲۱:۳۰");
     });
   });
 });

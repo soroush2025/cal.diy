@@ -1,6 +1,6 @@
 const PERSIAN_ZERO = 0x06f0;
 
-function isFarsi(locale: string | undefined): boolean {
+export function isFarsi(locale: string | undefined): boolean {
   return !!locale && locale.toLowerCase().split(/[-_]/)[0] === "fa";
 }
 

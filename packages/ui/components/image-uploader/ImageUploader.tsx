@@ -81,7 +81,10 @@ export default function ImageUploader({
   testId,
   buttonSize,
 }: ImageUploaderProps) {
-  const { t } = useLocale();
+  const { t, i18n } = useLocale();
+  // Callers pass an English key such as "avatar"; fall back to the raw value for ad-hoc targets.
+  // Lower-cased because the target is embedded mid-sentence ("Upload avatar").
+  const translatedTarget = t(target, { defaultValue: target }).toLocaleLowerCase(i18n.language);
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
 
   const [{ result }, setFile] = useFileReader({
@@ -138,18 +141,18 @@ export default function ImageUploader({
           {buttonMsg}
         </Button>
       </DialogTrigger>
-      <DialogContent title={t("upload_target", { target })}>
+      <DialogContent title={t("upload_target", { target: translatedTarget })}>
         <div className="mb-4">
           <div className="cropper mt-6 flex flex-col items-center justify-center p-8">
             {!result && (
               <div className="bg-cal-muted flex h-20 max-h-20 w-20 items-center justify-start rounded-full">
                 {!imageSrc || checkIfItFallbackImage(imageSrc) ? (
                   <p className="text-emphasis w-full text-center text-sm sm:text-xs">
-                    {t("no_target", { target })}
+                    {t("no_target", { target: translatedTarget })}
                   </p>
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img className="h-20 w-20 rounded-full" src={imageSrc} alt={target} />
+                  <img className="h-20 w-20 rounded-full" src={imageSrc} alt={translatedTarget} />
                 )}
               </div>
             )}

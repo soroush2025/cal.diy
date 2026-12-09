@@ -1,7 +1,9 @@
 import dayjs from "@calcom/dayjs";
 import { useTimePreferences } from "@calcom/features/bookings/lib";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
-import { localizeDigits } from "@calcom/lib/intlLocale";
+import { formatTimeOfDay } from "@calcom/lib/dateTimeFormatter";
+import { isFarsi } from "@calcom/lib/intlLocale";
+import { TimeFormat } from "@calcom/lib/timeFormat";
 import { useCalendarStore } from "@calcom/features/calendars/weeklyview/state/store";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -69,6 +71,8 @@ export function CurrentTime({
     };
   }, [updateOnFocus, updateCurrentTimePosition]);
 
+  const currentTime = dayjs().tz(timezone);
+
   return (
     <div
       ref={currentTimeRef}
@@ -78,7 +82,14 @@ export function CurrentTime({
         top: `calc(${currentTimePos}*var(--one-minute-height) + var(--calendar-offset-top))`,
         zIndex: 70,
       }}>
-      <div className="w-16 pe-2 text-end">{localizeDigits(dayjs().tz(timezone).format(timeFormat), i18n.language)}</div>
+      <div className="w-16 whitespace-nowrap pe-2 text-end rtl:w-20">
+        {isFarsi(i18n.language)
+          ? formatTimeOfDay(currentTime.hour(), currentTime.minute(), {
+              locale: i18n.language,
+              hour12: timeFormat === TimeFormat.TWELVE_HOUR,
+            })
+          : currentTime.format(timeFormat)}
+      </div>
       <div className="bg-inverted h-3 w-px" />
       <div className="bg-inverted h-px flex-1" />
     </div>

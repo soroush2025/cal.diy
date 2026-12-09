@@ -19,7 +19,7 @@ export default function MaxActiveBookingsPerBookerController({
 }: {
   maxActiveBookingsPerBookerLocked: maxActiveBookingsPerBookerLockedProps;
 }) {
-  const { t } = useLocale();
+  const { t, i18n } = useLocale();
   const formMethods = useFormContext<FormValues>();
 
   const [maxActiveBookingsPerBookerToggle, setMaxActiveBookingsPerBookerToggle] = useState(
@@ -77,7 +77,8 @@ export default function MaxActiveBookingsPerBookerController({
                 min={1}
                 step={1}
                 containerClassName={classNames("max-w-80")}
-                addOnSuffix="bookings"
+                addOnSuffix={t("bookings").toLocaleLowerCase(i18n.language)}
+                addOnDir="inherit"
                 data-testid="booker-booking-limit-input"
               />
               <CheckboxField

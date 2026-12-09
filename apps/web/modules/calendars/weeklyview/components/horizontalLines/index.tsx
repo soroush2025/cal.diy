@@ -3,7 +3,9 @@ import { useId } from "react";
 import type dayjs from "@calcom/dayjs";
 import { useTimePreferences } from "@calcom/features/bookings/lib";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
-import { localizeDigits } from "@calcom/lib/intlLocale";
+import { formatTimeOfDay } from "@calcom/lib/dateTimeFormatter";
+import { isFarsi } from "@calcom/lib/intlLocale";
+import { TimeFormat } from "@calcom/lib/timeFormat";
 import classNames from "@calcom/ui/classNames";
 
 import type { BorderColor } from "@calcom/features/calendars/weeklyview/types/common";
@@ -21,7 +23,12 @@ export const HorizontalLines = ({
   const { timeFormat } = useTimePreferences();
   const { i18n } = useLocale();
   // We need to force the minute to zero, because otherwise in ex GMT+5.5, it would show :30 minute times (but at the positino of :00)
-  const finalHour = hours[hours.length - 1].add(1, "hour").minute(0).format(timeFormat);
+  // Only fa switches to Intl, so other locales keep their existing dayjs labels (e.g. "9:00am").
+  const formatHour = (hour: dayjs.Dayjs) =>
+    isFarsi(i18n.language)
+      ? formatTimeOfDay(hour.hour(), 0, { locale: i18n.language, hour12: timeFormat === TimeFormat.TWELVE_HOUR })
+      : hour.minute(0).format(timeFormat);
+  const finalHour = formatHour(hours[hours.length - 1].add(1, "hour"));
   const id = useId();
 
   return (
@@ -36,15 +43,15 @@ export const HorizontalLines = ({
       <div className="row-end-1 h-(--calendar-offset-top) " ref={containerOffsetRef} />
       {hours.map((hour) => (
         <div key={`${id}-${hour.get("hour")}`}>
-          <div className="text-muted sticky start-0 z-20 -ms-14 -mt-2.5 w-14 pe-2 text-end text-xs leading-5">
+          <div className="text-muted sticky start-0 z-20 -ms-14 -mt-2.5 w-14 whitespace-nowrap pe-2 text-end text-xs leading-5 rtl:-ms-20 rtl:w-20">
             {/* We need to force the minute to zero, because otherwise in ex GMT+5.5, it would show :30 minute times (but at the positino of :00) */}
-            {localizeDigits(hour.minute(0).format(timeFormat), i18n.language)}
+            {formatHour(hour)}
           </div>
         </div>
       ))}
       <div key={`${id}-${finalHour}`}>
-        <div className="text-muted sticky start-0 z-20 -ms-14 -mt-2.5 w-14 pe-2 text-end text-xs leading-5">
-          {localizeDigits(finalHour, i18n.language)}
+        <div className="text-muted sticky start-0 z-20 -ms-14 -mt-2.5 w-14 whitespace-nowrap pe-2 text-end text-xs leading-5 rtl:-ms-20 rtl:w-20">
+          {finalHour}
         </div>
       </div>
     </div>

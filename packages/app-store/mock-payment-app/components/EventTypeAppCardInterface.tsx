@@ -72,6 +72,7 @@ const EventTypeAppCard: EventTypeAppCardComponent = function EventTypeAppCard({ 
                   labelSrOnly
                   addOnLeading={currencySymbol}
                   addOnSuffix={currency}
+                  addOnDir="inherit"
                   step="0.01"
                   min="0.5"
                   type="number"
