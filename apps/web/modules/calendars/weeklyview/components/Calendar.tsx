@@ -86,7 +86,7 @@ function CalendarInner(props: CalendarComponentProps) {
               />
               <div
                 className={classNames(
-                  "bg-default dark:bg-cal-muted ring-muted sticky start-0 z-10 w-16 flex-none ring-1",
+                  "bg-default dark:bg-cal-muted ring-muted sticky start-0 z-10 w-16 flex-none ring-1 rtl:w-20",
                   showBorder &&
                     (borderColor === "subtle"
                       ? "border-subtle border-s border-e"

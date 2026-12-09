@@ -9,8 +9,10 @@ import { useBookerTime } from "@calcom/features/bookings/Booker/hooks/useBookerT
 import { getQueryParam } from "@calcom/features/bookings/Booker/utils/query-param";
 import { useCheckOverlapWithOverlay } from "@calcom/features/bookings/lib/useCheckOverlapWithOverlay";
 import type { BookerEvent, Slots } from "@calcom/features/bookings/types";
+import { formatTimeOfDay } from "@calcom/lib/dateTimeFormatter";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
-import { localizeDigits } from "@calcom/lib/intlLocale";
+import { isFarsi } from "@calcom/lib/intlLocale";
+import { TimeFormat } from "@calcom/lib/timeFormat";
 import { localStorage } from "@calcom/lib/webstorage";
 import classNames from "@calcom/ui/classNames";
 import { Button } from "@calcom/ui/components/button";
@@ -116,6 +118,14 @@ const SlotItem = ({
   const hasTimeSlots = !!seatsPerTimeSlot;
   const computedDateWithUsersTimezone = dayjs.utc(slot.time).tz(timezone);
 
+  // Other locales keep the dayjs output; only fa needs Intl to get a Persian day period.
+  const slotTimeLabel = isFarsi(i18n.language)
+    ? formatTimeOfDay(computedDateWithUsersTimezone.hour(), computedDateWithUsersTimezone.minute(), {
+        locale: i18n.language,
+        hour12: timeFormat === TimeFormat.TWELVE_HOUR,
+      })
+    : computedDateWithUsersTimezone.format(timeFormat);
+
   const bookingFull = !!(hasTimeSlots && slot.attendees && slot.attendees >= seatsPerTimeSlot);
   const isHalfFull = slot.attendees && seatsPerTimeSlot && slot.attendees / seatsPerTimeSlot >= 0.5;
   const isNearlyFull = slot.attendees && seatsPerTimeSlot && slot.attendees / seatsPerTimeSlot >= 0.83;
@@ -182,7 +192,7 @@ const SlotItem = ({
                 )}
               />
             )}
-            {localizeDigits(computedDateWithUsersTimezone.format(timeFormat), i18n.language)}
+            {slotTimeLabel}
           </div>
           {bookingFull && <p className="text-sm">{t("booking_full")}</p>}
           {hasTimeSlots && !bookingFull && (

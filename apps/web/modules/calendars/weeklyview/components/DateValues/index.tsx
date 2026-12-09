@@ -80,7 +80,7 @@ export function DateValues({ showBorder, borderColor, days, containerNavRef }: P
       <div className="text-subtle -me-px hidden auto-cols-fr leading-6 sm:flex">
         <div
           className={classNames(
-            "col-end-1 flex w-16 items-center justify-center",
+            "col-end-1 flex w-16 items-center justify-center rtl:w-20",
             showBorder &&
               (borderColor === "subtle" ? "border-s-subtle border-s" : "border-s-default border-s")
           )}>

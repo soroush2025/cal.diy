@@ -81,7 +81,7 @@ export function CurrentTime({
         top: `calc(${currentTimePos}*var(--one-minute-height) + var(--calendar-offset-top))`,
         zIndex: 70,
       }}>
-      <div className="w-16 pe-2 text-end">
+      <div className="w-16 whitespace-nowrap pe-2 text-end rtl:w-20">
         {formatTimeOfDay(currentTime.hour(), currentTime.minute(), {
           locale: i18n.language,
           hour12: timeFormat === TimeFormat.TWELVE_HOUR,

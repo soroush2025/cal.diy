@@ -81,9 +81,10 @@ export default function ImageUploader({
   testId,
   buttonSize,
 }: ImageUploaderProps) {
-  const { t } = useLocale();
+  const { t, i18n } = useLocale();
   // Callers pass an English key such as "avatar"; fall back to the raw value for ad-hoc targets.
-  const translatedTarget = t(target, { defaultValue: target });
+  // Lower-cased because the target is embedded mid-sentence ("Upload avatar").
+  const translatedTarget = t(target, { defaultValue: target }).toLocaleLowerCase(i18n.language);
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
 
   const [{ result }, setFile] = useFileReader({
