@@ -2,6 +2,7 @@ import dayjs from "@calcom/dayjs";
 import { useTimePreferences } from "@calcom/features/bookings/lib";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
 import { formatTimeOfDay } from "@calcom/lib/dateTimeFormatter";
+import { isFarsi } from "@calcom/lib/intlLocale";
 import { TimeFormat } from "@calcom/lib/timeFormat";
 import { useCalendarStore } from "@calcom/features/calendars/weeklyview/state/store";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -82,10 +83,12 @@ export function CurrentTime({
         zIndex: 70,
       }}>
       <div className="w-16 whitespace-nowrap pe-2 text-end rtl:w-20">
-        {formatTimeOfDay(currentTime.hour(), currentTime.minute(), {
-          locale: i18n.language,
-          hour12: timeFormat === TimeFormat.TWELVE_HOUR,
-        })}
+        {isFarsi(i18n.language)
+          ? formatTimeOfDay(currentTime.hour(), currentTime.minute(), {
+              locale: i18n.language,
+              hour12: timeFormat === TimeFormat.TWELVE_HOUR,
+            })
+          : currentTime.format(timeFormat)}
       </div>
       <div className="bg-inverted h-3 w-px" />
       <div className="bg-inverted h-px flex-1" />

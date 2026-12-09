@@ -4,6 +4,7 @@ import type dayjs from "@calcom/dayjs";
 import { useTimePreferences } from "@calcom/features/bookings/lib";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
 import { formatTimeOfDay } from "@calcom/lib/dateTimeFormatter";
+import { isFarsi } from "@calcom/lib/intlLocale";
 import { TimeFormat } from "@calcom/lib/timeFormat";
 import classNames from "@calcom/ui/classNames";
 
@@ -22,8 +23,11 @@ export const HorizontalLines = ({
   const { timeFormat } = useTimePreferences();
   const { i18n } = useLocale();
   // We need to force the minute to zero, because otherwise in ex GMT+5.5, it would show :30 minute times (but at the positino of :00)
+  // Only fa switches to Intl, so other locales keep their existing dayjs labels (e.g. "9:00am").
   const formatHour = (hour: dayjs.Dayjs) =>
-    formatTimeOfDay(hour.hour(), 0, { locale: i18n.language, hour12: timeFormat === TimeFormat.TWELVE_HOUR });
+    isFarsi(i18n.language)
+      ? formatTimeOfDay(hour.hour(), 0, { locale: i18n.language, hour12: timeFormat === TimeFormat.TWELVE_HOUR })
+      : hour.minute(0).format(timeFormat);
   const finalHour = formatHour(hours[hours.length - 1].add(1, "hour"));
   const id = useId();
 
