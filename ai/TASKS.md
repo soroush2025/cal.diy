@@ -124,10 +124,17 @@ Source: `ai/OUT_OF_SCOPE.md` rows verified on 2026-12-08. Out of this phase: 1â€
 - [x] 5b.16 `[Sonnet/high]` Rebuild image, recreate `calcom`, repeat smoke test incl. email `dir` and subjects. *(no commit)*
 - [x] 5b.17 `[Opus]` `/code-review`, update OUT_OF_SCOPE statuses and `docs/fa-rtl.md`, close phase, tag `fa-rtl-v1.1`. `docs(ai): close phase 5b`
 
-## Phase 6 (later): Jalali calendar
-- `[Sonnet/high]` `fa-IR-u-ca-persian` in `dateTimeFormatter.ts` for displayed dates and emails â†’ `feat(i18n): display Jalali dates for fa locale`
-- Booker Jalali month grid: needs a new dependency (`jalaliday`), so ask first.
-- Per-user calendar-system setting: a schema change, so ask first.
+## Phase 6: Jalali calendar for fa (one branch per step off `fa-rtl`)
+Decisions 2026-12-09: `jalaliday@2.3.0` (no dayjs bump), react-day-picker v9 upgrade, fa always Jalali (no schema change). One switch `getCalendarSystem(locale)` stays `"gregory"` until 6.5.
+- [ ] 6.1 `[Sonnet/high]` Add `jalaliday`, calendar-aware helpers in `packages/lib/jalali.ts`, `getCalendarSystem`, fix `weekdayToWeekIndex` range bug. `feat(i18n): add Jalali calendar helpers`
+- [ ] 6.2 `[Sonnet/high]` Booker month grid follows the calendar system. `feat(booker): draw month grid in the locale calendar`
+- [ ] 6.3 `[Sonnet/high]` Booker month state and slot fetch range per calendar month. `feat(booker): fetch slots for the selected calendar month`
+- [ ] 6.4 `[Sonnet/high]` react-day-picker v9 (Persian mode) for admin pickers. `feat(ui): upgrade react-day-picker to v9`
+- [ ] 6.5 `[Sonnet/high]` Flip fa to Jalali (`fa-u-ca-persian`), drop `calendar: "gregory"` pins, update fa tests. `feat(i18n): display Jalali dates for fa locale`
+- [ ] 6.6 `[Haiku/medium]` Remaining dayjs-formatted dates through Intl, 2 batches. `fix(i18n): format remaining dates with the locale calendar`
+- [ ] 6.7 `[Sonnet/medium]` Email body dates (`WhenInfo`, `getFormattedRecipientTime`). `fix(emails): show Jalali dates in fa email body`
+- [ ] 6.8 `[Sonnet/high]` Rebuild image, smoke test across a Jalali month boundary. *(no commit)*
+- [ ] 6.9 `[Opus]` `/code-review`, docs, close phase, tag `fa-rtl-v1.2`, push. `docs(ai): close phase 6`
 
 ---
 
