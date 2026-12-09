@@ -1,5 +1,7 @@
 "use client";
 
+import { useLocale } from "@calcom/lib/hooks/useLocale";
+import { getCalendarSystem } from "@calcom/lib/intlLocale";
 import { createContext, type ReactNode, useContext, useEffect, useRef } from "react";
 import type { StoreApi } from "zustand";
 import { useStore } from "zustand";
@@ -12,9 +14,10 @@ export interface BookerStoreProviderProps {
 }
 
 export const BookerStoreProvider = ({ children }: BookerStoreProviderProps) => {
+  const { i18n } = useLocale();
   const storeRef = useRef<StoreApi<BookerStore>>();
   if (!storeRef.current) {
-    storeRef.current = createBookerStore();
+    storeRef.current = createBookerStore(getCalendarSystem(i18n.language));
   }
 
   return <BookerStoreContext.Provider value={storeRef.current}>{children}</BookerStoreContext.Provider>;
