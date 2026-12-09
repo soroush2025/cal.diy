@@ -120,6 +120,7 @@ Source: `ai/OUT_OF_SCOPE.md` rows verified on 2026-12-08. Out of this phase: 1â€
 - [x] 5b.13 `[Sonnet/medium]` Direction for Radix slider and Pages Router (28, 29). `fix(ui): apply text direction to Pages Router and slider`
 - [x] 5b.14 `[Haiku/medium]` Logical classes in `packages/ui/components`, batches (23). `refactor(ui): use logical spacing classes (batch N)`
 - [x] 5b.15 `[Sonnet/high]` Runtime checks (35, 38, 20) and leftover fixes: OOO date-range picker (58), weekly hour labels (59), uploader title (61), remaining unit/currency addons + "bookings" (62), "Per day" select (63). One commit per fix group, â‰¤10 code files each.
+- [ ] 5b.15b `[Sonnet/high]` Fix `/code-review` findings: hook order in `LimitedChipsContainer`, double-escaped email subjects, cross-midnight subject range, `FileUploader` border side, email `<title>` consistency, leftover "Pick a date" and no-slots subject. `fix: address phase 5b review findings`
 - [ ] 5b.16 `[Sonnet/high]` Rebuild image, recreate `calcom`, repeat smoke test incl. email `dir` and subjects. *(no commit)*
 - [ ] 5b.17 `[Opus]` `/code-review`, update OUT_OF_SCOPE statuses and `docs/fa-rtl.md`, close phase, tag `fa-rtl-v1.1`. `docs(ai): close phase 5b`
 
