@@ -30,6 +30,22 @@ describe("Calendar", () => {
     expect(screen.getByText("2026")).toBeInTheDocument();
   });
 
+  test("titles a Gregorian grid with the Gregorian year in th", () => {
+    mockState.language = "th";
+    render(<Calendar mode="single" month={december2026} />);
+
+    expect(screen.getByText("2026")).toBeInTheDocument();
+    expect(screen.queryByText("2569")).toBeNull();
+  });
+
+  test("titles the grid with the Jalali month and year in fa", () => {
+    mockState.language = "fa";
+    render(<Calendar mode="single" month={december2026} />);
+
+    expect(screen.getByText("آذر", { exact: false })).toBeInTheDocument();
+    expect(screen.getByText("۱۴۰۵")).toBeInTheDocument();
+  });
+
   test("draws the 31 days of December in the Gregorian grid", () => {
     render(<Calendar mode="single" month={december2026} />);
 

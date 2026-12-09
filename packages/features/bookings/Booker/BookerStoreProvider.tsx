@@ -20,6 +20,14 @@ export const BookerStoreProvider = ({ children }: BookerStoreProviderProps) => {
     storeRef.current = createBookerStore(getCalendarSystem(i18n.language));
   }
 
+  const calendarSystem = getCalendarSystem(i18n.language);
+  const { setCalendarSystem } = storeRef.current.getState();
+  // The grid reads the locale on every render, so a language change after the store exists must move the
+  // store's calendar (and the month the slots are fetched for) with it.
+  useEffect(() => {
+    setCalendarSystem(calendarSystem);
+  }, [calendarSystem, setCalendarSystem]);
+
   return <BookerStoreContext.Provider value={storeRef.current}>{children}</BookerStoreContext.Provider>;
 };
 

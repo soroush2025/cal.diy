@@ -34,14 +34,17 @@ function toMatcherList(disabled: Matcher | Matcher[] | undefined): Matcher[] {
 function LocaleMonthCaption({ calendarMonth, displayIndex: _displayIndex, ...divProps }: MonthCaptionProps) {
   const { i18n } = useLocale();
   const locale = i18n.language;
+  // Without the pin, locales whose default calendar is not Gregorian (th is Buddhist) would title a
+  // Gregorian grid with the wrong year.
+  const calendar = getCalendarSystem(locale) === "gregory" ? ({ calendar: "gregory" } as const) : {};
   return (
     <div {...divProps}>
       <div className="px-2" role="status" aria-live="polite">
         <span className="text-emphasis font-semibold leading-none">
-          {formatDateTime(calendarMonth.date, { locale, month: "long" })}{" "}
+          {formatDateTime(calendarMonth.date, { locale, month: "long", ...calendar })}{" "}
         </span>
         <span className="text-subtle font-medium leading-none">
-          {formatDateTime(calendarMonth.date, { locale, year: "numeric" })}
+          {formatDateTime(calendarMonth.date, { locale, year: "numeric", ...calendar })}
         </span>
       </div>
     </div>
@@ -112,7 +115,9 @@ function Calendar({
       // Full-width Latin weekday abbreviations such as "Su" collide with Persian text, so RTL locales get the
       // narrow localized name, as in the Booker header.
       formatWeekdayName: (weekday, options, dateLib) =>
-        isRtl ? formatWeekday(locale, weekday.getDay(), "narrow") : formatWeekdayName(weekday, options, dateLib),
+        isRtl
+          ? formatWeekday(locale, weekday.getDay(), "narrow")
+          : formatWeekdayName(weekday, options, dateLib),
       // The Persian entry point already numbers days in the Jalali calendar, so this only swaps the digits.
       formatDay: (date, options, dateLib) => localizeDigits(formatDay(date, options, dateLib), locale),
       ...formatters,

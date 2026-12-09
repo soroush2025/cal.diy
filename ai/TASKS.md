@@ -136,6 +136,7 @@ Decisions 2026-12-09: `jalaliday@2.3.0` (no dayjs bump), react-day-picker v9 upg
 - [ ] 6.8 `[Sonnet/high]` Rebuild image, smoke test across a Jalali month boundary. *(no commit)*
 - [x] 6.8b `[Sonnet/medium]` Smoke-test fix: booking success page full Jalali date order. `fix(i18n): natural order for Jalali dates on the success page` _Done 2026-12-09._
 - [ ] 6.9 `[Opus]` `/code-review`, docs, close phase, tag `fa-rtl-v1.2`, push. `docs(ai): close phase 6`
+- [x] 6.9b `[Sonnet/high]` Fix /code-review findings (Jalali fallback month, next-month check, th caption calendar, single calendar source, range joiner). `fix: address phase 6 review findings` _Done 2026-12-09._
 
 ---
 

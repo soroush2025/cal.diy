@@ -23,6 +23,7 @@ const createMockStore = (initialState?: Partial<BookerStore>): StoreApi<BookerSt
     month: dayjs().format("YYYY-MM"),
     setMonth: vi.fn(),
     calendarSystem: "gregory",
+    setCalendarSystem: vi.fn(),
     state: "loading",
     setState: vi.fn(),
     layout: BookerLayouts.MONTH_VIEW,
