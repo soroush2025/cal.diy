@@ -66,4 +66,36 @@ describe("Calendar", () => {
     const disabled = screen.getAllByRole("gridcell").filter((cell) => cell.hasAttribute("data-disabled"));
     expect(disabled.filter((cell) => !cell.hasAttribute("data-outside"))).toHaveLength(19);
   });
+
+  describe("weekday names and day digits", () => {
+    function weekdayHeaders() {
+      return screen.getAllByRole("columnheader", { hidden: true }).map((header) => header.textContent);
+    }
+
+    test("keeps the two-letter Latin weekdays and Latin digits in English", () => {
+      render(<Calendar mode="single" month={december2026} />);
+
+      expect(weekdayHeaders()).toEqual(["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]);
+      expect(inMonthDayButtons()[0]).toBe("1");
+    });
+
+    test("uses non-Latin weekdays and Persian digits in fa with the Gregorian grid", () => {
+      mockState.language = "fa";
+      render(<Calendar mode="single" month={december2026} />);
+
+      expect(weekdayHeaders().every((name) => name && !/[A-Za-z]/.test(name))).toBe(true);
+      expect(inMonthDayButtons()[0]).toBe("۱");
+      expect(inMonthDayButtons()[30]).toBe("۳۱");
+    });
+
+    test("uses non-Latin weekdays and Persian digits in fa with the Persian grid", () => {
+      mockState.language = "fa";
+      mockState.system = "persian";
+      render(<Calendar mode="single" month={december2026} />);
+
+      expect(weekdayHeaders().every((name) => name && !/[A-Za-z]/.test(name))).toBe(true);
+      expect(inMonthDayButtons()[0]).toBe("۱");
+      expect(inMonthDayButtons()[29]).toBe("۳۰");
+    });
+  });
 });

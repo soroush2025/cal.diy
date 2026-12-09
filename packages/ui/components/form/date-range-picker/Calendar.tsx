@@ -1,8 +1,8 @@
 "use client";
 
-import { formatDateTime } from "@calcom/lib/dateTimeFormatter";
+import { formatDateTime, formatWeekday } from "@calcom/lib/dateTimeFormatter";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
-import { getCalendarSystem } from "@calcom/lib/intlLocale";
+import { getCalendarSystem, localizeDigits } from "@calcom/lib/intlLocale";
 import { isRtlLocale } from "@calcom/lib/isRtlLocale";
 import cn from "@calcom/ui/classNames";
 import { ChevronLeftIcon, ChevronRightIcon } from "@coss/ui/icons";
@@ -10,6 +10,8 @@ import {
   type ChevronProps,
   DayPicker,
   type DayPickerProps,
+  formatDay,
+  formatWeekdayName,
   type Matcher,
   type MonthCaptionProps,
 } from "react-day-picker";
@@ -54,6 +56,7 @@ function NavChevron({ orientation }: ChevronProps) {
 function Calendar({
   className,
   classNames,
+  formatters,
   minDate,
   maxDate,
   disabled,
@@ -69,12 +72,14 @@ function Calendar({
     ...(maxDate ? [{ after: maxDate }] : []),
   ];
 
+  const isRtl = isRtlLocale(locale);
+
   const pickerProps: DayPickerProps = {
     startMonth: minDate,
     endMonth: maxDate,
     disabled: disabledMatchers.length > 0 ? disabledMatchers : undefined,
     showOutsideDays,
-    dir: isRtlLocale(locale) ? "rtl" : "ltr",
+    dir: isRtl ? "rtl" : "ltr",
     navLayout: "after",
     className: cn("p-3", className),
     classNames: {
@@ -102,6 +107,15 @@ function Calendar({
       disabled: "[&>button]:text-muted opacity-50",
       hidden: "invisible",
       ...classNames,
+    },
+    formatters: {
+      // Full-width Latin weekday abbreviations such as "Su" collide with Persian text, so RTL locales get the
+      // narrow localized name, as in the Booker header.
+      formatWeekdayName: (weekday, options, dateLib) =>
+        isRtl ? formatWeekday(locale, weekday.getDay(), "narrow") : formatWeekdayName(weekday, options, dateLib),
+      // The Persian entry point already numbers days in the Jalali calendar, so this only swaps the digits.
+      formatDay: (date, options, dateLib) => localizeDigits(formatDay(date, options, dateLib), locale),
+      ...formatters,
     },
     components: { MonthCaption: LocaleMonthCaption, Chevron: NavChevron },
     ...props,
