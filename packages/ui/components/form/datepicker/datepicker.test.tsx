@@ -6,6 +6,10 @@ import DatePicker from "./DatePicker";
 
 const onChangeMock = vi.fn();
 
+vi.mock("@calcom/lib/hooks/useLocale", () => ({
+  useLocale: () => ({ i18n: { language: "en" }, t: (key: string) => key }),
+}));
+
 describe("Tests for DatePicker Component", () => {
   const testDate = new Date("2024-02-20");
 
@@ -31,13 +35,30 @@ describe("Tests for DatePicker Component", () => {
     const dateButton = getByTestId("pick-date");
     fireEvent.click(dateButton);
     const gridCells = getAllByRole("gridcell");
-    const selectedDate = gridCells.find((cell) => {
-      return cell.getAttribute("tabindex") === "0";
-    });
+    const focusTarget = gridCells.find((cell) => cell.querySelector('button[tabindex="0"]'));
 
-    expect(selectedDate).toBeTruthy();
-    await expect(selectedDate).not.toHaveClass("opacity-50");
+    expect(focusTarget).toBeTruthy();
+    await expect(focusTarget).not.toHaveClass("opacity-50");
   });
+  test("Should keep the highlighted day in sync with the date prop rather than with clicks", () => {
+    const onChange = vi.fn();
+    const { getByTestId, getAllByRole } = render(
+      <DatePicker date={testDate} minDate={null} onDatesChange={onChange} />
+    );
+
+    fireEvent.click(getByTestId("pick-date"));
+    const cellOf = (day: string) =>
+      getAllByRole("gridcell").find((cell) => !cell.hasAttribute("data-outside") && cell.textContent === day);
+    const target = cellOf("25")?.querySelector("button");
+    if (!target) throw new Error("Day 25 not rendered");
+    fireEvent.click(target);
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange.mock.calls[0][0].getDate()).toBe(25);
+    expect(cellOf("20")).toHaveAttribute("data-selected");
+    expect(cellOf("25")).not.toHaveAttribute("data-selected");
+  });
+
   test("Should respect minDate prop", async () => {
     const testDate = new Date("2024-02-20");
     const minDate = new Date("2024-02-19");
@@ -48,9 +69,11 @@ describe("Tests for DatePicker Component", () => {
     const dateButton = getByTestId("pick-date");
     fireEvent.click(dateButton);
 
-    const disabledDates = getAllByRole("gridcell").filter((cell) => cell.classList.contains("opacity-50"));
-    expect(disabledDates.length).toBeGreaterThan(0);
-    await expect(disabledDates[0]).toHaveAttribute("disabled");
+    const disabledButtons = getAllByRole("gridcell")
+      .filter((cell) => cell.classList.contains("opacity-50"))
+      .flatMap((cell) => Array.from(cell.querySelectorAll("button")));
+    expect(disabledButtons.length).toBeGreaterThan(0);
+    await expect(disabledButtons[0]).toHaveAttribute("disabled");
   });
 
   test("Should respect disabled prop", () => {

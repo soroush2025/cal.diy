@@ -24,12 +24,13 @@ const DatePicker = ({ minDate, disabled, date, onDatesChange, className, label }
   const fromDate = minDate ?? new Date();
   const calendar = (
     <Calendar
-      initialFocus
-      fromDate={minDate === null ? undefined : fromDate}
-      // toDate={maxDate}
+      autoFocus
+      minDate={minDate === null ? undefined : fromDate}
       mode="single"
       defaultMonth={date}
       selected={date}
+      // react-day-picker keeps its own selection unless onSelect is set; the date is driven by the date prop.
+      onSelect={() => undefined}
       onDayClick={(day) => handleDayClick(day)}
       numberOfMonths={1}
       disabled={disabled}

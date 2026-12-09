@@ -89,12 +89,14 @@ export function DatePickerWithRange({
 
   const calendar = (
     <Calendar
-      initialFocus
-      fromDate={fromDate}
-      toDate={maxDate}
+      autoFocus
+      minDate={fromDate}
+      maxDate={maxDate}
       mode="range"
       defaultMonth={dates?.startDate}
       selected={{ from: dates?.startDate, to: dates?.endDate }}
+      // react-day-picker keeps its own selection unless onSelect is set; the range is driven by the dates prop.
+      onSelect={() => undefined}
       onDayClick={(day) => handleDayClick(day)}
       onDayMouseEnter={handleDayMouseEnter}
       onDayMouseLeave={handleDayMouseLeave}
@@ -102,7 +104,7 @@ export function DatePickerWithRange({
       disabled={disabled}
       data-testid={testId}
       modifiers={hoverRangeModifier ? { hoverRange: hoverRangeModifier } : undefined}
-      modifiersClassNames={hoverRangeModifier ? { hoverRange: "bg-emphasis" } : undefined}
+      modifiersClassNames={hoverRangeModifier ? { hoverRange: "[&>button]:bg-emphasis" } : undefined}
     />
   );
 

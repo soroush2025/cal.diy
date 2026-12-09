@@ -209,12 +209,14 @@ async function selectToAndFromDates(
   month: "previous" | "next" = "next"
 ) {
   await page.getByTestId("date-range").click();
-  await page.locator(".rdp").waitFor({ state: "visible" });
+  await page.locator(".rdp-root").waitFor({ state: "visible" });
 
-  await page.locator(`button[name="${month}-month"]`).click();
+  await page
+    .getByRole("button", { name: month === "next" ? "Go to the Next Month" : "Go to the Previous Month" })
+    .click();
 
-  await page.locator(`button[name="day"]:text-is("${fromDate}")`).nth(0).click();
-  await page.locator(`button[name="day"]:text-is("${toDate}")`).nth(0).click();
+  await page.locator(`td[data-day]:not([data-outside]) button:text-is("${fromDate}")`).click();
+  await page.locator(`td[data-day]:not([data-outside]) button:text-is("${toDate}")`).click();
 
   await page.keyboard.press("Escape");
 }
