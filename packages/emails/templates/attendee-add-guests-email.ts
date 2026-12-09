@@ -26,6 +26,7 @@ export default class AttendeeAddGuestsEmail extends AttendeeScheduledEmail {
         eventType: this.calEvent.title,
         name: this.calEvent.team?.name || this.calEvent.organizer.name,
         date: this.getFormattedDate(),
+        interpolation: { escapeValue: false },
       })}`,
       html: await this.getHtml(),
       text: this.getTextBody("new_guests_added"),
