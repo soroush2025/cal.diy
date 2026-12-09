@@ -419,6 +419,18 @@ describe("dateTimeFormatter", () => {
     });
   });
 
+  describe("year option", () => {
+    it("formats only the year", () => {
+      expect(formatDateTime(new Date(2026, 11, 6), { locale: "en", year: "numeric" })).toBe("2026");
+    });
+
+    it("formats the year in the Persian calendar when the locale asks for it", () => {
+      expect(formatDateTime(new Date(2026, 11, 6), { locale: "fa-u-ca-persian", year: "numeric" })).toBe(
+        "۱۴۰۵"
+      );
+    });
+  });
+
   describe("formatTimeOfDay", () => {
     it("formats 12h time in English", () => {
       expect(formatTimeOfDay(9, 0, { locale: "en", hour12: true })).toMatch(/^9:00\s?AM$/);
