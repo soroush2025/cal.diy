@@ -1106,6 +1106,7 @@ export const EventAdvancedTab = ({
                         className={customClassNames?.seatsOptions?.seatsInput?.input}
                         labelClassName={customClassNames?.seatsOptions?.seatsInput?.label}
                         addOnSuffix={t("seats")}
+                        addOnDir="inherit"
                         onChange={(e) => {
                           const enteredValue = parseInt(e.target.value, 10);
                           onChange(Math.min(enteredValue, MAX_SEATS_PER_TIME_SLOT));

@@ -182,6 +182,7 @@ const DuplicateDialog = () => {
                 label={t("duration")}
                 {...register("length", { valueAsNumber: true })}
                 addOnSuffix={t("minutes")}
+                addOnDir="inherit"
               />
             </div>
           </div>

@@ -116,6 +116,7 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(function
     addOnLeading,
     addOnSuffix,
     addOnClassname,
+    addOnDir = "ltr",
     inputIsFullWidth,
     hint,
     type,
@@ -155,7 +156,7 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(function
       )}
       {addOnLeading || addOnSuffix ? (
         <div
-          dir="ltr"
+          dir={addOnDir === "ltr" ? "ltr" : undefined}
           className={classNames(
             inputStyles({ size }),
             "group relative mb-1 flex min-w-0 items-center gap-1",

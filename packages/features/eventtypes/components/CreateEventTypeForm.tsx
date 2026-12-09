@@ -148,6 +148,7 @@ export default function CreateEventTypeForm({
                 },
               })}
               addOnSuffix={t("minutes").toLowerCase()}
+              addOnDir="inherit"
             />
           </div>
         </>

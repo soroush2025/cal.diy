@@ -40,6 +40,24 @@ describe("Tests for InputField Component", () => {
     expect(addOnSuffixElement).toBeInTheDocument();
   });
 
+  it("should force ltr on the addon wrapper by default", () => {
+    const { getByText } = render(<InputField addOnSuffix={<span>Suffix</span>} />);
+
+    expect(getByText("Suffix").closest("[dir]")).toHaveAttribute("dir", "ltr");
+  });
+
+  it("should not force a direction on the addon wrapper when addOnDir is inherit", () => {
+    const { getByText } = render(<InputField addOnSuffix={<span>Suffix</span>} addOnDir="inherit" />);
+
+    expect(getByText("Suffix").closest("[dir]")).toBeNull();
+  });
+
+  it("should not set a direction without an addon", () => {
+    const { container } = render(<InputField name="plain" addOnDir="inherit" />);
+
+    expect(container.querySelector("[dir]")).toBeNull();
+  });
+
   it("should display both addOnLeading and addOnSuffix", () => {
     const { getByText } = render(
       <InputField addOnLeading={<span>Leading</span>} addOnSuffix={<span>Suffix</span>} />
