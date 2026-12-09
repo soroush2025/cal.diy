@@ -891,6 +891,7 @@ export const EventLimitsTab = ({ eventType, customClassNames }: EventLimitsTabPr
               label={t("offset_start")}
               {...formMethods.register("offsetStart", { setValueAs: (value) => Number(value) })}
               addOnSuffix={t("minutes")}
+              addOnDir="inherit"
               hint={t("offset_start_description", {
                 originalTime: offsetOriginalTime.toLocaleTimeString(i18n.language, { timeStyle: "short" }),
                 adjustedTime: offsetAdjustedTime.toLocaleTimeString(i18n.language, { timeStyle: "short" }),
@@ -964,6 +965,7 @@ const IntervalLimitItem = ({
         step={step}
         defaultValue={value}
         addOnSuffix={textFieldSuffix}
+        addOnDir="inherit"
         onChange={(e) => onLimitChange(limitKey, parseInt(e.target.value || "0", 10))}
       />
       <Select

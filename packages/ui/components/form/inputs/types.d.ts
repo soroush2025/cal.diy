@@ -12,6 +12,8 @@ export type InputFieldProps<Translations extends Record<string, string> = object
   addOnSuffix?: React.ReactNode;
   inputIsFullWidth?: boolean;
   addOnClassname?: string;
+  /** "ltr" keeps URL-like addons reading left to right; "inherit" lets unit addons follow the document direction. */
+  addOnDir?: "ltr" | "inherit";
   error?: string;
   labelSrOnly?: boolean;
   containerClassName?: string;

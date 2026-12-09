@@ -331,6 +331,7 @@ export const EventSetupTab = (
                 },
               })}
               addOnSuffix={t("minutes")}
+              addOnDir="inherit"
               min={MIN_EVENT_DURATION_MINUTES}
               max={MAX_EVENT_DURATION_MINUTES}
             />

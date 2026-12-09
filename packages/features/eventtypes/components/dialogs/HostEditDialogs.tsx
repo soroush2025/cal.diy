@@ -228,6 +228,7 @@ export const WeightDialog = (props: IDialog & { customClassNames?: WeightDialogC
               type="number"
               onChange={(e) => setNewWeight(parseInt(e.target.value))}
               addOnSuffix={<>%</>}
+              addOnDir="inherit"
             />
           </div>
         </div>

@@ -451,6 +451,7 @@ const EmailEmbed = ({
                 label={t("duration")}
                 defaultValue={eventType?.length ?? 15}
                 addOnSuffix={<>{t("minutes")}</>}
+                addOnDir="inherit"
               />
             )}
           </CollapsibleContent>
