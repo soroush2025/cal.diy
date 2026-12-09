@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 import dayjs from "@calcom/dayjs";
 import type { BookerState } from "@calcom/features/bookings/Booker/types";
+import type { CalendarSystem } from "@calcom/lib/jalali";
 import { BookerLayouts } from "@calcom/prisma/zod-utils";
 
 import { useTimesForSchedule } from "./useTimesForSchedule";
@@ -9,8 +10,9 @@ import { useTimesForSchedule } from "./useTimesForSchedule";
 // Mock the booker store context
 const mockUseBookerStoreContext = vi.fn();
 vi.mock("@calcom/features/bookings/Booker/BookerStoreProvider", () => ({
-  useBookerStoreContext: (selector: (state: { month: string | null; state: BookerState }) => unknown) =>
-    mockUseBookerStoreContext(selector),
+  useBookerStoreContext: (
+    selector: (state: { month: string | null; state: BookerState; calendarSystem: CalendarSystem }) => unknown
+  ) => mockUseBookerStoreContext(selector),
 }));
 
 // Timezone offset mapping (in minutes from UTC)
@@ -71,6 +73,32 @@ const TIMEZONE_EXPECTATIONS = {
     "Asia/Kolkata": "2024-03-31T18:29:59.999Z",
     "Asia/Calcutta": "2024-03-31T18:29:59.999Z",
     "America/Los_Angeles": "2024-03-31T16:29:59.999Z",
+  },
+  // Azar 1405 starts on 22 November 2026 and ends on 21 December 2026
+  AZAR_START: {
+    UTC: "2026-11-22T00:00:00.000Z",
+    "Asia/Kolkata": "2026-11-21T18:30:00.000Z",
+    "Asia/Calcutta": "2026-11-21T18:30:00.000Z",
+    "America/Los_Angeles": "2026-11-22T08:00:00.000Z",
+  },
+  AZAR_END: {
+    UTC: "2026-12-21T23:59:59.999Z",
+    "Asia/Kolkata": "2026-12-21T18:29:59.999Z",
+    "Asia/Calcutta": "2026-12-21T18:29:59.999Z",
+    "America/Los_Angeles": "2026-12-22T07:59:59.999Z",
+  },
+  // Dey 1405 starts on 22 December 2026 and ends on 20 January 2027
+  DEY_START: {
+    UTC: "2026-12-22T00:00:00.000Z",
+    "Asia/Kolkata": "2026-12-21T18:30:00.000Z",
+    "Asia/Calcutta": "2026-12-21T18:30:00.000Z",
+    "America/Los_Angeles": "2026-12-22T08:00:00.000Z",
+  },
+  DEY_END: {
+    UTC: "2027-01-20T23:59:59.999Z",
+    "Asia/Kolkata": "2027-01-20T18:29:59.999Z",
+    "Asia/Calcutta": "2027-01-20T18:29:59.999Z",
+    "America/Los_Angeles": "2027-01-21T07:59:59.999Z",
   },
   // January 15th start of day (for day count scenarios)
   JAN_15_START: {
@@ -154,12 +182,14 @@ const expectValidTimeRange = (result: [string, string]) => {
 const setupMockStore = ({
   monthFromStore = null,
   bookerState = "loading",
+  calendarSystem = "gregory",
 }: {
   monthFromStore?: string | null;
   bookerState?: BookerState;
+  calendarSystem?: CalendarSystem;
 } = {}) => {
   mockUseBookerStoreContext.mockImplementation((selector) =>
-    selector({ month: monthFromStore, state: bookerState })
+    selector({ month: monthFromStore, state: bookerState, calendarSystem })
   );
 };
 
@@ -629,6 +659,71 @@ describe("useTimesForSchedule", () => {
       // Should fall back to prop month
       const [startTime] = result;
       expect(dayjs(startTime).format("YYYY-MM")).toBe(propMonth);
+    });
+  });
+  describe("when the store follows the persian calendar", () => {
+    const layout = createMonthViewLayout();
+
+    it("covers exactly the selected Jalali month before mid-month", () => {
+      vi.setSystemTime(new Date("2026-11-25T10:00:00Z"));
+      setupMockStore({
+        monthFromStore: "2026-11-22",
+        bookerState: "selecting_time",
+        calendarSystem: "persian",
+      });
+
+      const result = useTimesForSchedule(
+        createTimeRangeScenario({ selectedDate: "2026-11-25", month: "2026-11-22", bookerLayout: layout })
+      );
+
+      expectValidTimeRange(result);
+      expect(result[0]).toBe(getExpectedTimestamp("AZAR_START"));
+      expect(result[1]).toBe(getExpectedTimestamp("AZAR_END"));
+    });
+
+    it("reads a legacy YYYY-MM month as the Jalali month containing its first day", () => {
+      vi.setSystemTime(new Date("2026-11-25T10:00:00Z"));
+      setupMockStore({ monthFromStore: "2026-12", bookerState: "selecting_time", calendarSystem: "persian" });
+
+      const result = useTimesForSchedule(
+        createTimeRangeScenario({ selectedDate: "2026-12-05", month: "2026-12", bookerLayout: layout })
+      );
+
+      expect(result[0]).toBe(getExpectedTimestamp("AZAR_START"));
+      expect(result[1]).toBe(getExpectedTimestamp("AZAR_END"));
+    });
+
+    it("prefetches the next Jalali month once the current one is past its second week", () => {
+      vi.setSystemTime(new Date("2026-12-15T10:00:00Z"));
+      setupMockStore({
+        monthFromStore: "2026-11-22",
+        bookerState: "selecting_time",
+        calendarSystem: "persian",
+      });
+
+      const result = useTimesForSchedule(
+        createTimeRangeScenario({ selectedDate: null, month: "2026-11-22", bookerLayout: layout })
+      );
+
+      expect(result[0]).toBe(getExpectedTimestamp("AZAR_START"));
+      expect(result[1]).toBe(getExpectedTimestamp("DEY_END"));
+    });
+
+    it("does not prefetch in the first two weeks of the Jalali month even when the Gregorian month is old", () => {
+      // 2026-12-24 is 3 Dey, so the Gregorian month is nearly over but the Jalali one just began.
+      vi.setSystemTime(new Date("2026-12-24T10:00:00Z"));
+      setupMockStore({
+        monthFromStore: "2026-12-22",
+        bookerState: "selecting_time",
+        calendarSystem: "persian",
+      });
+
+      const result = useTimesForSchedule(
+        createTimeRangeScenario({ selectedDate: null, month: "2026-12-22", bookerLayout: layout })
+      );
+
+      expect(result[0]).toBe(getExpectedTimestamp("DEY_START"));
+      expect(result[1]).toBe(getExpectedTimestamp("DEY_END"));
     });
   });
 });

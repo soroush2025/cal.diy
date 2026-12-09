@@ -1,7 +1,10 @@
 "use client";
 
+import type { Dayjs } from "@calcom/dayjs";
 import dayjs from "@calcom/dayjs";
 import { BOOKER_NUMBER_OF_DAYS_TO_LOAD } from "@calcom/lib/constants";
+import type { CalendarSystem } from "@calcom/lib/jalali";
+import { isSameCalendarMonth, startOfCalendarMonth } from "@calcom/lib/jalali";
 import { BookerLayouts } from "@calcom/prisma/zod-utils";
 import { useEffect } from "react";
 import { createWithEqualityFn } from "zustand/traditional";
@@ -260,6 +263,11 @@ const _iso_3166_1_alpha_2_codes = [
   "zw",
 ] as const;
 
+// The Gregorian value stays `YYYY-MM` so existing URLs and API consumers are unchanged. A Jalali month does
+// not line up with a Gregorian one, so it is stored as the Gregorian date of its first day instead.
+export const formatMonthParam = (date: Dayjs, system: CalendarSystem): string =>
+  system === "gregory" ? date.format("YYYY-MM") : startOfCalendarMonth(date, system).format("YYYY-MM-DD");
+
 export type CountryCode = (typeof _iso_3166_1_alpha_2_codes)[number];
 
 /**
@@ -320,10 +328,15 @@ export type BookerStore = {
   verificationCode: string | null;
   setVerificationCode: (code: string | null) => void;
   /**
-   * Current month being viewed. Format is YYYY-MM.
+   * Current month being viewed. Format is YYYY-MM, or YYYY-MM-DD of the month's first day when `calendarSystem` is not gregory.
    */
   month: string | null;
   setMonth: (month: string | null) => void;
+  /**
+   * Calendar the month grid and the `month` value follow. Fixed when the store is created because the
+   * initial `month` already depends on it.
+   */
+  calendarSystem: CalendarSystem;
   /**
    * Current state of the booking process
    * the user is currently in. See enum for possible values.
@@ -438,8 +451,9 @@ export type BookerStore = {
 /**
  * Creates a new booker store instance
  */
-export const createBookerStore = () =>
+export const createBookerStore = (calendarSystem: CalendarSystem = "gregory") =>
   createWithEqualityFn<BookerStore>((set, get) => ({
+    calendarSystem,
     state: "loading",
     setState: (state: BookerState) => set({ state }),
     layout: BookerLayouts.MONTH_VIEW,
@@ -471,10 +485,14 @@ export const createBookerStore = () =>
 
       // Setting month make sure small calendar in fullscreen layouts also updates.
       // preventMonthSwitching is true in monthly view
-      if (!preventMonthSwitching && newSelection.month() !== currentSelection.month()) {
-        set({ month: newSelection.format("YYYY-MM") });
+      if (
+        !preventMonthSwitching &&
+        !isSameCalendarMonth(newSelection, currentSelection, get().calendarSystem)
+      ) {
+        const month = formatMonthParam(newSelection, get().calendarSystem);
+        set({ month });
         if (!omitUpdatingParams && (!get().isPlatform || get().allowUpdatingUrlParams)) {
-          updateQueryParam("month", newSelection.format("YYYY-MM"));
+          updateQueryParam("month", month);
         }
       }
     },
@@ -493,10 +511,11 @@ export const createBookerStore = () =>
 
       const newSelectionFormatted = newSelection.format("YYYY-MM-DD");
 
-      if (newSelection.month() !== currentSelection.month()) {
-        set({ month: newSelection.format("YYYY-MM") });
+      if (!isSameCalendarMonth(newSelection, currentSelection, get().calendarSystem)) {
+        const month = formatMonthParam(newSelection, get().calendarSystem);
+        set({ month });
         if (!get().isPlatform || get().allowUpdatingUrlParams) {
-          updateQueryParam("month", newSelection.format("YYYY-MM"));
+          updateQueryParam("month", month);
         }
       }
 
@@ -520,9 +539,9 @@ export const createBookerStore = () =>
     month:
       getQueryParam("month") ||
       (getQueryParam("date") && dayjs(getQueryParam("date")).isValid()
-        ? dayjs(getQueryParam("date")).format("YYYY-MM")
+        ? formatMonthParam(dayjs(getQueryParam("date")), calendarSystem)
         : null) ||
-      dayjs().format("YYYY-MM"),
+      formatMonthParam(dayjs(), calendarSystem),
     setMonth: (month: string | null) => {
       if (!month) {
         removeQueryParam("month");

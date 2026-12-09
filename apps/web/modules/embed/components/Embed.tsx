@@ -17,7 +17,7 @@ import {
   useInitializeBookerStoreContext,
   useBookerStoreContext,
 } from "@calcom/features/bookings/Booker/BookerStoreProvider";
-import { useInitializeBookerStore } from "@calcom/features/bookings/Booker/store";
+import { formatMonthParam, useInitializeBookerStore } from "@calcom/features/bookings/Booker/store";
 import { useEvent, useScheduleForEvent } from "@calcom/web/modules/schedules/hooks/useEvent";
 import DatePicker from "@calcom/features/calendars/components/DatePicker";
 import { Dialog } from "@calcom/features/components/controlled-dialog";
@@ -29,6 +29,7 @@ import { APP_NAME, DEFAULT_LIGHT_BRAND_COLOR, DEFAULT_DARK_BRAND_COLOR } from "@
 import { weekdayToWeekIndex } from "@calcom/lib/dayjs";
 import { useCompatSearchParams } from "@calcom/lib/hooks/useCompatSearchParams";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
+import { startOfCalendarMonth } from "@calcom/lib/jalali";
 import { BookerLayouts } from "@calcom/prisma/zod-utils";
 import type { RouterOutputs } from "@calcom/trpc/react";
 import { trpc } from "@calcom/trpc/react";
@@ -284,8 +285,8 @@ const EmailEmbed = ({
     isTeamEvent,
   });
 
-  const [month, selectedDate, selectedDatesAndTimes] = useBookerStoreContext(
-    (state) => [state.month, state.selectedDate, state.selectedDatesAndTimes],
+  const [month, selectedDate, selectedDatesAndTimes, calendarSystem] = useBookerStoreContext(
+    (state) => [state.month, state.selectedDate, state.selectedDatesAndTimes, state.calendarSystem],
     shallow
   );
   const [setSelectedDate, setMonth, setSelectedDatesAndTimes, setSelectedTimeslot, setTimezone] =
@@ -395,12 +396,12 @@ const EmailEmbed = ({
                 });
               }}
               onMonthChange={(date: Dayjs) => {
-                setMonth(date.format("YYYY-MM"));
+                setMonth(formatMonthParam(date, calendarSystem));
                 setSelectedDate({ date: date.format("YYYY-MM-DD") });
               }}
               includedDates={nonEmptyScheduleDays}
               locale={i18n.language}
-              browsingDate={month ? dayjs(month) : undefined}
+              browsingDate={month ? startOfCalendarMonth(dayjs(month), calendarSystem) : undefined}
               selected={dayjs(selectedDate)}
               weekStart={weekdayToWeekIndex(event?.data?.subsetOfUsers?.[0]?.weekStart)}
               eventSlug={eventType?.slug}

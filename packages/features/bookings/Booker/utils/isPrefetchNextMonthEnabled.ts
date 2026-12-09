@@ -1,3 +1,4 @@
+import type { CalendarSystem } from "@calcom/lib/jalali";
 import { BookerLayouts } from "@calcom/prisma/zod-utils";
 
 import { isMonthChange } from "./isMonthChange";
@@ -10,7 +11,8 @@ export const isPrefetchNextMonthEnabled = (
   monthAfterAddingExtraDays: number,
   monthAfterAddingExtraDaysColumnView: number,
   month: string | null,
-  extraDays?: number
+  extraDays?: number,
+  calendarSystem: CalendarSystem = "gregory"
 ) => {
   if (bookerLayout === BookerLayouts.WEEK_VIEW) {
     return !!extraDays && isMonthChange(dateMonth, monthAfterAddingExtraDays);
@@ -21,7 +23,7 @@ export const isPrefetchNextMonthEnabled = (
   }
 
   if (bookerLayout === BookerLayouts.MONTH_VIEW || bookerLayout === "mobile") {
-    const shouldPrefetchNextMonth = isMonthViewPrefetchEnabled(date, month);
+    const shouldPrefetchNextMonth = isMonthViewPrefetchEnabled(date, month, calendarSystem);
     return shouldPrefetchNextMonth;
   }
 

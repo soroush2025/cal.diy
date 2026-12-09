@@ -1,10 +1,18 @@
 import { shallow } from "zustand/shallow";
 
+import type { Dayjs } from "@calcom/dayjs";
 import dayjs from "@calcom/dayjs";
 import { useBookerStoreContext } from "@calcom/features/bookings/Booker/BookerStoreProvider";
 import type { BookerState } from "@calcom/features/bookings/Booker/types";
 import { getPrefetchMonthCount } from "@calcom/features/bookings/Booker/utils/getPrefetchMonthCount";
 import { isPrefetchNextMonthEnabled } from "@calcom/features/bookings/Booker/utils/isPrefetchNextMonthEnabled";
+import type { CalendarSystem } from "@calcom/lib/jalali";
+import {
+  addCalendarMonths,
+  calendarMonthRange,
+  isSameCalendarMonth,
+  startOfCalendarMonth,
+} from "@calcom/lib/jalali";
 
 type UseScheduleWithCacheArgs = {
   username?: string | null;
@@ -45,19 +53,23 @@ interface UsePrefetchParams {
     columnViewExtraDays: { current: number };
   };
   bookerState: BookerState;
+  calendarSystem: CalendarSystem;
 }
 
-const usePrefetch = ({ date, month, bookerLayout, bookerState }: UsePrefetchParams) => {
+const usePrefetch = ({ date, month, bookerLayout, bookerState, calendarSystem }: UsePrefetchParams) => {
   if (!bookerLayout) {
     return null;
   }
 
-  const dateMonth = dayjs(date).month();
-  const monthAfterAdding1Month = dayjs(date).add(1, "month").month();
-  const monthAfterAddingExtraDays = dayjs(date).add(bookerLayout.extraDays, "day").month();
-  const monthAfterAddingExtraDaysColumnView = dayjs(date)
-    .add(bookerLayout.columnViewExtraDays.current, "day")
-    .month();
+  // The prefetch helpers only compare these numbers for equality. Every Jalali month starts in a different
+  // Gregorian month, so the Gregorian month of its first day tells two consecutive Jalali months apart.
+  const calendarMonthIndex = (day: Dayjs) => startOfCalendarMonth(day, calendarSystem).month();
+  const dateMonth = calendarMonthIndex(dayjs(date));
+  const monthAfterAdding1Month = calendarMonthIndex(addCalendarMonths(dayjs(date), 1, calendarSystem));
+  const monthAfterAddingExtraDays = calendarMonthIndex(dayjs(date).add(bookerLayout.extraDays, "day"));
+  const monthAfterAddingExtraDaysColumnView = calendarMonthIndex(
+    dayjs(date).add(bookerLayout.columnViewExtraDays.current, "day")
+  );
 
   const prefetchNextMonth = isPrefetchNextMonthEnabled(
     bookerLayout.layout,
@@ -66,7 +78,8 @@ const usePrefetch = ({ date, month, bookerLayout, bookerState }: UsePrefetchPara
     monthAfterAddingExtraDays,
     monthAfterAddingExtraDaysColumnView,
     month,
-    bookerLayout.extraDays
+    bookerLayout.extraDays,
+    calendarSystem
   );
 
   if (!prefetchNextMonth) {
@@ -90,7 +103,10 @@ export const useTimesForSchedule = ({
   dayCount,
   bookerLayout,
 }: UseTimesForScheduleProps): [string, string] => {
-  const [monthFromStore, bookerState] = useBookerStoreContext((state) => [state.month, state.state], shallow);
+  const [monthFromStore, bookerState, calendarSystem] = useBookerStoreContext(
+    (state) => [state.month, state.state, state.calendarSystem],
+    shallow
+  );
   const month = monthFromStore ?? monthFromProps ?? null;
   const date = dayjs(selectedDate).format("YYYY-MM-DD");
   const prefetchData = usePrefetch({
@@ -98,6 +114,7 @@ export const useTimesForSchedule = ({
     month,
     bookerLayout,
     bookerState,
+    calendarSystem,
   });
 
   const now = dayjs();
@@ -110,18 +127,21 @@ export const useTimesForSchedule = ({
     if (selectedDate) {
       startTime = dayjs(selectedDate).toISOString();
       endTime = dayjs(selectedDate).add(dayCount, "day").toISOString();
-    } else if (monthDayjs.month() === now.month()) {
+    } else if (isSameCalendarMonth(monthDayjs, now, calendarSystem)) {
       startTime = now.startOf("day").toISOString();
       endTime = now.startOf("day").add(dayCount, "day").toISOString();
     } else {
-      startTime = monthDayjs.startOf("month").toISOString();
-      endTime = monthDayjs.startOf("month").add(dayCount, "day").toISOString();
+      const monthStart = startOfCalendarMonth(monthDayjs, calendarSystem);
+      startTime = monthStart.toISOString();
+      endTime = monthStart.add(dayCount, "day").toISOString();
     }
   } else {
     const monthsToPrefetch = prefetchData?.monthsToPrefetch;
-    const lastMonthToPrefetchDayjs = monthsToPrefetch ? monthDayjs.add(monthsToPrefetch, "month") : null;
-    startTime = monthDayjs.startOf("month").toISOString();
-    endTime = (lastMonthToPrefetchDayjs ? lastMonthToPrefetchDayjs : monthDayjs).endOf("month").toISOString();
+    const lastMonthToPrefetchDayjs = monthsToPrefetch
+      ? addCalendarMonths(startOfCalendarMonth(monthDayjs, calendarSystem), monthsToPrefetch, calendarSystem)
+      : monthDayjs;
+    startTime = startOfCalendarMonth(monthDayjs, calendarSystem).toISOString();
+    endTime = calendarMonthRange(lastMonthToPrefetchDayjs, calendarSystem).end.toISOString();
   }
   return [startTime, endTime];
 };

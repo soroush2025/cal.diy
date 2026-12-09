@@ -3,11 +3,14 @@ import { shallow } from "zustand/shallow";
 import type { Dayjs } from "@calcom/dayjs";
 import dayjs from "@calcom/dayjs";
 import { useBookerStoreContext } from "@calcom/features/bookings/Booker/BookerStoreProvider";
+import { formatMonthParam } from "@calcom/features/bookings/Booker/store";
 import type { DatePickerClassNames } from "@calcom/features/bookings/Booker/types";
 import { DatePicker as DatePickerComponent } from "@calcom/features/calendars/components/DatePicker";
 import { useNonEmptyScheduleDays } from "@calcom/web/modules/schedules/hooks/useNonEmptyScheduleDays";
 import { weekdayToWeekIndex } from "@calcom/lib/dayjs";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
+import type { CalendarSystem } from "@calcom/lib/jalali";
+import { addCalendarMonths, isSameCalendarMonth, startOfCalendarMonth } from "@calcom/lib/jalali";
 import type { User } from "@calcom/prisma/client";
 import type { PeriodData } from "@calcom/types/Event";
 import { useSlotsViewOnSmallScreen } from "@calcom/embed-core/embed-iframe";
@@ -19,8 +22,10 @@ const useMoveToNextMonthOnNoAvailability = ({
   nonEmptyScheduleDays,
   onMonthChange,
   isLoading,
+  calendarSystem,
 }: {
   browsingDate: Dayjs;
+  calendarSystem: CalendarSystem;
   nonEmptyScheduleDays: string[];
   isLoading: boolean;
   onMonthChange: (date: Dayjs) => void;
@@ -34,18 +39,19 @@ const useMoveToNextMonthOnNoAvailability = ({
   }
 
   const nonEmptyScheduleDaysInBrowsingMonth = nonEmptyScheduleDays.filter((date) =>
-    dayjs(date).isSame(browsingDate, "month")
+    isSameCalendarMonth(dayjs(date), browsingDate, calendarSystem)
   );
 
   const moveToNextMonthOnNoAvailability = () => {
-    const currentMonth = dayjs().startOf("month").format("YYYY-MM");
-    const browsingMonth = browsingDate.format("YYYY-MM");
     // Not meeting the criteria to move to next month
     // Has to be currentMonth and it must have all days unbookable
-    if (currentMonth != browsingMonth || nonEmptyScheduleDaysInBrowsingMonth.length) {
+    if (
+      !isSameCalendarMonth(dayjs(), browsingDate, calendarSystem) ||
+      nonEmptyScheduleDaysInBrowsingMonth.length
+    ) {
       return;
     }
-    onMonthChange(browsingDate.add(1, "month"));
+    onMonthChange(addCalendarMonths(browsingDate, 1, calendarSystem));
   };
   return {
     moveToNextMonthOnNoAvailability,
@@ -79,8 +85,8 @@ export const DatePicker = ({
   onDateChange?: () => void;
 }) => {
   const { i18n } = useLocale();
-  const [month, selectedDate, layout] = useBookerStoreContext(
-    (state) => [state.month, state.selectedDate, state.layout],
+  const [month, selectedDate, layout, calendarSystem] = useBookerStoreContext(
+    (state) => [state.month, state.selectedDate, state.layout, state.calendarSystem],
     shallow
   );
 
@@ -92,7 +98,7 @@ export const DatePicker = ({
   const slotsViewOnSmallScreen = useSlotsViewOnSmallScreen();
 
   const onMonthChange = (date: Dayjs) => {
-    setMonth(date.format("YYYY-MM"));
+    setMonth(formatMonthParam(date, calendarSystem));
     if (!slotsViewOnSmallScreen) {
       setSelectedDate({ date: date.format("YYYY-MM-DD") });
     }
@@ -100,10 +106,12 @@ export const DatePicker = ({
   };
 
   const nonEmptyScheduleDays = useNonEmptyScheduleDays(slots);
-  const browsingDate = month ? dayjs(month) : dayjs().startOf("month");
+  // The month can still be a plain YYYY-MM from an old link, which dayjs reads as the 1st of a Gregorian month.
+  const browsingDate = startOfCalendarMonth(month ? dayjs(month) : dayjs(), calendarSystem);
 
   const { moveToNextMonthOnNoAvailability } = useMoveToNextMonthOnNoAvailability({
     browsingDate,
+    calendarSystem,
     nonEmptyScheduleDays,
     onMonthChange,
     isLoading: isLoading ?? true,
@@ -158,7 +166,7 @@ export const DatePicker = ({
       onMonthChange={onMonthChange}
       includedDates={nonEmptyScheduleDays}
       locale={i18n.language}
-      browsingDate={month ? dayjs(month) : undefined}
+      browsingDate={month ? browsingDate : undefined}
       selected={dayjs(selectedDate)}
       weekStart={weekdayToWeekIndex(event?.data?.subsetOfUsers?.[0]?.weekStart)}
       slots={slots}
