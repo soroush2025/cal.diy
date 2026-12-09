@@ -1,16 +1,15 @@
 import { describe, expect, it } from "vitest";
-
-import { TimeFormat } from "./timeFormat";
 import { parseDate, parseDateTimeWithTimeZone } from "./parse-dates";
+import { TimeFormat } from "./timeFormat";
 
 const date = "2026-12-08T10:30:00Z";
 
 describe("parseDate", () => {
-  it("renders the fa date in the Gregorian calendar with Persian digits", () => {
+  it("renders the fa date in the Jalali calendar with Persian digits", () => {
     const result = parseDate(date, "fa", "UTC", { selectedTimeFormat: TimeFormat.TWENTY_FOUR_HOUR });
 
-    expect(result).toContain("دسامبر");
-    expect(result).not.toContain("آذر");
+    expect(result).toContain("آذر");
+    expect(result).not.toContain("دسامبر");
     expect(result).not.toMatch(/[0-9]/);
   });
 
@@ -22,11 +21,11 @@ describe("parseDate", () => {
 });
 
 describe("parseDateTimeWithTimeZone", () => {
-  it("renders the fa date in the Gregorian calendar", () => {
+  it("renders the fa date in the Jalali calendar", () => {
     const result = parseDateTimeWithTimeZone(new Date(date), "fa", "UTC");
 
-    expect(result).toContain("دسامبر");
-    expect(result).not.toContain("آذر");
+    expect(result).toContain("آذر");
+    expect(result).not.toContain("دسامبر");
   });
 
   it("keeps the en output unchanged", () => {

@@ -2,16 +2,11 @@ import { render, screen } from "@testing-library/react";
 import { vi } from "vitest";
 import { Calendar } from "./Calendar";
 
-const mockState = vi.hoisted(() => ({ language: "en", system: "gregory" }));
+const mockState = vi.hoisted(() => ({ language: "en" }));
 
 vi.mock("@calcom/lib/hooks/useLocale", () => ({
   useLocale: () => ({ i18n: { language: mockState.language }, t: (key: string) => key }),
 }));
-
-vi.mock("@calcom/lib/intlLocale", async (importOriginal) => {
-  const original = await importOriginal<typeof import("@calcom/lib/intlLocale")>();
-  return { ...original, getCalendarSystem: () => mockState.system };
-});
 
 const december2026 = new Date(2026, 11, 9);
 
@@ -25,7 +20,6 @@ function inMonthDayButtons() {
 describe("Calendar", () => {
   beforeEach(() => {
     mockState.language = "en";
-    mockState.system = "gregory";
   });
 
   test("labels the month and year in English", () => {
@@ -42,9 +36,8 @@ describe("Calendar", () => {
     expect(inMonthDayButtons()).toHaveLength(31);
   });
 
-  test("draws the Jalali month containing the date when the system is persian", () => {
+  test("draws the Jalali month containing the date in fa", () => {
     mockState.language = "fa";
-    mockState.system = "persian";
     render(<Calendar mode="single" month={december2026} />);
 
     // 9 Dec 2026 falls in Azar 1405, which has 30 days (22 Nov - 21 Dec), unlike Gregorian December's 31.
@@ -79,18 +72,8 @@ describe("Calendar", () => {
       expect(inMonthDayButtons()[0]).toBe("1");
     });
 
-    test("uses non-Latin weekdays and Persian digits in fa with the Gregorian grid", () => {
+    test("uses non-Latin weekdays and Persian digits in the fa Jalali grid", () => {
       mockState.language = "fa";
-      render(<Calendar mode="single" month={december2026} />);
-
-      expect(weekdayHeaders().every((name) => name && !/[A-Za-z]/.test(name))).toBe(true);
-      expect(inMonthDayButtons()[0]).toBe("۱");
-      expect(inMonthDayButtons()[30]).toBe("۳۱");
-    });
-
-    test("uses non-Latin weekdays and Persian digits in fa with the Persian grid", () => {
-      mockState.language = "fa";
-      mockState.system = "persian";
       render(<Calendar mode="single" month={december2026} />);
 
       expect(weekdayHeaders().every((name) => name && !/[A-Za-z]/.test(name))).toBe(true);

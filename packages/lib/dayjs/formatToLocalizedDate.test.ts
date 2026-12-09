@@ -1,16 +1,15 @@
 import { describe, expect, it } from "vitest";
-
 import { formatToLocalizedDate, formatToLocalizedTime } from "./index";
 
 const date = new Date("2026-12-08T10:30:00Z");
 
 describe("formatToLocalizedDate", () => {
-  it("renders fa in the Gregorian calendar with Persian digits", () => {
+  it("renders fa in the Jalali calendar with Persian digits", () => {
     const result = formatToLocalizedDate(date, "fa", "full", "UTC");
 
-    expect(result).toContain("دسامبر");
-    expect(result).toContain("۲۰۲۶");
-    expect(result).not.toContain("آذر");
+    expect(result).toContain("آذر");
+    expect(result).toContain("۱۴۰۵");
+    expect(result).not.toContain("دسامبر");
   });
 
   it("keeps en unchanged", () => {

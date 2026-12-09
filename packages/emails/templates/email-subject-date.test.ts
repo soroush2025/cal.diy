@@ -60,7 +60,8 @@ describe("getFormattedDate on scheduled emails", () => {
     expect(result).not.toMatch(/[0-9]/);
     expect(result).not.toMatch(/am|pm/i);
     expect(result).toContain("۱۲:۳۰ تا ۱:۰۰ ب.ظ.");
-    expect(result).toContain("۲۰۲۶");
+    expect(result).toContain("۱۴۰۵");
+    expect(result).not.toContain("دسامبر");
   });
 
   it("uses a 24h clock for Farsi when the organizer prefers it", () => {

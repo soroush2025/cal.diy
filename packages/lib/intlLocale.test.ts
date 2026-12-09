@@ -2,19 +2,20 @@ import { describe, expect, it } from "vitest";
 import { getCalendarSystem, isFarsi, localizeDigits, resolveIntlLocale } from "./intlLocale";
 
 describe("resolveIntlLocale", () => {
-  it("pins the Gregorian calendar for fa until a Jalali calendar is supported", () => {
-    expect(resolveIntlLocale("fa")).toBe("fa-u-ca-gregory");
-    expect(resolveIntlLocale("fa-IR")).toBe("fa-IR-u-ca-gregory");
+  it("pins the Persian calendar for fa", () => {
+    expect(resolveIntlLocale("fa")).toBe("fa-u-ca-persian");
+    expect(resolveIntlLocale("fa-IR")).toBe("fa-IR-u-ca-persian");
   });
 
   it("normalizes underscore locales into a valid BCP 47 tag", () => {
     const resolved = resolveIntlLocale("fa_IR");
-    expect(resolved).toBe("fa-IR-u-ca-gregory");
+    expect(resolved).toBe("fa-IR-u-ca-persian");
     expect(() => new Intl.DateTimeFormat(resolved)).not.toThrow();
   });
 
   it("keeps an explicit unicode extension untouched", () => {
     expect(resolveIntlLocale("fa-u-ca-persian")).toBe("fa-u-ca-persian");
+    expect(resolveIntlLocale("fa-u-ca-gregory")).toBe("fa-u-ca-gregory");
   });
 
   it("leaves other locales unchanged", () => {
@@ -27,15 +28,15 @@ describe("resolveIntlLocale", () => {
     expect(resolveIntlLocale(undefined)).toBeUndefined();
   });
 
-  it("makes Intl render a Gregorian date with Persian digits for fa", () => {
+  it("makes Intl render a Jalali date with Persian digits for fa", () => {
     const date = new Date("2026-12-08T10:30:00Z");
     const formatted = new Intl.DateTimeFormat(resolveIntlLocale("fa"), {
       dateStyle: "long",
       timeZone: "UTC",
     }).format(date);
-    expect(formatted).toContain("دسامبر");
-    expect(formatted).toContain("۲۰۲۶");
-    expect(formatted).not.toContain("آذر");
+    expect(formatted).toContain("آذر");
+    expect(formatted).toContain("۱۴۰۵");
+    expect(formatted).not.toContain("دسامبر");
   });
 
   it("does not change how ar renders", () => {
@@ -88,10 +89,15 @@ describe("isFarsi", () => {
 });
 
 describe("getCalendarSystem", () => {
-  it("returns the Gregorian calendar for every locale until fa switches in step 6.5", () => {
-    expect(getCalendarSystem("fa")).toBe("gregory");
-    expect(getCalendarSystem("fa-IR")).toBe("gregory");
+  it("returns the Persian calendar for fa with or without a region", () => {
+    expect(getCalendarSystem("fa")).toBe("persian");
+    expect(getCalendarSystem("fa-IR")).toBe("persian");
+    expect(getCalendarSystem("fa_IR")).toBe("persian");
+  });
+
+  it("returns the Gregorian calendar for every other locale", () => {
     expect(getCalendarSystem("en")).toBe("gregory");
+    expect(getCalendarSystem("ar")).toBe("gregory");
     expect(getCalendarSystem(undefined)).toBe("gregory");
     expect(getCalendarSystem(null)).toBe("gregory");
   });

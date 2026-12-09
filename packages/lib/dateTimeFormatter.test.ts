@@ -353,12 +353,12 @@ describe("dateTimeFormatter", () => {
   describe("calendar option", () => {
     const date = new Date("2026-12-08T12:00:00Z");
 
-    it("renders fa in the Gregorian calendar by default", () => {
+    it("renders fa in the Jalali calendar by default", () => {
       const defaultMonth = formatDateTime(date, { locale: "fa", month: "long" });
 
-      expect(defaultMonth).toBe("دسامبر");
+      expect(defaultMonth).toBe("آذر");
       expect(defaultMonth).toBe(
-        new Intl.DateTimeFormat("fa", { month: "long", calendar: "gregory" }).format(date)
+        new Intl.DateTimeFormat("fa", { month: "long", calendar: "persian" }).format(date)
       );
     });
 
@@ -376,13 +376,13 @@ describe("dateTimeFormatter", () => {
   describe("fa locale", () => {
     const date = new Date("2026-12-08T10:30:00Z");
 
-    it("formats full dates in the Gregorian calendar with Persian digits", () => {
+    it("formats full dates in the Jalali calendar with Persian digits", () => {
       const result = formatDateTime(date, { locale: "fa", timeZone: "UTC", dateStyle: "full" });
 
-      expect(result).toContain("دسامبر");
-      expect(result).toContain("۸");
-      expect(result).toContain("۲۰۲۶");
-      expect(result).not.toContain("آذر");
+      expect(result).toContain("آذر");
+      expect(result).toContain("۱۷");
+      expect(result).toContain("۱۴۰۵");
+      expect(result).not.toContain("دسامبر");
       expect(result).not.toMatch(/[0-9]/);
     });
 
@@ -396,12 +396,12 @@ describe("dateTimeFormatter", () => {
       expect(formatDateTime(date, { locale: "fa", timeZone: "UTC", timeStyle: "short" })).toBe("۱۰:۳۰");
     });
 
-    it("formats date ranges in the Gregorian calendar", () => {
+    it("formats date ranges in the Jalali calendar", () => {
       const end = new Date("2026-12-08T11:00:00Z");
       const result = formatDateTimeRange(date, end, { locale: "fa", timeZone: "UTC", dateStyle: "full" });
 
-      expect(result).toContain("دسامبر");
-      expect(result).not.toContain("آذر");
+      expect(result).toContain("آذر");
+      expect(result).not.toContain("دسامبر");
     });
 
     it("keeps ar output unchanged", () => {

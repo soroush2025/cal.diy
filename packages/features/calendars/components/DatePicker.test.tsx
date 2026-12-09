@@ -1,18 +1,9 @@
+import dayjs from "@calcom/dayjs";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
-import dayjs from "@calcom/dayjs";
-import type { CalendarSystem } from "@calcom/lib/jalali";
-
 import { DatePicker, formatMonthOfDate, getWeekdayHeaderFormat } from "./DatePicker";
 
 let language = "en";
-let calendarSystem: CalendarSystem = "gregory";
-
-vi.mock("@calcom/lib/intlLocale", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@calcom/lib/intlLocale")>()),
-  getCalendarSystem: () => calendarSystem,
-}));
 
 vi.mock("@calcom/lib/hooks/useLocale", () => ({
   useLocale: () => ({
@@ -63,16 +54,18 @@ describe("DatePicker digits", () => {
     vi.useRealTimers();
   });
 
-  it("shows Persian digits and the Gregorian month for fa", () => {
+  it("shows Persian digits and the Jalali month for fa", () => {
     language = "fa";
     renderPicker();
 
     const label = screen.getByTestId("selected-month-label");
-    expect(label.textContent).toContain("دسامبر");
-    expect(label.textContent).toContain("۲۰۲۶");
+    expect(label.textContent).toContain("آذر");
+    expect(label.textContent).toContain("۱۴۰۵");
+    expect(label.textContent).not.toContain("دسامبر");
     const days = screen.getAllByTestId("day").map((day) => day.textContent);
+    expect(days).toHaveLength(30);
     expect(days).toContain("۸");
-    expect(days).toContain("۳۱");
+    expect(days).toContain("۳۰");
     expect(days.some((day) => /[0-9]/.test(day ?? ""))).toBe(false);
   });
 
@@ -128,13 +121,11 @@ describe("DatePicker in the Persian calendar", () => {
   };
 
   beforeEach(() => {
-    calendarSystem = "persian";
     language = "fa";
     vi.setSystemTime(new Date("2026-11-23T10:00:00Z"));
   });
 
   afterEach(() => {
-    calendarSystem = "gregory";
     language = "en";
     vi.useRealTimers();
   });
@@ -207,8 +198,9 @@ describe("DatePicker in the Persian calendar", () => {
     expect(screen.getByTestId("selected-month-label")).toHaveAttribute("dateTime", "2026-11");
   });
 
-  it("names the month from the middle of the Jalali month", () => {
-    // The first of Azar falls in November, but most of the month is in December.
-    expect(formatMonthOfDate(dayjs("2026-11-22"), "en", "long")).toBe("December");
+  it("names the month from the Jalali month for its first and last day", () => {
+    expect(formatMonthOfDate(dayjs("2026-11-22"), "fa", "long")).toBe("آذر");
+    expect(formatMonthOfDate(dayjs("2026-12-21"), "fa", "long")).toBe("آذر");
+    expect(formatMonthOfDate(dayjs("2026-11-21"), "fa", "long")).toBe("آبان");
   });
 });
