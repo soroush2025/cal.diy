@@ -32,7 +32,10 @@ export const BaseScheduledEmail = (
 
   const timeFormat = timeFormat_ ?? TimeFormat.TWELVE_HOUR;
 
-  const subject = t(props.subject || "confirmed_event_type_subject", {
+  // Callers pass either a translation key or an already-translated subject (e.g. AttendeeRequestEmail).
+  // Re-translating a finished sentence would split it on i18next's ":" namespace separator.
+  const isTranslatedSubject = !!props.subject && !/^[a-z0-9_]+$/.test(props.subject);
+  const translatedSubject = t(props.subject || "confirmed_event_type_subject", {
     eventType: props.calEvent.title,
     name: props.calEvent.team?.name || props.calEvent.organizer.name,
     date: formatEventDateRange({
@@ -63,7 +66,7 @@ export const BaseScheduledEmail = (
       hideLogo={Boolean(props.calEvent.platformClientId) || Boolean(props.calEvent.hideBranding)}
       locale={locale}
       headerType={props.headerType || "checkCircle"}
-      subject={props.subject || subject}
+      subject={isTranslatedSubject && props.subject ? props.subject : translatedSubject}
       title={t(
         props.title
           ? props.title
