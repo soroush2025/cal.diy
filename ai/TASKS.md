@@ -102,7 +102,7 @@ How the work is split per surface:
 - [x] 5.4 `[Haiku/low]` Write `docs/fa-rtl.md` (setup and maintenance), then tag `fa-rtl-v1`.
   → `docs: add Persian RTL deployment guide`
 
-## Phase 5b: fa/RTL backlog fixes before Phase 6 (one branch per step off `fa-rtl`)
+## Phase 5b: fa/RTL backlog fixes before Phase 6 (one branch per step off `fa-rtl`) ✅ 2026-12-09
 Source: `ai/OUT_OF_SCOPE.md` rows verified on 2026-12-08. Out of this phase: 1–13, 17, 19, 24, 26, 27, 30–32, 39, 41, 46, 49, 52 (upstream, process, by design or unused).
 - [x] 5b.1 `[Sonnet/medium]` Bidi isolation for user-supplied titles and slugs (53). `fix(ui): isolate user-supplied titles in RTL lists`
 - [x] 5b.2 `[Sonnet/high]` Email layout `dir`/`lang` from recipient locale, `renderEmail` keeps attributes (56a). `feat(emails): render RTL direction from recipient locale`
@@ -121,8 +121,8 @@ Source: `ai/OUT_OF_SCOPE.md` rows verified on 2026-12-08. Out of this phase: 1�
 - [x] 5b.14 `[Haiku/medium]` Logical classes in `packages/ui/components`, batches (23). `refactor(ui): use logical spacing classes (batch N)`
 - [x] 5b.15 `[Sonnet/high]` Runtime checks (35, 38, 20) and leftover fixes: OOO date-range picker (58), weekly hour labels (59), uploader title (61), remaining unit/currency addons + "bookings" (62), "Per day" select (63). One commit per fix group, ≤10 code files each.
 - [x] 5b.15b `[Sonnet/high]` Fix `/code-review` findings: hook order in `LimitedChipsContainer`, double-escaped email subjects, cross-midnight subject range, `FileUploader` border side, email `<title>` consistency, leftover "Pick a date" and no-slots subject. `fix: address phase 5b review findings`
-- [ ] 5b.16 `[Sonnet/high]` Rebuild image, recreate `calcom`, repeat smoke test incl. email `dir` and subjects. *(no commit)*
-- [ ] 5b.17 `[Opus]` `/code-review`, update OUT_OF_SCOPE statuses and `docs/fa-rtl.md`, close phase, tag `fa-rtl-v1.1`. `docs(ai): close phase 5b`
+- [x] 5b.16 `[Sonnet/high]` Rebuild image, recreate `calcom`, repeat smoke test incl. email `dir` and subjects. *(no commit)*
+- [x] 5b.17 `[Opus]` `/code-review`, update OUT_OF_SCOPE statuses and `docs/fa-rtl.md`, close phase, tag `fa-rtl-v1.1`. `docs(ai): close phase 5b`
 
 ## Phase 6 (later): Jalali calendar
 - `[Sonnet/high]` `fa-IR-u-ca-persian` in `dateTimeFormatter.ts` for displayed dates and emails → `feat(i18n): display Jalali dates for fa locale`

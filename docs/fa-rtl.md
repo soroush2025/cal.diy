@@ -146,15 +146,16 @@ Run the project checks before pushing: `yarn type-check:ci --force`, `yarn biome
 ## 5. Known limitations
 
 - **Jalali calendar is not done.** Phase 6 is planned but not started. Until then, `fa` dates use the Gregorian calendar (`calendar: "gregory"`) with Persian or Latin digits depending on the surface. Phase 6 needs a new dependency (`jalaliday`), which requires approval first.
-- **Mixed digits.** Some labels still show Latin digits in fa (for example weekly-view day numbers and hour labels, `ai/OUT_OF_SCOPE.md` item 45). Some time inputs show ASCII (item 30, by design).
-- **Untranslated or English strings remain.** Examples: aria labels on the booker header and weekly view (items 14, 44), the avatar alt text (item 15), the admin and playground pages (item 39), and the rich-text block-type dropdown (item 36).
-- **Not verified visually.** Some modals and views were converted but not checked with real data, such as multi-location events, recurrence and org onboarding (items 17, 20).
-- **Radix version mismatch.** A transitive Radix package bundles its own `react-direction`, so the app-wide direction provider does not reach it (item 28). The avatar zoom slider stays LTR.
+- **Mixed digits.** Most labels now use Persian digits in fa (weekly view, booker time slots, email subjects). A few remain Latin: disabled day numbers in the booker calendar, the 12h/24h toggle and the location count (`ai/OUT_OF_SCOPE.md` items 64, 65). Editable time and number inputs keep ASCII by design (item 30).
+- **Untranslated or English strings remain** on admin and playground pages (item 39) and in the admin feedback email subject (item 57).
+- **Not verified visually.** Org onboarding modals were converted but are not reachable with the seed data (item 17). The booker duration selector for multi-duration events may look clipped in fa (item 66).
+- **Emails.** Emails take direction and language from the recipient's locale (`<html lang dir>`), and subjects use the event title with Intl dates. The "[Action Required]" broken-integration email is sent on self-hosted stacks without a configured video app; that is upstream behaviour.
+- **Radix slider.** The avatar zoom slider gets `dir` directly because its Radix package bundles its own `react-direction` (item 28).
 - **Biome `noProcessGlobal` auto-fix** can add `import process from "node:process"` to Next.js and client files and break `NEXT_PUBLIC_*` inlining (items 12, 31). Do not run `biome check --write` on whole files without reviewing the diff.
 - **Validator coverage.** Phase 3 reported 0 errors and 100% coverage for the validator. Coverage for later strings must be re-checked after upstream merges.
 - **Unsupported Accept-Language falls through unchanged** when `DEFAULT_LOCALE` is not set (item 51). This is upstream behaviour.
 - **Upstream dependency advisories.** Next.js was bumped to 16.4.6 for published advisories (item 13). Keep it on a patched version when merging upstream.
 - **Test timeouts under full load** in a few handleNewBooking and calendar-subscription tests (items 26, 52). They pass in isolation.
-- **Unused or inactive pieces.** Some components were converted but are not rendered in the current seed data (item 40 and item 17).
+- **Unused or inactive pieces.** Some components were converted but are not rendered in the current seed data (item 17). `packages/coss-ui` keeps physical classes because the app does not use it (item 24).
 
 Out-of-scope findings with suggested fixes are listed in `ai/OUT_OF_SCOPE.md`.
