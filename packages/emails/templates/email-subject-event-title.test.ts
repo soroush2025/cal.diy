@@ -1,7 +1,9 @@
 import { APP_NAME } from "@calcom/lib/constants";
 import type { CalendarEvent, Person } from "@calcom/types/Calendar";
+import { createInstance } from "i18next";
 import type { TFunction } from "i18next";
 import { describe, expect, it, vi } from "vitest";
+import enTranslations from "../../i18n/locales/en/common.json";
 import AttendeeAddGuestsEmail from "./attendee-add-guests-email";
 import BrokenIntegrationEmail from "./broken-integration-email";
 import MonthlyDigestEmail from "./monthly-digest-email";
@@ -90,5 +92,54 @@ describe("hard-coded subjects go through the translator", () => {
     const payload = await email.getPayload();
 
     expect(payload.subject).toBe(`monthly_digest_subject|${APP_NAME}`);
+  });
+});
+
+describe("subjects stay plain text with the server i18next defaults", () => {
+  // Same init options as getTranslation in packages/i18n/server.ts, which leaves escapeValue at its default.
+  const createServerTranslate = async (): Promise<TFunction> => {
+    const instance = createInstance();
+    await instance.init({
+      lng: "en",
+      fallbackLng: "en",
+      resources: { en: { common: enTranslations } },
+    });
+    return instance.getFixedT("en", "common");
+  };
+
+  const createEventWithSpecialChars = async () => {
+    const realTranslate = await createServerTranslate();
+    const organizer: Person = {
+      ...createPerson({ locale: "en", timeZone: "UTC" }),
+      language: { translate: realTranslate, locale: "en" },
+    };
+    const attendee: Person = {
+      ...createPerson({ locale: "en", timeZone: "UTC" }),
+      name: "O'Neil",
+      language: { translate: realTranslate, locale: "en" },
+    };
+    return { organizer, attendee, calEvent: { ...createEvent(organizer, attendee), title: "Q&A" } };
+  };
+
+  it("does not escape the title or attendee name in the broken integration subject", async () => {
+    const { calEvent } = await createEventWithSpecialChars();
+    const email = new ExposedBrokenIntegrationEmail(calEvent, "calendar");
+
+    const payload = await email.getPayload();
+
+    expect(payload.subject).toContain("Q&A");
+    expect(payload.subject).toContain("O'Neil");
+    expect(String(payload.subject)).not.toContain("&amp;");
+    expect(String(payload.subject)).not.toContain("&#39;");
+  });
+
+  it("does not escape the title or attendee name in the guests-added subject", async () => {
+    const { attendee, calEvent } = await createEventWithSpecialChars();
+    const email = new ExposedAttendeeAddGuestsEmail(calEvent, attendee);
+
+    const payload = await email.getPayload();
+
+    expect(payload.subject).toContain("Q&A");
+    expect(String(payload.subject)).not.toContain("&amp;");
   });
 });

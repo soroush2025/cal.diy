@@ -24,7 +24,7 @@ export const OrganizationAdminNoSlotsEmail = (
   return (
     <BaseEmailHtml
       locale={props.locale ?? getTranslatorLocale(props.language)}
-      subject={`No availability found for ${props.user}`}>
+      subject={props.language("no_availability_found_for_user", { user: props.user, interpolation: { escapeValue: false } })}>
       <p
         style={{
           fontWeight: 600,

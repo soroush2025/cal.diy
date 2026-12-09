@@ -14,6 +14,7 @@ export default class OrganizerPaymentRefundFailedEmail extends OrganizerSchedule
         eventType: this.calEvent.title,
         name: this.calEvent.attendees[0].name,
         date: this.getFormattedDate(),
+        interpolation: { escapeValue: false },
       })}`,
       html: await renderEmail("OrganizerPaymentRefundFailedEmail", {
         calEvent: this.calEvent,

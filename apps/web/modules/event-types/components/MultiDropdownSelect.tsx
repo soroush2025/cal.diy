@@ -10,14 +10,14 @@ const mergeStyles = (base: CSSObjectWithLabel, overrides: Record<string, unknown
   return { ...base, ...overrides } as CSSObjectWithLabel;
 };
 
-const LimitedChipsContainer = <Option, IsMulti extends boolean, Group extends GroupBase<Option>>({
+export const LimitedChipsContainer = <Option, IsMulti extends boolean, Group extends GroupBase<Option>>({
   children,
   ...props
 }: ValueContainerProps<Option, IsMulti, Group>) => {
+  const { t } = useLocale();
   if (!props.hasValue) {
     return <components.ValueContainer {...props}>{children as React.ReactNode[]}</components.ValueContainer>;
   }
-  const { t } = useLocale();
   const CHIPS_LIMIT = 2;
   // TODO:: fix the following ts error
   // @ts-expect-error: @see children is an array but identified as object resulting in the error

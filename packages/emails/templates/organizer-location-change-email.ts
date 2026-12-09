@@ -26,6 +26,7 @@ export default class OrganizerLocationChangeEmail extends OrganizerScheduledEmai
         eventType: this.calEvent.title,
         name: this.calEvent.attendees[0].name,
         date: this.getFormattedDate(),
+        interpolation: { escapeValue: false },
       })}`,
       html: await renderEmail("OrganizerLocationChangeEmail", {
         attendee: this.calEvent.organizer,

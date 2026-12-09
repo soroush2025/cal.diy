@@ -33,7 +33,9 @@ export default class BrokenIntegrationEmail extends BaseEmail {
           eventType: this.calEvent.title,
           name: this.calEvent.attendees[0].name,
           date: this.getFormattedDate(),
+          interpolation: { escapeValue: false },
         }),
+        interpolation: { escapeValue: false },
       }),
       html: await renderEmail("BrokenIntegrationEmail", {
         calEvent: this.calEvent,
