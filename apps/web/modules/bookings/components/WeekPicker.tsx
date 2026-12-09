@@ -2,7 +2,9 @@ import { useState, useEffect } from "react";
 
 import dayjs from "@calcom/dayjs";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
-import { localizeDigits } from "@calcom/lib/intlLocale";
+import { formatInLocaleCalendar } from "@calcom/lib/calendarDateFormat";
+import { getCalendarSystem, localizeDigits } from "@calcom/lib/intlLocale";
+import { calendarDayOfMonth, isSameCalendarMonth } from "@calcom/lib/jalali";
 import { DatePicker } from "@calcom/ui/components/form";
 
 import { getWeekStart } from "../lib/weekUtils";
@@ -29,14 +31,17 @@ export function WeekPicker({ currentWeekStart, userWeekStart, onDateChange }: We
 
   const weekStart = currentWeekStart.locale(i18n.language);
   const weekEnd = currentWeekStart.add(6, "day").locale(i18n.language);
-  const startMonth = weekStart.format("MMM");
-  const endMonth = weekEnd.format("MMM");
-  const year = weekEnd.format("YYYY");
+  const calendarSystem = getCalendarSystem(i18n.language);
+  const startMonth = formatInLocaleCalendar(weekStart, i18n.language, "MMM", { month: "short" });
+  const endMonth = formatInLocaleCalendar(weekEnd, i18n.language, "MMM", { month: "short" });
+  const year = formatInLocaleCalendar(weekEnd, i18n.language, "YYYY", { year: "numeric" });
+  const startDay = calendarDayOfMonth(weekStart, calendarSystem);
+  const endDay = calendarDayOfMonth(weekEnd, calendarSystem);
 
   const weekRange = localizeDigits(
-    startMonth === endMonth
-      ? `${startMonth} ${weekStart.format("D")} - ${weekEnd.format("D")}, ${year}`
-      : `${weekStart.format("MMM D")} - ${weekEnd.format("MMM D")}, ${year}`,
+    isSameCalendarMonth(weekStart, weekEnd, calendarSystem)
+      ? `${startMonth} ${startDay} - ${endDay}, ${year}`
+      : `${startMonth} ${startDay} - ${endMonth} ${endDay}, ${year}`,
     i18n.language
   );
 

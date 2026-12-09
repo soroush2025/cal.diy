@@ -4,7 +4,8 @@ import type { Dayjs } from "@calcom/dayjs";
 import dayjs from "@calcom/dayjs";
 import { useBookerStoreContext } from "@calcom/features/bookings/Booker/BookerStoreProvider";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
-import { localizeDigits } from "@calcom/lib/intlLocale";
+import { getCalendarSystem, localizeDigits } from "@calcom/lib/intlLocale";
+import { calendarDayOfMonth } from "@calcom/lib/jalali";
 import { nameOfDay } from "@calcom/lib/weekday";
 import { BookerLayouts } from "@calcom/prisma/zod-utils";
 import classNames from "@calcom/ui/classNames";
@@ -61,7 +62,10 @@ export const AvailableTimesHeader = ({
               ? `text-default text-sm ${customClassNames?.availableTimeSlotsTitle}`
               : `text-xs ${customClassNames?.availableTimeSlotsTitle}`
           )}>
-          {localizeDigits(date.format("DD"), i18n.language)}
+          {localizeDigits(
+            String(calendarDayOfMonth(date, getCalendarSystem(i18n.language))).padStart(2, "0"),
+            i18n.language
+          )}
           {availableMonth && `, ${availableMonth}`}
         </span>
       </span>

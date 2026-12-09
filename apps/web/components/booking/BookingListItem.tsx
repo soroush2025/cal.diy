@@ -11,6 +11,7 @@ import "@calcom/dayjs/locales";
 import { formatTime } from "@calcom/lib/dayjs";
 import { useCopy } from "@calcom/lib/hooks/useCopy";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
+import { formatInLocaleCalendar } from "@calcom/lib/calendarDateFormat";
 import { localizeDigits } from "@calcom/lib/intlLocale";
 import { useGetTheme } from "@calcom/lib/hooks/useTheme";
 import isSmsCalEmail from "@calcom/lib/isSmsCalEmail";
@@ -244,15 +245,29 @@ function BookingListItem(booking: BookingItemProps) {
     );
   };
 
-  const bookingYear = dayjs(booking.startTime).year();
-  const currentYear = dayjs().year();
-  const isDifferentYear = bookingYear !== currentYear;
+  const yearOf = (date: dayjs.Dayjs) => formatInLocaleCalendar(date, language, "YYYY", { year: "numeric" });
+  const isDifferentYear = yearOf(dayjs(booking.startTime)) !== yearOf(dayjs());
 
+  const bookingStart = dayjs(booking.startTime).tz(userTimeZone);
   const startTime = localizeDigits(
-    dayjs(booking.startTime)
-      .tz(userTimeZone)
-      .locale(language)
-      .format(isUpcoming ? (isDifferentYear ? "ddd, D MMM YYYY" : "ddd, D MMM") : "D MMMM YYYY"),
+    isUpcoming
+      ? isDifferentYear
+        ? formatInLocaleCalendar(bookingStart, language, "ddd, D MMM YYYY", {
+            weekday: "short",
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+          })
+        : formatInLocaleCalendar(bookingStart, language, "ddd, D MMM", {
+            weekday: "short",
+            day: "numeric",
+            month: "short",
+          })
+      : formatInLocaleCalendar(bookingStart, language, "D MMMM YYYY", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        }),
     language
   );
 
@@ -692,7 +707,14 @@ const RecurringBookingsTooltip = ({
                   <p key={key} className={classNames(pastOrCancelled && "line-through")}>
                     {formatLocalizedTime(aDate, userTimeFormat, userTimeZone, language)}
                     {" - "}
-                    {localizeDigits(dayjs(aDate).locale(language).format("D MMMM YYYY"), language)}
+                    {localizeDigits(
+                      formatInLocaleCalendar(dayjs(aDate), language, "D MMMM YYYY", {
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric",
+                      }),
+                      language
+                    )}
                   </p>
                 );
               })}>

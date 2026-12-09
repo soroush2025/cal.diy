@@ -12,7 +12,10 @@ import type { Slot } from "~/schedules/lib/types";
 import { useNonEmptyScheduleDays } from "@calcom/web/modules/schedules/hooks/useNonEmptyScheduleDays";
 import { useSlotsForAvailableDates } from "@calcom/web/modules/schedules/hooks/useSlotsForDate";
 import { PUBLIC_INVALIDATE_AVAILABLE_SLOTS_ON_BOOKING_FORM } from "@calcom/lib/constants";
+import { formatInLocaleCalendar } from "@calcom/lib/calendarDateFormat";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
+import { getCalendarSystem } from "@calcom/lib/intlLocale";
+import { isSameCalendarMonth } from "@calcom/lib/jalali";
 import { localStorage } from "@calcom/lib/webstorage";
 import { BookerLayouts } from "@calcom/prisma/zod-utils";
 import classNames from "@calcom/ui/classNames";
@@ -217,8 +220,12 @@ export const AvailableTimeSlots = ({
                 date={dayjs(slots.date)}
                 showTimeFormatToggle={!isColumnView && !isOOODay}
                 availableMonth={
-                  dayjs(selectedDate).format("MM") !== dayjs(slots.date).format("MM")
-                    ? dayjs(slots.date).locale(i18n.language).format("MMM")
+                  !isSameCalendarMonth(
+                    dayjs(selectedDate),
+                    dayjs(slots.date),
+                    getCalendarSystem(i18n.language)
+                  )
+                    ? formatInLocaleCalendar(dayjs(slots.date), i18n.language, "MMM", { month: "short" })
                     : undefined
                 }
               />
