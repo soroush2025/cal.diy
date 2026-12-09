@@ -11,6 +11,7 @@ describe("parseDate", () => {
     expect(result).toContain("آذر");
     expect(result).not.toContain("دسامبر");
     expect(result).not.toMatch(/[0-9]/);
+    expect(result).toContain("سه‌شنبه ۱۷ آذر ۱۴۰۵");
   });
 
   it("keeps the en output unchanged", () => {

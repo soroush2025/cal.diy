@@ -2,6 +2,7 @@ import { RRule } from "rrule";
 
 import type { Dayjs } from "@calcom/dayjs";
 import dayjs from "@calcom/dayjs";
+import { formatDateTime } from "@calcom/lib/dateTimeFormatter";
 import { detectBrowserTimeFormat, TimeFormat } from "@calcom/lib/timeFormat";
 import type { RecurringEvent } from "@calcom/types/Calendar";
 
@@ -23,9 +24,11 @@ const processDate = (
       ? TimeFormat.TWELVE_HOUR
       : options?.selectedTimeFormat || detectBrowserTimeFormat
   );
-  return `${localizeDigits(formattedTime, language)}, ${dayjs(date)
-    .toDate()
-    .toLocaleString(resolveIntlLocale(language), { dateStyle: "full", timeZone })}`;
+  return `${localizeDigits(formattedTime, language)}, ${formatDateTime(dayjs(date).toDate(), {
+    locale: language,
+    dateStyle: "full",
+    timeZone,
+  })}`;
 };
 
 export const parseDate = (
