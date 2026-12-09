@@ -20,7 +20,7 @@ export const ProgressToast = ({ message, progress, onClose, toastId }: ProgressT
         <span className="mt-0.5">
           <FileDownIcon className="h-4 w-4" />
         </span>
-        <p className="m-0 w-full text-left">{message || defaultMessage}</p>
+        <p className="m-0 w-full text-start">{message || defaultMessage}</p>
         <button onClick={() => onClose(toastId)} aria-label={t("close")}>
           <XIcon className="h-4 w-4 hover:cursor-pointer" />
         </button>
@@ -31,7 +31,7 @@ export const ProgressToast = ({ message, progress, onClose, toastId }: ProgressT
           style={{ width: `${progress}%` }}
         />
       </div>
-      <div className="text-right text-xs font-normal">{Math.floor(progress)}%</div>
+      <div className="text-end text-xs font-normal">{Math.floor(progress)}%</div>
     </div>
   );
 };
