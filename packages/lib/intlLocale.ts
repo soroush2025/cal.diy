@@ -8,16 +8,16 @@ export function isFarsi(locale: string | undefined): boolean {
 
 export function resolveIntlLocale(locale: string): string;
 export function resolveIntlLocale(locale: string | undefined): string | undefined;
-// Intl defaults fa to the Persian calendar, while the rest of the UI (date picker, dayjs month
-// names) is Gregorian. Pin the calendar until a Jalali calendar is supported end to end.
+// Spelled out instead of relying on the runtime default: ICU treats bare fa as Persian, but a
+// different ICU build or an `fa-u-ca-*` override upstream must not change what the booker draws.
 export function resolveIntlLocale(locale: string | undefined): string | undefined {
   if (!locale || !isFarsi(locale) || locale.includes("-u-")) return locale;
-  return `${locale.replace(/_/g, "-")}-u-ca-gregory`;
+  return `${locale.replace(/_/g, "-")}-u-ca-persian`;
 }
 
-// Stays Gregorian for every locale until step 6.5 flips fa to persian, once every surface can draw Jalali.
-export function getCalendarSystem(_locale?: string | null): CalendarSystem {
-  return "gregory";
+// The single switch every calendar-aware surface (grids, month state, slot ranges) branches on.
+export function getCalendarSystem(locale?: string | null): CalendarSystem {
+  return isFarsi(locale ?? undefined) ? "persian" : "gregory";
 }
 
 // For text produced by dayjs or string formatting, which always emits ASCII digits.
