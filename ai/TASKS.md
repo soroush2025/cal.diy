@@ -126,7 +126,7 @@ Source: `ai/OUT_OF_SCOPE.md` rows verified on 2026-12-08. Out of this phase: 1â€
 
 ## Phase 6: Jalali calendar for fa (one branch per step off `fa-rtl`)
 Decisions 2026-12-09: `jalaliday@2.3.0` (no dayjs bump), react-day-picker v9 upgrade, fa always Jalali (no schema change). One switch `getCalendarSystem(locale)` stays `"gregory"` until 6.5.
-- [ ] 6.1 `[Sonnet/high]` Add `jalaliday`, calendar-aware helpers in `packages/lib/jalali.ts`, `getCalendarSystem`, fix `weekdayToWeekIndex` range bug. `feat(i18n): add Jalali calendar helpers`
+- [x] 6.1 `[Sonnet/high]` Add `jalaliday`, calendar-aware helpers in `packages/lib/jalali.ts`, `getCalendarSystem`, fix `weekdayToWeekIndex` range bug. _Done 2026-12-09. `jalaliday@2.3.0` was not added: it puts the leap year at 1404 instead of 1403 (every date from 2025-03-20 to 2026-03-20 is a day off versus ICU) and its global `clone` override drops the timezone of tz-aware dayjs. The helpers use ICU's 33-year arithmetic instead, no dependency, checked day by day against `Intl` (`-u-ca-persian`) for 200 years. `weekdayToWeekIndex` also returned -1 for unknown names, now 0._ `feat(i18n): add Jalali calendar helpers`
 - [ ] 6.2 `[Sonnet/high]` Booker month grid follows the calendar system. `feat(booker): draw month grid in the locale calendar`
 - [ ] 6.3 `[Sonnet/high]` Booker month state and slot fetch range per calendar month. `feat(booker): fetch slots for the selected calendar month`
 - [ ] 6.4 `[Sonnet/high]` react-day-picker v9 (Persian mode) for admin pickers. `feat(ui): upgrade react-day-picker to v9`
