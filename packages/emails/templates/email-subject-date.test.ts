@@ -60,7 +60,8 @@ describe("getFormattedDate on scheduled emails", () => {
     expect(result).not.toMatch(/[0-9]/);
     expect(result).not.toMatch(/am|pm/i);
     expect(result).toContain("۱۲:۳۰ تا ۱:۰۰ ب.ظ.");
-    expect(result).toContain("۱۴۰۵");
+    expect(result).toContain("چهارشنبه ۱۸ آذر ۱۴۰۵");
+    expect(result).not.toContain(", ");
     expect(result).not.toContain("دسامبر");
   });
 

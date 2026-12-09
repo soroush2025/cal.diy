@@ -4,8 +4,10 @@ import { RRule } from "rrule";
 import dayjs from "@calcom/dayjs";
 // TODO: Use browser locale, implement Intl in Dayjs maybe?
 import "@calcom/dayjs/locales";
+import { formatDateTime } from "@calcom/lib/dateTimeFormatter";
+import { getCalendarSystem } from "@calcom/lib/intlLocale";
 import { getEveryFreqFor } from "@calcom/lib/recurringStrings";
-import type { TimeFormat } from "@calcom/lib/timeFormat";
+import { TimeFormat } from "@calcom/lib/timeFormat";
 import type { CalendarEvent, Person } from "@calcom/types/Calendar";
 import type { RecurringEvent } from "@calcom/types/Calendar";
 
@@ -48,6 +50,20 @@ export function WhenInfo(props: {
     return dayjs(props.calEvent.endTime).tz(timeZone).locale(locale).format(format);
   }
 
+  // dayjs can only print Gregorian dates, so calendars like Jalali go through Intl for the whole line.
+  function getWhenText() {
+    if (getCalendarSystem(locale) === "gregory") {
+      return `${getRecipientStart(`dddd, LL | ${timeFormat}`)} - ${getRecipientEnd(timeFormat)}`;
+    }
+    const hour12 = timeFormat === TimeFormat.TWELVE_HOUR;
+    const start = new Date(props.calEvent.startTime);
+    const end = new Date(props.calEvent.endTime);
+    const date = formatDateTime(start, { locale, timeZone, dateStyle: "full" });
+    const startClock = formatDateTime(start, { locale, timeZone, timeStyle: "short", hour12 });
+    const endClock = formatDateTime(end, { locale, timeZone, timeStyle: "short", hour12 });
+    return `${date} | ${startClock} - ${endClock}`;
+  }
+
   const recurringInfo = getRecurringWhen({
     recurringEvent: props.calEvent.recurringEvent,
     attendee: props.calEvent.attendees[0],
@@ -63,8 +79,7 @@ export function WhenInfo(props: {
         description={
           <span data-testid="when">
             {recurringEvent?.count ? `${t("starting")} ` : ""}
-            {getRecipientStart(`dddd, LL | ${timeFormat}`)} - {getRecipientEnd(timeFormat)}{" "}
-            <span style={{ color: "#4B5563" }}>({timeZone})</span>
+            {getWhenText()} <span style={{ color: "#4B5563" }}>({timeZone})</span>
           </span>
         }
         withSpacer

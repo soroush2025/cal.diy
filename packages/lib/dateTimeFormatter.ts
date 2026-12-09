@@ -1,6 +1,6 @@
 import dayjs from "@calcom/dayjs";
 
-import { resolveIntlLocale } from "./intlLocale";
+import { getCalendarSystem, resolveIntlLocale } from "./intlLocale";
 
 type DateTimeStyle = "full" | "long" | "medium" | "short";
 
@@ -95,7 +95,32 @@ function getDateForWeekday(day: number): Date {
   return target;
 }
 
+// ICU's fa full-date pattern in the Jalali calendar is `y MMMM d, EEEE` (year first, ASCII comma),
+// which no Persian reader expects. The long style already has the natural order, so the weekday is
+// prepended to it instead.
+function needsNaturalPersianFullDate(options: DateTimeFormatOptions): boolean {
+  return (
+    options.dateStyle === "full" &&
+    options.calendar !== "gregory" &&
+    isSupported(options.locale) &&
+    getCalendarSystem(options.locale) === "persian"
+  );
+}
+
+function formatPersianWeekday(date: Date, options: DateTimeFormatOptions): string {
+  return getFormatter(options.locale, {
+    weekday: "long",
+    ...(options.timeZone && { timeZone: options.timeZone }),
+  }).format(date);
+}
+
 export function formatDateTime(date: Date, options: DateTimeFormatOptions): string {
+  if (needsNaturalPersianFullDate(options)) {
+    const long = getFormatter(options.locale, buildIntlOptions({ ...options, dateStyle: "long" })).format(
+      date
+    );
+    return `${formatPersianWeekday(date, options)} ${long}`;
+  }
   if (isSupported(options.locale)) {
     return getFormatter(options.locale, buildIntlOptions(options)).format(date);
   }
@@ -103,6 +128,22 @@ export function formatDateTime(date: Date, options: DateTimeFormatOptions): stri
 }
 
 export function formatDateTimeRange(startDate: Date, endDate: Date, options: DateTimeFormatOptions): string {
+  if (needsNaturalPersianFullDate(options)) {
+    const dayOnly = getFormatter(options.locale, {
+      dateStyle: "long",
+      ...(options.timeZone && { timeZone: options.timeZone }),
+    });
+    // Intl collapses a cross-day range into a shared-year form that has no room for two weekdays,
+    // so each end is formatted whole and joined with the same «تا» ICU uses.
+    if (dayOnly.format(startDate) !== dayOnly.format(endDate)) {
+      return `${formatDateTime(startDate, options)} تا ${formatDateTime(endDate, options)}`;
+    }
+    const longRange = getFormatter(
+      options.locale,
+      buildIntlOptions({ ...options, dateStyle: "long" }, false)
+    ).formatRange(startDate, endDate);
+    return `${formatPersianWeekday(startDate, options)} ${longRange}`;
+  }
   if (isSupported(options.locale)) {
     return getFormatter(options.locale, buildIntlOptions(options, false)).formatRange(startDate, endDate);
   }

@@ -452,3 +452,50 @@ describe("dateTimeFormatter", () => {
     });
   });
 });
+
+describe("natural Persian full date", () => {
+  const start = new Date("2026-12-09T10:00:00Z");
+  const end = new Date("2026-12-09T10:30:00Z");
+  const nextDay = new Date("2026-12-10T11:00:00Z");
+  const base = { locale: "fa", timeZone: "UTC" } as const;
+
+  it("puts the weekday first and the year last", () => {
+    expect(formatDateTime(start, { ...base, dateStyle: "full" })).toBe("چهارشنبه ۱۸ آذر ۱۴۰۵");
+  });
+
+  it("keeps the ICU joiner when a time style is added", () => {
+    expect(formatDateTime(start, { ...base, dateStyle: "full", timeStyle: "short", hour12: false })).toBe(
+      "چهارشنبه ۱۸ آذر ۱۴۰۵ ساعت ۱۰:۰۰"
+    );
+  });
+
+  it("starts a same-day range with the natural date", () => {
+    const range = formatDateTimeRange(start, end, { ...base, dateStyle: "full", timeStyle: "short" });
+    expect(range.startsWith("چهارشنبه ۱۸ آذر ۱۴۰۵")).toBe(true);
+    expect(range).toContain("تا");
+  });
+
+  it("formats each end of a cross-day range with its own weekday", () => {
+    expect(
+      formatDateTimeRange(start, nextDay, { ...base, dateStyle: "full", timeStyle: "short", hour12: false })
+    ).toBe("چهارشنبه ۱۸ آذر ۱۴۰۵ ساعت ۱۰:۰۰ تا پنجشنبه ۱۹ آذر ۱۴۰۵ ساعت ۱۱:۰۰");
+  });
+
+  it("never emits an ASCII comma", () => {
+    const outputs = [
+      formatDateTime(start, { ...base, dateStyle: "full", timeStyle: "short" }),
+      formatDateTimeRange(start, end, { ...base, dateStyle: "full", timeStyle: "short" }),
+      formatDateTimeRange(start, nextDay, { ...base, dateStyle: "full", timeStyle: "short" }),
+    ];
+    for (const output of outputs) expect(output).not.toContain(", ");
+  });
+
+  it("leaves fa with an explicit Gregorian calendar and en untouched", () => {
+    expect(formatDateTime(start, { ...base, dateStyle: "full", calendar: "gregory" })).toBe(
+      new Intl.DateTimeFormat("fa-u-ca-gregory", { dateStyle: "full", timeZone: "UTC" }).format(start)
+    );
+    expect(formatDateTime(start, { locale: "en", timeZone: "UTC", dateStyle: "full" })).toBe(
+      "Wednesday, December 9, 2026"
+    );
+  });
+});
