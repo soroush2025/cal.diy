@@ -37,9 +37,21 @@ export function formatEventDateRange({
   const start = new Date(startTime);
   const end = new Date(endTime);
   const hour12 = timeFormat === TimeFormat.TWELVE_HOUR;
+  const comma = isRtlLocale(locale) ? "، " : ", ";
+  const startDate = formatDateTime(start, { locale, timeZone, dateStyle: "full" });
+
+  // A range across midnight makes Intl prepend numeric dates to the times, which then repeat the full date.
+  const crossesMidnight =
+    dayjs(startTime).tz(timeZone).format("YYYY-MM-DD") !== dayjs(endTime).tz(timeZone).format("YYYY-MM-DD");
+  if (crossesMidnight) {
+    const endDate = formatDateTime(end, { locale, timeZone, dateStyle: "full" });
+    const startClock = formatDateTime(start, { locale, timeZone, timeStyle: "short", hour12 });
+    const endClock = formatDateTime(end, { locale, timeZone, timeStyle: "short", hour12 });
+    return `${startClock}${comma}${startDate} – ${endClock}${comma}${endDate}`;
+  }
+
   const timeRange = formatDateTimeRange(start, end, { locale, timeZone, timeStyle: "short", hour12 });
-  const date = formatDateTime(start, { locale, timeZone, dateStyle: "full" });
-  return `${timeRange}${isRtlLocale(locale) ? "، " : ", "}${date}`;
+  return `${timeRange}${comma}${startDate}`;
 }
 
 export function getFormattedDate(calEvent: CalendarEvent, attendee: Person): string {

@@ -88,4 +88,17 @@ describe("getFormattedDate on scheduled emails", () => {
 
     expect(result).toBe("10:00–10:30 Uhr, Mittwoch, 9. Dezember 2026");
   });
+
+  it("spells out both dates for events that cross midnight in the recipient timezone", () => {
+    const attendee = createPerson({ locale: "de", timeZone: "Europe/Berlin", timeFormat: "HH:mm" });
+    const organizer = createPerson({ locale: "en", timeZone: "UTC", timeFormat: "HH:mm" });
+    const calEvent = {
+      ...createEvent(organizer, attendee),
+      startTime: "2026-12-09T22:00:00Z",
+      endTime: "2026-12-10T00:00:00Z",
+    };
+    const result = new AttendeeScheduledEmail(calEvent, attendee).getFormattedDate();
+
+    expect(result).toBe("23:00, Mittwoch, 9. Dezember 2026 – 01:00, Donnerstag, 10. Dezember 2026");
+  });
 });

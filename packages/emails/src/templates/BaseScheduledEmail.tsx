@@ -1,4 +1,3 @@
-import dayjs from "@calcom/dayjs";
 import { formatPrice } from "@calcom/lib/currencyConversions";
 import { TimeFormat } from "@calcom/lib/timeFormat";
 import type { CalendarEvent, Person } from "@calcom/types/Calendar";
@@ -13,6 +12,7 @@ import {
   WhenInfo,
   WhoInfo,
 } from "../components";
+import { formatEventDateRange } from "../../lib/utils/date-formatting";
 import { PersonInfo } from "../components/WhoInfo";
 
 export const BaseScheduledEmail = (
@@ -32,20 +32,17 @@ export const BaseScheduledEmail = (
 
   const timeFormat = timeFormat_ ?? TimeFormat.TWELVE_HOUR;
 
-  function getRecipientStart(format: string) {
-    return dayjs(props.calEvent.startTime).tz(timeZone).format(format);
-  }
-
-  function getRecipientEnd(format: string) {
-    return dayjs(props.calEvent.endTime).tz(timeZone).format(format);
-  }
-
   const subject = t(props.subject || "confirmed_event_type_subject", {
-    eventType: props.calEvent.type,
+    eventType: props.calEvent.title,
     name: props.calEvent.team?.name || props.calEvent.organizer.name,
-    date: `${getRecipientStart("h:mma")} - ${getRecipientEnd("h:mma")}, ${t(
-      getRecipientStart("dddd").toLowerCase()
-    )}, ${t(getRecipientStart("MMMM").toLowerCase())} ${getRecipientStart("D, YYYY")}`,
+    date: formatEventDateRange({
+      startTime: props.calEvent.startTime,
+      endTime: props.calEvent.endTime,
+      timeZone,
+      locale,
+      timeFormat,
+      translate: t,
+    }),
     interpolation: { escapeValue: false },
   });
 

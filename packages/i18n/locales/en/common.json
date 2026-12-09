@@ -4770,5 +4770,6 @@
   "editor_small_heading": "Small Heading",
   "editor_numbered_list": "Numbered List",
   "editor_bulleted_list": "Bulleted List",
+  "no_availability_found_for_user": "No availability found for {{user}}",
   "ADD_NEW_STRINGS_ABOVE_THIS_LINE_TO_PREVENT_MERGE_CONFLICTS": "↑↑↑↑↑↑↑↑↑↑↑↑↑ Add your new strings above here ↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑"
 }

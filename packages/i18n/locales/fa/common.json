@@ -4770,5 +4770,6 @@
   "editor_small_heading": "عنوان کوچک",
   "editor_numbered_list": "فهرست شماره‌دار",
   "editor_bulleted_list": "فهرست نقطه‌ای",
+  "no_availability_found_for_user": "هیچ زمان آزادی برای {{user}} پیدا نشد",
   "ADD_NEW_STRINGS_ABOVE_THIS_LINE_TO_PREVENT_MERGE_CONFLICTS": "↑↑↑↑↑↑↑↑↑↑↑↑↑ رشته‌های جدید خود را بالای این خط اضافه کنید ↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑"
 }
