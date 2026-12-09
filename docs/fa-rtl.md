@@ -25,7 +25,7 @@ docker compose build calcom   # build the app image
 docker compose up -d          # start the stack
 ```
 
-Open the app on `http://localhost:3000` (default `NEXT_PUBLIC_WEBAPP_URL`).
+Open the app on `http://localhost:3000` (default `NEXT_PUBLIC_WEBAPP_URL`). To publish it on another host port, set `CALCOM_HOST_PORT` in `.env` (for example `9000`) and point `NEXT_PUBLIC_WEBAPP_URL`, `NEXT_PUBLIC_WEBSITE_URL`, `NEXTAUTH_URL`, `NEXT_PUBLIC_EMBED_LIB_URL` and `ALLOWED_HOSTNAMES` at the public address, then rebuild. Set `NEXT_PUBLIC_DISABLE_SIGNUP=true` on a public address.
 
 Notes:
 
