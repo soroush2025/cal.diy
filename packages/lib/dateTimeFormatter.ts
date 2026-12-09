@@ -105,6 +105,24 @@ export function formatDateTimeRange(startDate: Date, endDate: Date, options: Dat
   return `${formatWithDayjs(startDate, options)} — ${formatWithDayjs(endDate, options)}`;
 }
 
+// Takes wall-clock hour/minute so callers with a timezone-aware dayjs value don't have to hand
+// Intl a Date in the wrong zone.
+export function formatTimeOfDay(
+  hour: number,
+  minute: number,
+  options: { locale: string; hour12: boolean }
+): string {
+  const { locale, hour12 } = options;
+  const date = new Date(Date.UTC(2000, 0, 1, hour, minute));
+  if (isSupported(locale)) {
+    return getFormatter(locale, { hour: "numeric", minute: "2-digit", hour12, timeZone: "UTC" }).format(date);
+  }
+  return dayjs
+    .utc(date)
+    .locale(locale)
+    .format(hour12 ? "h:mm A" : "HH:mm");
+}
+
 export function formatWeekday(locale: string, day: number, format: WeekdayFormat): string {
   if (isSupported(locale)) {
     return getFormatter(locale, { weekday: format }).format(getDateForWeekday(day));
