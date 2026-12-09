@@ -30,7 +30,7 @@ describe("DatePickerWithRange trigger label", () => {
     render(<DatePickerWithRange dates={{ startDate, endDate }} onDatesChange={vi.fn()} />);
 
     const trigger = screen.getByTestId("date-range");
-    expect(trigger).toHaveTextContent("۹ تا ۱۱ دسامبر ۲۰۲۶");
+    expect(trigger).toHaveTextContent("۱۸ تا ۲۰ آذر ۱۴۰۵");
     expect(trigger.querySelector("bdi")).not.toBeNull();
   });
 

@@ -1,12 +1,10 @@
+import dayjs from "@calcom/dayjs";
+import { BookerStoreProvider } from "@calcom/features/bookings/Booker/BookerStoreProvider";
+import { PeriodType } from "@calcom/prisma/enums";
 import { TooltipProvider } from "@radix-ui/react-tooltip";
 import { render } from "@testing-library/react";
 import React from "react";
 import { vi } from "vitest";
-
-import dayjs from "@calcom/dayjs";
-import { BookerStoreProvider } from "@calcom/features/bookings/Booker/BookerStoreProvider";
-import { PeriodType } from "@calcom/prisma/enums";
-
 import { DatePicker, formatMonthOfDate } from "../components/DatePicker";
 
 const noop = () => {
@@ -220,11 +218,15 @@ describe("formatMonthOfDate", () => {
     expect(formatMonthOfDate(lastOfNovember, "en", "long")).toBe("November");
   });
 
-  it("keeps the Gregorian month name for fa", () => {
+  it("uses the Jalali month name for fa", () => {
+    // 2026-12-01 is 10 Azar 1405, so the Jalali month starts on 2026-11-22 and its middle day is 2026-12-06.
     const date = dayjs.tz("2026-12-01 00:00", "Asia/Tehran");
 
-    expect(formatMonthOfDate(date, "fa", "long")).toBe(
-      new Intl.DateTimeFormat("fa", { month: "long", calendar: "gregory" }).format(new Date(2026, 11, 15))
-    );
+    expect(formatMonthOfDate(date, "fa", "long")).toBe("آذر");
+  });
+
+  it("names a Jalali month that starts late in a Gregorian month from its own middle day", () => {
+    // Dey 1405 starts on 2026-12-22, so the Gregorian December that most of its first days sit in must not leak in.
+    expect(formatMonthOfDate(dayjs.tz("2026-12-25 00:00", "Asia/Tehran"), "fa", "long")).toBe("دی");
   });
 });
