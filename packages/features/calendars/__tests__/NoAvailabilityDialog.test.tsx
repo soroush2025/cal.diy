@@ -8,6 +8,7 @@ import NoAvailabilityDialog from "../components/NoAvailabilityDialog";
 
 vi.mock("@calcom/lib/hooks/useLocale", () => ({
   useLocale: () => ({
+    i18n: { language: "en" },
     t: (key: string, vars?: { [key: string]: string | number }) => {
       if (key === "no_availability_in_month") return `No availability in ${vars?.month}`;
       if (key === "no_availability_rolling")

@@ -2,7 +2,9 @@ import { useState } from "react";
 
 import type { Dayjs } from "@calcom/dayjs";
 import dayjs from "@calcom/dayjs";
+import { formatInLocaleCalendar } from "@calcom/lib/calendarDateFormat";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
+import { getCalendarSystem } from "@calcom/lib/intlLocale";
 import { calculatePeriodLimits, isTimeViolatingFutureLimit } from "@calcom/lib/isOutOfBounds";
 import type { PeriodData } from "@calcom/types/Event";
 import { Button } from "@calcom/ui/components/button";
@@ -32,7 +34,7 @@ const useNoFutureAvailability = (browsingDate: Dayjs, periodData: PeriodData) =>
 
 // Creates message to use in dialog explaining lack of availability based on period type
 const useDescription = (noFutureAvailability: boolean, p: PeriodData) => {
-  const { t } = useLocale();
+  const { t, i18n } = useLocale();
 
   if (!noFutureAvailability) return "";
 
@@ -42,7 +44,17 @@ const useDescription = (noFutureAvailability: boolean, p: PeriodData) => {
   }
 
   if (p.periodType === "RANGE") {
-    return t("no_availability_range", { date: dayjs(p.periodEndDate).format("MMMM D YYYY") });
+    const periodEnd = dayjs(p.periodEndDate);
+    // The gregorian branch stays unlocalized dayjs, as it always was.
+    const date =
+      getCalendarSystem(i18n.language) === "gregory"
+        ? periodEnd.format("MMMM D YYYY")
+        : formatInLocaleCalendar(periodEnd, i18n.language, "MMMM D YYYY", {
+            month: "long",
+            day: "numeric",
+            year: "numeric",
+          });
+    return t("no_availability_range", { date });
   }
 
   return "";

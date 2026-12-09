@@ -2,7 +2,9 @@ import { useMemo } from "react";
 
 import dayjs from "@calcom/dayjs";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
-import { localizeDigits, resolveIntlLocale } from "@calcom/lib/intlLocale";
+import { formatInLocaleCalendar } from "@calcom/lib/calendarDateFormat";
+import { getCalendarSystem, localizeDigits, resolveIntlLocale } from "@calcom/lib/intlLocale";
+import { calendarDayOfMonth, isSameCalendarMonth } from "@calcom/lib/jalali";
 import { Button } from "@calcom/ui/components/button";
 import { ButtonGroup } from "@calcom/ui/components/buttonGroup";
 
@@ -24,24 +26,22 @@ export function TroubleshooterHeader({ extraDays, isMobile }: { extraDays: numbe
 
   const endDate = selectedDate.add(extraDays - 1, "days");
 
-  const isSameMonth = () => {
-    return selectedDate.format("MMM") === endDate.format("MMM");
-  };
-
-  const isSameYear = () => {
-    return selectedDate.format("YYYY") === endDate.format("YYYY");
-  };
+  const calendarSystem = getCalendarSystem(i18n.language);
+  const yearOf = (date: dayjs.Dayjs) =>
+    formatInLocaleCalendar(date, i18n.language, "YYYY", { year: "numeric" });
+  const isSameMonth = () => isSameCalendarMonth(selectedDate, endDate, calendarSystem);
+  const isSameYear = () => yearOf(selectedDate) === yearOf(endDate);
   const digits = (text: string) => localizeDigits(text, i18n.language);
   const formattedMonth = new Intl.DateTimeFormat(resolveIntlLocale(i18n.language), { month: "short" });
   const FormattedSelectedDateRange = () => {
     return (
       <h3 className="min-w-[150px] text-base font-semibold leading-4">
-        {formattedMonth.format(selectedDate.toDate())} {digits(selectedDate.format("D"))}
-        {!isSameYear() && <span className="text-subtle">, {digits(selectedDate.format("YYYY"))} </span>}-{" "}
-        {!isSameMonth() && formattedMonth.format(endDate.toDate())} {digits(endDate.format("D"))},{" "}
-        <span className="text-subtle">
-          {digits(isSameYear() ? selectedDate.format("YYYY") : endDate.format("YYYY"))}
-        </span>
+        {formattedMonth.format(selectedDate.toDate())}{" "}
+        {digits(String(calendarDayOfMonth(selectedDate, calendarSystem)))}
+        {!isSameYear() && <span className="text-subtle">, {digits(yearOf(selectedDate))} </span>}-{" "}
+        {!isSameMonth() && formattedMonth.format(endDate.toDate())}{" "}
+        {digits(String(calendarDayOfMonth(endDate, calendarSystem)))},{" "}
+        <span className="text-subtle">{digits(isSameYear() ? yearOf(selectedDate) : yearOf(endDate))}</span>
       </h3>
     );
   };

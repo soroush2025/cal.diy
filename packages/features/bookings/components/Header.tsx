@@ -7,9 +7,11 @@ import { useIsEmbed } from "@calcom/embed-core/embed-iframe";
 import { useBookerStoreContext } from "@calcom/features/bookings/Booker/BookerStoreProvider";
 import { useInitializeWeekStart } from "@calcom/features/bookings/hooks/useInitializeWeekStart";
 import { WEBAPP_URL } from "@calcom/lib/constants";
+import { formatInLocaleCalendar } from "@calcom/lib/calendarDateFormat";
 import { formatDateTime } from "@calcom/lib/dateTimeFormatter";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
-import { localizeDigits } from "@calcom/lib/intlLocale";
+import { getCalendarSystem, localizeDigits } from "@calcom/lib/intlLocale";
+import { calendarDayOfMonth, isSameCalendarMonth } from "@calcom/lib/jalali";
 import { BookerLayouts } from "@calcom/prisma/zod-utils";
 import { Button } from "@calcom/ui/components/button";
 import { ButtonGroup } from "@calcom/ui/components/buttonGroup";
@@ -92,25 +94,23 @@ export function Header({
   }
   const endDate = selectedDate.add(layout === BookerLayouts.COLUMN_VIEW ? extraDays : extraDays - 1, "days");
 
-  const isSameMonth = () => {
-    return selectedDate.format("MMM") === endDate.format("MMM");
-  };
-
-  const isSameYear = () => {
-    return selectedDate.format("YYYY") === endDate.format("YYYY");
-  };
+  const calendarSystem = getCalendarSystem(i18n.language);
+  const yearOf = (date: dayjs.Dayjs) =>
+    formatInLocaleCalendar(date, i18n.language ?? "en", "YYYY", { year: "numeric" });
+  const isSameMonth = () => isSameCalendarMonth(selectedDate, endDate, calendarSystem);
+  const isSameYear = () => yearOf(selectedDate) === yearOf(endDate);
   const digits = (text: string) => localizeDigits(text, i18n.language);
   const formatMonthLabel = (date: Date) =>
-    formatDateTime(date, { locale: i18n.language ?? "en", month: "short", calendar: "gregory" });
+    formatDateTime(date, { locale: i18n.language ?? "en", month: "short" });
   const FormattedSelectedDateRange = () => {
     return (
       <h3 className="min-w-[150px] text-base font-semibold leading-4">
-        {formatMonthLabel(selectedDate.toDate())} {digits(selectedDate.format("D"))}
-        {!isSameYear() && <span className="text-subtle">, {digits(selectedDate.format("YYYY"))} </span>}-{" "}
-        {!isSameMonth() && formatMonthLabel(endDate.toDate())} {digits(endDate.format("D"))},{" "}
-        <span className="text-subtle">
-          {digits(isSameYear() ? selectedDate.format("YYYY") : endDate.format("YYYY"))}
-        </span>
+        {formatMonthLabel(selectedDate.toDate())}{" "}
+        {digits(String(calendarDayOfMonth(selectedDate, calendarSystem)))}
+        {!isSameYear() && <span className="text-subtle">, {digits(yearOf(selectedDate))} </span>}-{" "}
+        {!isSameMonth() && formatMonthLabel(endDate.toDate())}{" "}
+        {digits(String(calendarDayOfMonth(endDate, calendarSystem)))},{" "}
+        <span className="text-subtle">{digits(isSameYear() ? yearOf(selectedDate) : yearOf(endDate))}</span>
       </h3>
     );
   };

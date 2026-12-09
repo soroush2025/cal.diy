@@ -2,7 +2,8 @@ import React from "react";
 
 import dayjs from "@calcom/dayjs";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
-import { localizeDigits, resolveIntlLocale } from "@calcom/lib/intlLocale";
+import { getCalendarSystem, localizeDigits, resolveIntlLocale } from "@calcom/lib/intlLocale";
+import { calendarDayOfMonth } from "@calcom/lib/jalali";
 import classNames from "@calcom/ui/classNames";
 
 import { useCalendarStore } from "@calcom/features/calendars/weeklyview/state/store";
@@ -20,6 +21,7 @@ export function DateValues({ showBorder, borderColor, days, containerNavRef }: P
   const timezone = useCalendarStore((state) => state.timezone);
   const showTimezone = useCalendarStore((state) => state.showTimezone ?? false);
 
+  const calendarSystem = getCalendarSystem(i18n.language);
   const formatDate = (date: dayjs.Dayjs): string => {
     return new Intl.DateTimeFormat(resolveIntlLocale(i18n.language), { weekday: "short" }).format(date.toDate());
   };
@@ -71,7 +73,7 @@ export function DateValues({ showBorder, borderColor, days, containerNavRef }: P
                   "text-emphasis mt-1 flex h-8 w-8 items-center justify-center font-medium",
                   isToday && "bg-inverted text-inverted rounded-sm"
                 )}>
-                {localizeDigits(day.format("D"), i18n.language)}
+                {localizeDigits(String(calendarDayOfMonth(day, calendarSystem)), i18n.language)}
               </span>
             </button>
           );
@@ -104,7 +106,7 @@ export function DateValues({ showBorder, borderColor, days, containerNavRef }: P
                     "items-center justify-center p-1",
                     isToday && "bg-brand-default text-brand ms-1 rounded-md"
                   )}>
-                  {localizeDigits(day.format("DD"), i18n.language)}
+                  {localizeDigits(String(calendarDayOfMonth(day, calendarSystem)).padStart(2, "0"), i18n.language)}
                 </span>
               </span>
             </div>

@@ -7,6 +7,7 @@ import type { BookerEvent } from "@calcom/features/bookings/types";
 import { EventDetailBlocks } from "@calcom/features/bookings/types";
 import type { TimezoneSelectComponentProps } from "@calcom/features/timezone/components/TimezoneSelectComponent";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
+import { formatInLocaleCalendar } from "@calcom/lib/calendarDateFormat";
 import { localizeDigits } from "@calcom/lib/intlLocale";
 import { CURRENT_TIMEZONE } from "@calcom/lib/timezoneConstants";
 import { Button } from "@calcom/ui/components/button";
@@ -81,7 +82,14 @@ export const SlotSelectionModalHeader = ({
 
     const date = dayjs(selectedDate);
     const dayOfWeek = date.locale(i18n.language).format("dddd");
-    const fullDate = localizeDigits(date.locale(i18n.language).format("MMMM D, YYYY"), i18n.language);
+    const fullDate = localizeDigits(
+      formatInLocaleCalendar(date, i18n.language, "MMMM D, YYYY", {
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+      }),
+      i18n.language
+    );
 
     return { dayOfWeek, fullDate };
   }, [selectedDate, i18n.language]);
