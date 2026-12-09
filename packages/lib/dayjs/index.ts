@@ -3,7 +3,8 @@ import { z } from "zod";
 import type { Dayjs } from "@calcom/dayjs";
 import dayjs from "@calcom/dayjs";
 
-import { resolveIntlLocale } from "../intlLocale";
+import { formatDateTime } from "../dateTimeFormatter";
+import { getCalendarSystem, resolveIntlLocale } from "../intlLocale";
 
 // converts a date to 2022-04-25 for example.
 export const yyyymmdd = (date: Date | Dayjs) =>
@@ -74,7 +75,15 @@ export const formatToLocalizedDate = (
   locale: string | undefined = undefined,
   dateStyle: Intl.DateTimeFormatOptions["dateStyle"] = "long",
   timeZone?: string
-) => formatLocalizedDateTime(date, { dateStyle, timeZone }, locale);
+) => {
+  // formatDateTime owns the natural-order fix for Jalali full dates; every other case keeps the
+  // plain Intl path, including the undefined-locale browser default.
+  if (locale && dateStyle === "full" && getCalendarSystem(locale) === "persian") {
+    const theDate = date instanceof dayjs ? (date as Dayjs).toDate() : (date as Date);
+    return formatDateTime(theDate, { locale, dateStyle, timeZone });
+  }
+  return formatLocalizedDateTime(date, { dateStyle, timeZone }, locale);
+};
 
 /**
  * Returns a localized and translated time of day based on the

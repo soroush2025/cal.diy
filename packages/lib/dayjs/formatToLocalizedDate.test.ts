@@ -12,6 +12,21 @@ describe("formatToLocalizedDate", () => {
     expect(result).not.toContain("دسامبر");
   });
 
+  it("orders fa full dates weekday first without the ASCII comma", () => {
+    const result = formatToLocalizedDate(new Date("2026-12-22T10:30:00Z"), "fa", "full", "UTC");
+
+    expect(result).toBe("سه‌شنبه ۱ دی ۱۴۰۵");
+    expect(result).not.toContain(", ");
+  });
+
+  it("keeps fa long unchanged", () => {
+    expect(formatToLocalizedDate(new Date("2026-12-22T10:30:00Z"), "fa", "long", "UTC")).toBe("۱ دی ۱۴۰۵");
+  });
+
+  it("keeps en full unchanged", () => {
+    expect(formatToLocalizedDate(date, "en", "full", "UTC")).toBe("Tuesday, December 8, 2026");
+  });
+
   it("keeps en unchanged", () => {
     expect(formatToLocalizedDate(date, "en", "long", "UTC")).toBe("December 8, 2026");
   });
