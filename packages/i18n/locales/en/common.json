@@ -2657,6 +2657,8 @@
   "select_event_type": "Select event type",
   "select_field_type": "Select field type",
   "select_date_range": "Select date range",
+  "pick_a_date": "Pick a date",
+  "end": "End",
   "popular_events": "Popular events",
   "no_event_types_found": "No event types found",
   "average_event_duration": "Average event duration",

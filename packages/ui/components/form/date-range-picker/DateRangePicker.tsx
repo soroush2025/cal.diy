@@ -1,8 +1,10 @@
 "use client";
 
+import { formatDateTime, formatDateTimeRange } from "@calcom/lib/dateTimeFormatter";
+import { useLocale } from "@calcom/lib/hooks/useLocale";
 import classNames from "@calcom/ui/classNames";
 import * as Popover from "@radix-ui/react-popover";
-import { format, isBefore, isSameDay } from "date-fns";
+import { isBefore, isSameDay } from "date-fns";
 import { type HTMLAttributes, useMemo, useState } from "react";
 import { Button } from "../../button";
 import { Calendar } from "./Calendar";
@@ -38,6 +40,7 @@ export function DatePickerWithRange({
   strictlyBottom,
   allowPastDates = false,
 }: HTMLAttributes<HTMLDivElement> & DatePickerWithRangeProps) {
+  const { t, i18n } = useLocale();
   const [hoveredDate, setHoveredDate] = useState<Date | undefined>(undefined);
 
   function handleDayClick(date: Date) {
@@ -75,6 +78,15 @@ export function DatePickerWithRange({
     return { from: dates.startDate, to: hoveredDate };
   }, [dates.startDate, dates.endDate, hoveredDate]);
 
+  function getRangeLabel() {
+    const { startDate, endDate } = dates;
+    if (!startDate) return null;
+    const options = { locale: i18n.language, dateStyle: "medium" } as const;
+    if (!endDate) return `${formatDateTime(startDate, options)} - ${t("end")}`;
+    return formatDateTimeRange(startDate, endDate, options);
+  }
+  const rangeLabel = getRangeLabel();
+
   const calendar = (
     <Calendar
       initialFocus
@@ -108,17 +120,7 @@ export function DatePickerWithRange({
             color="secondary"
             EndIcon="calendar"
             className={classNames("justify-between text-start font-normal", !dates && "text-subtle")}>
-            {dates?.startDate ? (
-              dates?.endDate ? (
-                <>
-                  {format(dates.startDate, "LLL dd, y")} - {format(dates.endDate, "LLL dd, y")}
-                </>
-              ) : (
-                <>{format(dates.startDate, "LLL dd, y")} - End</>
-              )
-            ) : (
-              <span>Pick a date</span>
-            )}
+            {rangeLabel ? <bdi>{rangeLabel}</bdi> : <span>{t("pick_a_date")}</span>}
           </Button>
         </Popover.Trigger>
         <Popover.Portal>
