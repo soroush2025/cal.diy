@@ -34,6 +34,37 @@ describe("Booker store month state", () => {
     });
   });
 
+  describe("setCalendarSystem", () => {
+    it("re-normalizes the month when the calendar changes", () => {
+      const store = createBookerStore("gregory");
+      store.getState().setCalendarSystem("persian");
+
+      expect(store.getState().calendarSystem).toBe("persian");
+      expect(store.getState().month).toBe("2026-11-22");
+
+      store.getState().setCalendarSystem("gregory");
+      expect(store.getState().calendarSystem).toBe("gregory");
+      expect(store.getState().month).toBe("2026-11");
+    });
+
+    it("keeps the month the user navigated to", () => {
+      const store = createBookerStore("gregory");
+      store.setState({ month: "2027-03" });
+      store.getState().setCalendarSystem("persian");
+
+      // 2027-03-01 is 10 Esfand 1405, and Esfand starts on 2027-02-20.
+      expect(store.getState().month).toBe("2027-02-20");
+    });
+
+    it("does nothing when the calendar is unchanged", () => {
+      const store = createBookerStore("gregory");
+      store.setState({ month: "2027-03" });
+      store.getState().setCalendarSystem("gregory");
+
+      expect(store.getState().month).toBe("2027-03");
+    });
+  });
+
   describe("setSelectedDate in the persian calendar", () => {
     const setup = ({ selectedDate, month }: { selectedDate: string; month: string }) => {
       const store = createBookerStore("persian");

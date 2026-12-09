@@ -1,5 +1,4 @@
 import dayjs from "@calcom/dayjs";
-
 import { getCalendarSystem, resolveIntlLocale } from "./intlLocale";
 
 type DateTimeStyle = "full" | "long" | "medium" | "short";
@@ -127,6 +126,23 @@ export function formatDateTime(date: Date, options: DateTimeFormatOptions): stri
   return formatWithDayjs(date, options);
 }
 
+const rangeJoinerCache = new Map<string, string>();
+
+// ICU's own joiner for the locale (« تا » in fa), found by formatting two different days so the dates
+// themselves are left out of the result.
+function getRangeJoiner(locale: string): string {
+  let joiner = rangeJoinerCache.get(locale);
+  if (joiner === undefined) {
+    const parts = getFormatter(locale, { day: "numeric", timeZone: "UTC" }).formatRangeToParts(
+      new Date(Date.UTC(2000, 0, 1)),
+      new Date(Date.UTC(2000, 0, 2))
+    );
+    joiner = parts.find((part) => part.type === "literal" && part.source === "shared")?.value ?? " – ";
+    rangeJoinerCache.set(locale, joiner);
+  }
+  return joiner;
+}
+
 export function formatDateTimeRange(startDate: Date, endDate: Date, options: DateTimeFormatOptions): string {
   if (needsNaturalPersianFullDate(options)) {
     const dayOnly = getFormatter(options.locale, {
@@ -134,9 +150,9 @@ export function formatDateTimeRange(startDate: Date, endDate: Date, options: Dat
       ...(options.timeZone && { timeZone: options.timeZone }),
     });
     // Intl collapses a cross-day range into a shared-year form that has no room for two weekdays,
-    // so each end is formatted whole and joined with the same «تا» ICU uses.
+    // so each end is formatted whole and joined with the joiner ICU uses.
     if (dayOnly.format(startDate) !== dayOnly.format(endDate)) {
-      return `${formatDateTime(startDate, options)} تا ${formatDateTime(endDate, options)}`;
+      return `${formatDateTime(startDate, options)}${getRangeJoiner(options.locale)}${formatDateTime(endDate, options)}`;
     }
     const longRange = getFormatter(
       options.locale,

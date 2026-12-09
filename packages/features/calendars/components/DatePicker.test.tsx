@@ -44,6 +44,31 @@ const renderPicker = () =>
     />
   );
 
+describe("DatePicker without a browsing date", () => {
+  afterEach(() => {
+    language = "en";
+    vi.useRealTimers();
+  });
+
+  it("opens the current Jalali month for fa even when the Gregorian 1st is in the previous one", () => {
+    // 2026-12-25 is 4 Dey 1405, but 2026-12-01 is still in Azar.
+    vi.setSystemTime(new Date("2026-12-25T10:00:00Z"));
+    language = "fa";
+    render(<DatePicker onChange={vi.fn()} locale="fa" weekStart={0} includedDates={["2026-12-28"]} />);
+
+    const label = screen.getByTestId("selected-month-label");
+    expect(label.textContent).toContain("دی");
+    expect(label.textContent).toContain("۱۴۰۵");
+  });
+
+  it("opens the current Gregorian month for en", () => {
+    vi.setSystemTime(new Date("2026-12-25T10:00:00Z"));
+    render(<DatePicker onChange={vi.fn()} locale="en" weekStart={0} includedDates={["2026-12-28"]} />);
+
+    expect(screen.getByTestId("selected-month-label").textContent).toContain("December");
+  });
+});
+
 describe("DatePicker digits", () => {
   beforeEach(() => {
     vi.setSystemTime(new Date("2026-12-02T10:00:00Z"));

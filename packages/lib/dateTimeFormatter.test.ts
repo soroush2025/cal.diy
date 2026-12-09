@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import "@calcom/dayjs/locales";
 
@@ -479,6 +479,29 @@ describe("natural Persian full date", () => {
     expect(
       formatDateTimeRange(start, nextDay, { ...base, dateStyle: "full", timeStyle: "short", hour12: false })
     ).toBe("چهارشنبه ۱۸ آذر ۱۴۰۵ ساعت ۱۰:۰۰ تا پنجشنبه ۱۹ آذر ۱۴۰۵ ساعت ۱۱:۰۰");
+  });
+
+  it("joins the ends with the literal ICU puts between two days", () => {
+    const joiner = new Intl.DateTimeFormat("fa-u-ca-persian", { day: "numeric", timeZone: "UTC" })
+      .formatRangeToParts(start, nextDay)
+      .find((part) => part.type === "literal" && part.source === "shared")?.value;
+    const options = { ...base, dateStyle: "full", timeStyle: "short", hour12: false } as const;
+
+    expect(joiner).toBe(" تا ");
+    expect(formatDateTimeRange(start, nextDay, options)).toBe(
+      `${formatDateTime(start, options)}${joiner}${formatDateTime(nextDay, options)}`
+    );
+  });
+
+  it("falls back to an en dash when ICU reports no shared literal", () => {
+    const spy = vi
+      .spyOn(Intl.DateTimeFormat.prototype, "formatRangeToParts")
+      .mockReturnValue([{ type: "day", value: "1", source: "startRange" }]);
+    // A locale spelling no other test uses, because the joiner is cached per locale string.
+    const options = { locale: "fa-IR", timeZone: "UTC", dateStyle: "full" } as const;
+
+    expect(formatDateTimeRange(start, nextDay, options)).toContain(" – ");
+    spy.mockRestore();
   });
 
   it("never emits an ASCII comma", () => {

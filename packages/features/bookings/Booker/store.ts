@@ -333,10 +333,11 @@ export type BookerStore = {
   month: string | null;
   setMonth: (month: string | null) => void;
   /**
-   * Calendar the month grid and the `month` value follow. Fixed when the store is created because the
-   * initial `month` already depends on it.
+   * Calendar the month grid and the `month` value follow. Set when the store is created because the
+   * initial `month` already depends on it, and kept in step with the locale by `setCalendarSystem`.
    */
   calendarSystem: CalendarSystem;
+  setCalendarSystem: (calendarSystem: CalendarSystem) => void;
   /**
    * Current state of the booking process
    * the user is currently in. See enum for possible values.
@@ -454,6 +455,16 @@ export type BookerStore = {
 export const createBookerStore = (calendarSystem: CalendarSystem = "gregory") =>
   createWithEqualityFn<BookerStore>((set, get) => ({
     calendarSystem,
+    setCalendarSystem: (newSystem: CalendarSystem) => {
+      if (newSystem === get().calendarSystem) return;
+      const currentMonth = get().month;
+      const month = formatMonthParam(currentMonth ? dayjs(currentMonth) : dayjs(), newSystem);
+      set({ calendarSystem: newSystem, month });
+      // Only a month already in the URL would be left disagreeing with the grid.
+      if (getQueryParam("month") && (!get().isPlatform || get().allowUpdatingUrlParams)) {
+        updateQueryParam("month", month);
+      }
+    },
     state: "loading",
     setState: (state: BookerState) => set({ state }),
     layout: BookerLayouts.MONTH_VIEW,
