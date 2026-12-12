@@ -1,5 +1,6 @@
 "use client";
 
+import { LanguageSwitcher } from "@components/LanguageSwitcher";
 import { ErrorCode } from "@calcom/features/auth/lib/ErrorCode";
 import { HOSTED_CAL_FEATURES, WEBAPP_URL, WEBSITE_URL } from "@calcom/lib/constants";
 import { emailRegex } from "@calcom/lib/emailSchema";
@@ -177,6 +178,7 @@ export default function Login({
   return (
     <div className="relative flex min-h-screen items-center justify-center bg-default/80 px-4 py-10">
       <BackgroundGrid />
+      <LanguageSwitcher className="absolute end-4 top-4 z-20" />
 
       <div className="relative z-10 flex w-full max-w-md flex-col items-center">
         {/* Main Card */}

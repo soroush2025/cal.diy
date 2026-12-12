@@ -1,5 +1,6 @@
 "use client";
 
+import { LanguageSwitcher } from "@components/LanguageSwitcher";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 
@@ -82,7 +83,8 @@ export function Setup(props: PageProps) {
   });
 
   return (
-    <main className="bg-subtle flex items-center print:h-full md:h-screen">
+    <main className="bg-subtle relative flex items-center print:h-full md:h-screen">
+      <LanguageSwitcher className="absolute end-4 top-4 z-10" />
       <WizardForm
         defaultStep={defaultStep}
         steps={steps}
