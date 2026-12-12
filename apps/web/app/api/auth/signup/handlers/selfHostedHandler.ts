@@ -12,6 +12,7 @@ import {
 import { validateAndGetCorrectedUsernameAndEmail } from "@calcom/features/auth/signup/utils/validateUsername";
 import { hashPassword } from "@calcom/lib/auth/hashPassword";
 
+import { getConfiguredDefaultLocale, getDefaultWeekStart } from "@calcom/lib/localeDefaults";
 import logger from "@calcom/lib/logger";
 import { isPrismaError } from "@calcom/lib/server/getServerErrorFromUnknown";
 import { isUsernameReservedDueToMigration } from "@calcom/lib/server/username";
@@ -24,7 +25,7 @@ import { getUserRepository } from "@calcom/features/di/containers/UserRepository
 import { CreationSource } from "@calcom/prisma/enums";
 
 export default async function handler(body: Record<string, string>) {
-  const { email, password, language, token } = signupSchema.parse(body);
+  const { email, password, language = getConfiguredDefaultLocale(), token } = signupSchema.parse(body);
 
   const userRepository = getUserRepository()
 
@@ -117,6 +118,7 @@ export default async function handler(body: Record<string, string>) {
       let user: { id: number };
       try {
         user = await userRepository.upsertForSignup({
+          weekStart: getDefaultWeekStart(language),
           email: userEmail,
           username: correctedUsername,
           hashedPassword,
@@ -160,15 +162,19 @@ export default async function handler(body: Record<string, string>) {
       return NextResponse.json({ message: "A user exists with that username" }, { status: 409 });
     }
     try {
-      await userRepository.create({
-        username: correctedUsername,
-        email: userEmail,
-        hashedPassword,
-        organizationId: null,
-        creationSource: CreationSource.WEBAPP,
-        identityProvider: IdentityProvider.CAL,
-        locked: false
-      })
+      await userRepository.create(
+        {
+          weekStart: getDefaultWeekStart(language),
+          username: correctedUsername,
+          email: userEmail,
+          hashedPassword,
+          organizationId: null,
+          creationSource: CreationSource.WEBAPP,
+          identityProvider: IdentityProvider.CAL,
+          locked: false,
+        },
+        language
+      );
     } catch (error) {
       // Fallback for race conditions where user was created between our check and create
       if (isPrismaError(error) && error.code === "P2002") {

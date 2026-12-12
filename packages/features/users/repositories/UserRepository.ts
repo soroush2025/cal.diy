@@ -902,7 +902,8 @@ export class UserRepository {
       organizationId: number | null;
       creationSource: CreationSource;
       locked: boolean;
-    }
+    },
+    scheduleLocale = data.locale ?? "en"
   ) {
     const { email, username, creationSource, locked, hashedPassword, organizationId, ...rest } = data;
 
@@ -912,7 +913,7 @@ export class UserRepository {
       organizationId,
       locked,
     });
-    const t = await getTranslation("en", "common");
+    const t = await getTranslation(scheduleLocale, "common");
     const availability = getAvailabilityFromSchedule(DEFAULT_SCHEDULE);
 
     const user = await this.prismaClient.user.create({
@@ -1554,6 +1555,7 @@ export class UserRepository {
     organizationId,
     emailVerified,
     identityProvider,
+    weekStart,
   }: {
     email: string;
     username: string | null;
@@ -1561,6 +1563,7 @@ export class UserRepository {
     organizationId: number | null;
     emailVerified: Date;
     identityProvider: IdentityProvider;
+    weekStart?: string;
   }) {
     return this.prismaClient.user.upsert({
       where: { email },
@@ -1577,6 +1580,7 @@ export class UserRepository {
         organizationId,
       },
       create: {
+        weekStart,
         username,
         email,
         emailVerified,

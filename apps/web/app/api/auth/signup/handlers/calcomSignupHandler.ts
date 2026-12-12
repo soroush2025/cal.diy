@@ -21,6 +21,7 @@ import { checkIfEmailIsBlockedInWatchlistController } from "@calcom/features/wat
 import { hashPassword } from "@calcom/lib/auth/hashPassword";
 import { WEBAPP_URL } from "@calcom/lib/constants";
 import { HttpError } from "@calcom/lib/http-error";
+import { getDefaultWeekStart } from "@calcom/lib/localeDefaults";
 import logger from "@calcom/lib/logger";
 import { isPrismaError } from "@calcom/lib/server/getServerErrorFromUnknown";
 import type { CustomNextApiHandler } from "@calcom/lib/server/username";
@@ -56,11 +57,13 @@ const handler: CustomNextApiHandler = async (body, usernameStatus, query) => {
   const {
     email: _email,
     password,
+    language: signupLanguage,
     token,
   } = signupSchema
     .pick({
       email: true,
       password: true,
+      language: true,
       token: true,
     })
     .parse(body);
@@ -136,6 +139,8 @@ const handler: CustomNextApiHandler = async (body, usernameStatus, query) => {
 
   // Create the customer in Stripe with ad tracking metadata
   const cookieStore = await cookies();
+  const language =
+    signupLanguage ?? (await getLocaleFromRequest(buildLegacyRequest(await headers(), cookieStore)));
   const cookiesObj = Object.fromEntries(cookieStore.getAll().map((c) => [c.name, c.value]));
   const tracking = getTrackingFromCookies(cookiesObj, query);
 
@@ -210,6 +215,7 @@ const handler: CustomNextApiHandler = async (body, usernameStatus, query) => {
       let user: { id: number };
       try {
         user = await userRepository.upsertForSignup({
+          weekStart: getDefaultWeekStart(language),
           email,
           username,
           hashedPassword,
@@ -250,19 +256,23 @@ const handler: CustomNextApiHandler = async (body, usernameStatus, query) => {
   } else {
     // Create the user
     try {
-      await userRepository.create({
-        username,
-        email,
-        hashedPassword,
-        organizationId: null,
-        creationSource: CreationSource.WEBAPP,
-        locked: shouldLockByDefault,
-        identityProvider: IdentityProvider.CAL,
-        metadata: {
-          stripeCustomerId: customer.stripeCustomerId,
-          checkoutSessionId,
-        }
-      })
+      await userRepository.create(
+        {
+          weekStart: getDefaultWeekStart(language),
+          username,
+          email,
+          hashedPassword,
+          organizationId: null,
+          creationSource: CreationSource.WEBAPP,
+          locked: shouldLockByDefault,
+          identityProvider: IdentityProvider.CAL,
+          metadata: {
+            stripeCustomerId: customer.stripeCustomerId,
+            checkoutSessionId,
+          },
+        },
+        language
+      );
     } catch (error) {
       // Fallback for race conditions where user was created between our check and create
       if (isPrismaError(error) && error.code === "P2002") {
@@ -308,7 +318,7 @@ const handler: CustomNextApiHandler = async (body, usernameStatus, query) => {
   if (!checkoutSessionId && !token) {
     sendEmailVerification({
       email,
-      language: await getLocaleFromRequest(buildLegacyRequest(await headers(), await cookies())),
+      language,
       username: username || "",
     });
   }

@@ -9,6 +9,7 @@ import { checkRateLimitAndThrowError } from "@calcom/lib/checkRateLimitAndThrowE
 import { IS_PREMIUM_USERNAME_ENABLED } from "@calcom/lib/constants";
 import getIP from "@calcom/lib/getIP";
 import { HttpError } from "@calcom/lib/http-error";
+import { resolveLocale } from "@calcom/lib/localeDefaults";
 import logger from "@calcom/lib/logger";
 import { piiHasher } from "@calcom/lib/server/PiiHasher";
 import { checkCfTurnstileToken } from "@calcom/lib/server/checkCfTurnstileToken";
@@ -54,6 +55,7 @@ async function handler(req: NextRequest) {
     });
 
     await ensureSignupIsEnabled(body);
+    body.language = resolveLocale(body.language, req.headers.get("accept-language"));
 
     /**
      * Im not sure its worth merging these two handlers. They are different enough to be separate.

@@ -90,12 +90,19 @@ export function runP2002TestSuite(
     describe("Successful Creation", () => {
       beforeEach(setupMocks);
 
-      it("returns 201 when user is created (non-token flow)", async () => {
+      it.each([
+        ["fa", "Saturday"],
+        ["fa-IR", "Saturday"],
+        ["en", "Sunday"],
+      ])("creates a %s account with a %s week start", async (language, weekStart) => {
         prismaMock.user.create.mockResolvedValue(createMockUser() as never);
 
-        const response = await callHandler(createSignupBody());
+        const response = await callHandler(createSignupBody({ language }));
 
         expect(response.status).toBe(201);
+        const data = prismaMock.user.create.mock.calls[0][0].data;
+        expect(data.weekStart).toBe(weekStart);
+        expect(data.locale).toBeUndefined();
       });
 
       it("returns 201 when user is created via invite (token flow)", async () => {
@@ -103,9 +110,13 @@ export function runP2002TestSuite(
         prismaMock.user.findFirst.mockResolvedValue(null as never);
         prismaMock.user.upsert.mockResolvedValue(createMockUser() as never);
 
-        const response = await callHandler(createSignupBody({ token: "valid-token" }));
+        const response = await callHandler(createSignupBody({ token: "valid-token", language: "fa" }));
 
         expect(response.status).toBe(201);
+        const { create, update } = prismaMock.user.upsert.mock.calls[0][0];
+        expect(create.weekStart).toBe("Saturday");
+        expect(update.weekStart).toBeUndefined();
+        expect(update.locale).toBeUndefined();
       });
     });
 
