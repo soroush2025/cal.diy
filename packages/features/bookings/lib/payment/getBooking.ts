@@ -1,5 +1,6 @@
 import process from "node:process";
 import { enrichUserWithDelegationCredentials } from "@calcom/app-store/delegationCredential";
+import { getBookingLanguage } from "@calcom/features/bookings/lib/getBookingLanguage";
 import { getCalEventResponses } from "@calcom/features/bookings/lib/getCalEventResponses";
 import {
   type EventTypeBrandingData,
@@ -9,6 +10,7 @@ import { getTranslation } from "@calcom/i18n/server";
 import { HttpError as HttpCode } from "@calcom/lib/http-error";
 import { isPrismaObjOrUndefined } from "@calcom/lib/isPrismaObj";
 import { parseRecurringEvent } from "@calcom/lib/isRecurringEvent";
+import { resolveLocale } from "@calcom/lib/localeDefaults";
 import { getTimeFormatStringFromUserTimeFormat } from "@calcom/lib/timeFormat";
 import { bookingMinimalSelect, prisma } from "@calcom/prisma";
 import { credentialForCalendarServiceSelect } from "@calcom/prisma/selects/credential";
@@ -144,16 +146,13 @@ export async function getBooking(bookingId: number) {
     user: userWithoutDelegationCredentials,
   });
 
-  const t = await getTranslation(user.locale ?? "en", "common");
+  const t = await getTranslation(resolveLocale(user.locale), "common");
   const attendeesListPromises = booking.attendees.map(async (attendee) => {
     return {
       name: attendee.name,
       email: attendee.email,
       timeZone: attendee.timeZone,
-      language: {
-        translate: await getTranslation(attendee.locale ?? "en", "common"),
-        locale: attendee.locale ?? "en",
-      },
+      language: await getBookingLanguage(attendee.locale),
     };
   });
 
@@ -190,7 +189,7 @@ export async function getBooking(bookingId: number) {
       usernameInOrg: organizerOrganizationProfile?.username || undefined,
       timeZone: user.timeZone,
       timeFormat: getTimeFormatStringFromUserTimeFormat(user.timeFormat),
-      language: { translate: t, locale: user.locale ?? "en" },
+      language: { translate: t, locale: resolveLocale(user.locale) },
       id: user.id,
     },
     hideOrganizerEmail: booking.eventType?.hideOrganizerEmail,

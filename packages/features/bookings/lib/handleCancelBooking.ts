@@ -27,6 +27,8 @@ import { parseRecurringEvent } from "@calcom/lib/isRecurringEvent";
 import logger from "@calcom/lib/logger";
 import { safeStringify } from "@calcom/lib/safeStringify";
 import { getTranslation } from "@calcom/i18n/server";
+import { getBookingLanguage } from "@calcom/features/bookings/lib/getBookingLanguage";
+import { resolveLocale } from "@calcom/lib/localeDefaults";
 import { getTimeFormatStringFromUserTimeFormat } from "@calcom/lib/timeFormat";
 // TODO: Prisma import would be used from DI in a followup PR when we remove `handler` export
 import prisma from "@calcom/prisma";
@@ -223,15 +225,12 @@ async function handler(input: CancelBookingInput, dependencies?: Dependencies) {
       email: attendee.email,
       timeZone: attendee.timeZone,
       phoneNumber: attendee.phoneNumber,
-      language: {
-        translate: await getTranslation(attendee.locale ?? "en", "common"),
-        locale: attendee.locale ?? "en",
-      },
+      language: await getBookingLanguage(attendee.locale),
     });
   }
 
   const attendeesList = await Promise.all(attendeesListPromises);
-  const tOrganizer = await getTranslation(organizer.locale ?? "en", "common");
+  const tOrganizer = await getTranslation(resolveLocale(organizer.locale), "common");
 
   const bookerUrl = process.env.NEXT_PUBLIC_WEBAPP_URL || "https://app.cal.com";
 
@@ -257,7 +256,7 @@ async function handler(input: CancelBookingInput, dependencies?: Dependencies) {
       name: organizer.name ?? "Nameless",
       timeZone: organizer.timeZone,
       timeFormat: getTimeFormatStringFromUserTimeFormat(organizer.timeFormat),
-      language: { translate: tOrganizer, locale: organizer.locale ?? "en" },
+      language: { translate: tOrganizer, locale: resolveLocale(organizer.locale) },
     },
     attendees: attendeesList,
     uid: bookingToDelete?.uid,

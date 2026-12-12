@@ -2,6 +2,7 @@ import dayjs from "@calcom/dayjs";
 import type { BookingType } from "@calcom/features/bookings/lib/handleNewBooking/originalRescheduledBookingUtils";
 import type { EventNameObjectType } from "@calcom/features/eventtypes/lib/eventNaming";
 import { getTranslation } from "@calcom/i18n/server";
+import { resolveLocale } from "@calcom/lib/localeDefaults";
 import { getPiiFreeCalendarEvent } from "@calcom/lib/piiFreeData";
 import { safeStringify } from "@calcom/lib/safeStringify";
 import { getTimeFormatStringFromUserTimeFormat } from "@calcom/lib/timeFormat";
@@ -158,17 +159,17 @@ export class BookingEmailSmsHandler {
     const originalBookingMemberEmails: Person[] = [];
 
     for (const user of originalRescheduledBooking.attendees) {
-      const translate = await getTranslation(user.locale ?? "en", "common");
+      const translate = await getTranslation(resolveLocale(user.locale), "common");
       originalBookingMemberEmails.push({
         name: user.name,
         email: user.email,
         timeZone: user.timeZone,
         phoneNumber: user.phoneNumber,
-        language: { translate, locale: user.locale ?? "en" },
+        language: { translate, locale: resolveLocale(user.locale) },
       });
     }
     if (originalRescheduledBooking.user) {
-      const translate = await getTranslation(originalRescheduledBooking.user.locale ?? "en", "common");
+      const translate = await getTranslation(resolveLocale(originalRescheduledBooking.user.locale), "common");
       const originalOrganizer = originalRescheduledBooking.user;
 
       originalBookingMemberEmails.push({
@@ -176,7 +177,7 @@ export class BookingEmailSmsHandler {
         username: originalRescheduledBooking.user.username ?? undefined,
         timeFormat: getTimeFormatStringFromUserTimeFormat(originalRescheduledBooking.user.timeFormat),
         name: originalRescheduledBooking.user.name || "",
-        language: { translate, locale: originalRescheduledBooking.user.locale ?? "en" },
+        language: { translate, locale: resolveLocale(originalRescheduledBooking.user.locale) },
       });
 
       if (changedOrganizer) {
@@ -189,7 +190,7 @@ export class BookingEmailSmsHandler {
           email: originalOrganizer.email,
           name: originalOrganizer.name || "",
           timeZone: originalOrganizer.timeZone,
-          language: { translate, locale: originalOrganizer.locale || "en" },
+          language: { translate, locale: resolveLocale(originalOrganizer.locale) },
         };
       }
     }

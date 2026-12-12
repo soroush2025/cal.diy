@@ -23,6 +23,7 @@ import type {
 } from "@calcom/features/bookings/lib/dto/types";
 import EventManager, { placeholderCreatedEvent } from "@calcom/features/bookings/lib/EventManager";
 import { getAssignmentReasonCategory } from "@calcom/features/bookings/lib/getAssignmentReasonCategory";
+import { getBookingLanguage } from "@calcom/features/bookings/lib/getBookingLanguage";
 import type { CheckBookingAndDurationLimitsService } from "@calcom/features/bookings/lib/handleNewBooking/checkBookingAndDurationLimits";
 import { handlePayment } from "@calcom/features/bookings/lib/handlePayment";
 import { handleWebhookTrigger } from "@calcom/features/bookings/lib/handleWebhookTrigger";
@@ -62,6 +63,7 @@ import { ErrorWithCode } from "@calcom/lib/errors";
 import { extractBaseEmail } from "@calcom/lib/extract-base-email";
 import { getBlacklistedGuestEmails } from "@calcom/lib/getBlacklistedGuestEmails";
 import { HttpError } from "@calcom/lib/http-error";
+import { resolveLocale } from "@calcom/lib/localeDefaults";
 import { criticalLogger } from "@calcom/lib/logger.server";
 import { getPiiFreeCalendarEvent, getPiiFreeEventType } from "@calcom/lib/piiFreeData";
 import { safeStringify } from "@calcom/lib/safeStringify";
@@ -309,10 +311,7 @@ export async function computeTeamData({
         firstName: "",
         lastName: "",
         timeZone: user.timeZone,
-        language: {
-          translate: await getTranslation(user.locale ?? "en", "common"),
-          locale: user.locale ?? "en",
-        },
+        language: await getBookingLanguage(user.locale),
       };
     });
 
@@ -634,8 +633,8 @@ async function handler(
   }
 
   const fullName = getFullName(bookerName);
-  // Why are we only using "en" locale
-  const tGuests = await getTranslation("en", "common");
+  const guestLocale = resolveLocale();
+  const tGuests = await getTranslation(guestLocale, "common");
 
   const dynamicUserList = Array.isArray(reqBody.user) ? reqBody.user : getUsernameList(reqBody.user);
   if (!eventType)
@@ -1156,7 +1155,7 @@ async function handler(
     ? (users.find((user) => user.email === reqBody.teamMemberEmail) ?? users[0])
     : users[0];
 
-  const tOrganizer = await getTranslation(organizerUser?.locale ?? "en", "common");
+  const tOrganizer = await getTranslation(resolveLocale(organizerUser?.locale), "common");
   const allCredentials = await getAllCredentialsIncludeServiceAccountKey(organizerUser, eventType);
 
   // If the Organizer himself is rescheduling, the booker should be sent the communication in his timezone and locale.
@@ -1165,10 +1164,13 @@ async function handler(
       ? originalRescheduledBooking.attendees.find((attendee) => attendee.email === bookerEmail)
       : null;
 
-  const attendeeLanguage = attendeeInfoOnReschedule ? attendeeInfoOnReschedule.locale : language;
+  // Rescheduling must retain the original attendee's locale even if it is no longer offered in the UI.
+  const attendeeLanguage = attendeeInfoOnReschedule
+    ? (attendeeInfoOnReschedule.locale ?? resolveLocale())
+    : resolveLocale(language);
   const attendeeTimezone = attendeeInfoOnReschedule ? attendeeInfoOnReschedule.timeZone : reqBody.timeZone;
 
-  const tAttendees = await getTranslation(attendeeLanguage ?? "en", "common");
+  const tAttendees = await getTranslation(attendeeLanguage, "common");
 
   const isManagedEventType = !!eventType.parentId;
 
@@ -1213,7 +1215,7 @@ async function handler(
       firstName: (typeof bookerName === "object" && bookerName.firstName) || "",
       lastName: (typeof bookerName === "object" && bookerName.lastName) || "",
       timeZone: attendeeTimezone,
-      language: { translate: tAttendees, locale: attendeeLanguage ?? "en" },
+      language: { translate: tAttendees, locale: attendeeLanguage },
     },
   ];
 
@@ -1254,7 +1256,7 @@ async function handler(
       firstName: "",
       lastName: "",
       timeZone: attendeeTimezone,
-      language: { translate: tGuests, locale: "en" },
+      language: { translate: tGuests, locale: guestLocale },
     });
     return guestArray;
   }, [] as Invitee);
@@ -1372,7 +1374,7 @@ async function handler(
       username: organizerUser.username || undefined,
       usernameInOrg: organizerOrganizationProfile?.username || undefined,
       timeZone: organizerUser.timeZone,
-      language: { translate: tOrganizer, locale: organizerUser.locale ?? "en" },
+      language: { translate: tOrganizer, locale: resolveLocale(organizerUser.locale) },
       timeFormat: getTimeFormatStringFromUserTimeFormat(organizerUser.timeFormat),
     },
     attendees: attendeesList,
@@ -1879,7 +1881,7 @@ async function handler(
           email: originalRescheduledBooking.user.email,
           username: originalRescheduledBooking.user.username || undefined,
           timeZone: originalRescheduledBooking.user.timeZone,
-          language: { translate: tOrganizer, locale: originalRescheduledBooking.user.locale ?? "en" },
+          language: await getBookingLanguage(originalRescheduledBooking.user.locale),
           timeFormat: getTimeFormatStringFromUserTimeFormat(originalRescheduledBooking.user.timeFormat),
         },
         destinationCalendar: previousHostDestinationCalendar,

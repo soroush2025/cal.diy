@@ -11,6 +11,8 @@ import { ErrorCode } from "@calcom/lib/errorCodes";
 import { ErrorWithCode } from "@calcom/lib/errors";
 import logger from "@calcom/lib/logger";
 import { getTranslation } from "@calcom/i18n/server";
+import { getBookingLanguage } from "@calcom/features/bookings/lib/getBookingLanguage";
+import { resolveLocale } from "@calcom/lib/localeDefaults";
 import prisma from "@calcom/prisma";
 import type { Prisma } from "@calcom/prisma/client";
 import type { CalendarEvent } from "@calcom/types/Calendar";
@@ -68,7 +70,7 @@ export const handleNoShowFee= async ({
   };
 }) => {
   const log = logger.getSubLogger({ prefix: [`[handleNoShowFee] bookingUid ${booking.uid}`] });
-  const tOrganizer = await getTranslation(booking.user?.locale ?? "en", "common");
+  const tOrganizer = await getTranslation(resolveLocale(booking.user?.locale), "common");
 
   const userId = booking.userId;
   const teamId = booking.eventType?.teamId;
@@ -87,10 +89,7 @@ export const handleNoShowFee= async ({
     name: bookingAttendee.name,
     email: bookingAttendee.email,
     timeZone: bookingAttendee.timeZone,
-    language: {
-      translate: await getTranslation(bookingAttendee.locale ?? "en", "common"),
-      locale: bookingAttendee.locale ?? "en",
-    },
+    language: await getBookingLanguage(bookingAttendee.locale),
   };
 
   const evt: CalendarEvent = {
@@ -102,7 +101,7 @@ export const handleNoShowFee= async ({
       email: booking?.userPrimaryEmail ?? booking.user?.email ?? "",
       name: booking.user?.name || "Nameless",
       timeZone: booking.user?.timeZone || "",
-      language: { translate: tOrganizer, locale: booking.user?.locale ?? "en" },
+      language: { translate: tOrganizer, locale: resolveLocale(booking.user?.locale) },
     },
     attendees: [attendee],
     hideOrganizerEmail: booking.eventType?.hideOrganizerEmail,

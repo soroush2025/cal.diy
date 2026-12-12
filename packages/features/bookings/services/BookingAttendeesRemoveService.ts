@@ -1,6 +1,6 @@
 import AttendeeCancelledEmail from "@calcom/emails/templates/attendee-cancelled-email";
+import { getBookingLanguage } from "@calcom/features/bookings/lib/getBookingLanguage";
 import type { PrismaBookingAttendeeRepository } from "@calcom/features/bookings/repositories/PrismaBookingAttendeeRepository";
-import { getTranslation } from "@calcom/i18n/server";
 import { ErrorWithCode } from "@calcom/lib/errors";
 import { extractBaseEmail } from "@calcom/lib/extract-base-email";
 import logger from "@calcom/lib/logger";
@@ -111,10 +111,7 @@ export class BookingAttendeesRemoveService {
       name: attendee.name,
       email: attendee.email,
       timeZone: attendee.timeZone,
-      language: {
-        translate: await getTranslation(attendee.locale ?? "en", "common"),
-        locale: attendee.locale ?? "en",
-      },
+      language: await getBookingLanguage(attendee.locale),
     };
   }
 
