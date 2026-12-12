@@ -164,3 +164,10 @@ Phase 7 verification used a local Docker image rebuilt from the existing depende
 - Phase 3: the validator reports 0 errors and 100% coverage.
 - Phase 4: the fa Playwright test passes; LTR/RTL screenshot pairs for every surface.
 - Phase 5: a smoke test against the rebuilt Docker image.
+
+## Phase 8 — URL-based fa/en localization (branch feat/url-locale-routing)
+- [x] 8.1 Proxy prefix handling, 5-level `resolveLocale`, cookie read server-side, reserved `fa`/`en` usernames.
+- [x] 8.2 Signup, setup and OAuth store `User.locale`.
+- [x] 8.3 Bilingual landing page and language switcher on auth and booking pages.
+- [x] 8.4 Deployed `calcom` only; verified lang/dir, cookie persistence, switcher, signup DB locale and Mailpit email language. Screenshots in `docs/screenshots/url-locale`.
+- [ ] 8.5 Not done: Mailpit-link flows for reset/verify through the browser, booking-page switcher visual check, attendee `"en"` default in `CalendarEventBuilder`/`createNewSeat`, full unit suite, Playwright specs committed.

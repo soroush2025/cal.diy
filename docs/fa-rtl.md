@@ -47,6 +47,14 @@ Both session and token requests use the same locale resolution order.
 
 A Persian account starts its week on Saturday unless an explicit week start was selected. Other new accounts default to Sunday. Existing preferences are preserved when signing in, changing language or accepting an invitation. No migration is needed.
 
+### URL-based language (`/fa`, `/en`)
+
+- `/fa` and `/en` (and `/fa/<path>`, `/en/<path>`) work without signing in. `apps/web/proxy.ts` strips the prefix, forwards it as the `x-cal-url-locale` request header (client-supplied values are discarded) and sets the `calNewLocale` cookie. `parseLocalePrefix` in `packages/lib/localeDefaults.ts` skips `/api` and `/_next`.
+- `resolveLocale(saved, acceptLanguage, { urlLocale, cookieLocale })` order: URL, saved user preference, validated cookie, Accept-Language, `DEFAULT_LOCALE`. A shared link never writes `User.locale`; only Settings → General does.
+- `/fa` and `/en` are reserved usernames (`checkRegularUsername`). Unprefixed URLs keep working.
+- Signup, admin setup and new OAuth users store `User.locale` (fa → Saturday, en → Sunday). Existing users with a null locale are not backfilled.
+- The `LanguageSwitcher` (`apps/web/components`) is on the landing page, login, signup, setup, forgot-password and public booking pages.
+
 ### Switching a user to Farsi
 
 - For a signed-in user, the saved locale in the session token is used first. Changing the language under Settings → My account → General (`/settings/my-account/general`) updates it.
