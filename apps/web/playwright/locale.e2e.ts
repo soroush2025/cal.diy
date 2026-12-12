@@ -74,7 +74,7 @@ test.describe("unauthorized user sees correct translations (zh)", async () => {
     await page.goto("/");
     await page.waitForLoadState("domcontentloaded");
 
-    await page.locator("html[lang=zh]").waitFor({ state: "attached" });
+    await page.locator("html[lang=zh-CN]").waitFor({ state: "attached" });
     await page.locator("html[dir=ltr]").waitFor({ state: "attached" });
 
     {
@@ -167,15 +167,14 @@ test.describe("unauthorized user sees correct translations (pt-br)", async () =>
 
 test.describe("unauthorized user sees correct translations (es-419)", async () => {
   test.use({
-    locale: "es",
+    locale: "es-419",
   });
 
   test("should use correct translations and html attributes", async ({ page }) => {
     await page.goto("/");
     await page.waitForLoadState("domcontentloaded");
 
-    // es-419 is disabled in i18n config, so es should be used as fallback
-    await page.locator("html[lang=es]").waitFor({ state: "attached" });
+    await page.locator("html[lang=es-419]").waitFor({ state: "attached" });
     await page.locator("html[dir=ltr]").waitFor({ state: "attached" });
 
     {

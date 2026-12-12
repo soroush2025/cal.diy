@@ -1,9 +1,6 @@
-import { parse } from "accept-language-parser";
-import { lookup } from "bcp-47-match";
+import { resolveLocale } from "@calcom/lib/localeDefaults";
 import type { GetTokenParams } from "next-auth/jwt";
 import { getToken } from "next-auth/jwt";
-
-import { i18n } from "@calcom/i18n/next-i18next.config";
 
 type ReadonlyHeaders = Awaited<ReturnType<typeof import("next/headers").headers>>;
 type ReadonlyRequestCookies = Awaited<ReturnType<typeof import("next/headers").cookies>>;
@@ -19,13 +16,6 @@ type ReadonlyRequestCookies = Awaited<ReturnType<typeof import("next/headers").c
  * token has expired (30 days). This should be fine as we call `/auth/session`
  * frequently enough on the client-side to keep the session alive.
  */
-// Ignore an unsupported value so a typo in the env can't produce a locale with no translations.
-const getConfiguredDefaultLocale = (): string | undefined => {
-  const configured = process.env.DEFAULT_LOCALE;
-  if (!configured) return undefined;
-  return lookup(i18n.locales, configured);
-};
-
 export const getLocale = async (
   req:
     | GetTokenParams["req"]
@@ -38,37 +28,8 @@ export const getLocale = async (
     req: req as GetTokenParams["req"],
   });
 
-  const tokenLocale = token?.["locale"];
-
-  if (tokenLocale) {
-    return tokenLocale;
-  }
-
   const acceptLanguage =
     req.headers instanceof Headers ? req.headers.get("accept-language") : req.headers["accept-language"];
 
-  const languages = acceptLanguage ? parse(acceptLanguage) : [];
-
-  const defaultLocale = getConfiguredDefaultLocale();
-
-  if (defaultLocale && !languages[0]?.code) {
-    return defaultLocale;
-  }
-
-  const code: string = languages[0]?.code ?? "";
-  const region: string = languages[0]?.region ?? "";
-
-  // the code should consist of 2 or 3 lowercase letters
-  // the regex underneath is more permissive
-  const testedCode = /^[a-zA-Z]+$/.test(code) ? code : "en";
-
-  // the code should consist of either 2 uppercase letters or 3 digits
-  // the regex underneath is more permissive
-  const testedRegion = /^[a-zA-Z0-9]+$/.test(region) ? region : "";
-
-  const requestedLocale = `${testedCode}${testedRegion !== "" ? "-" : ""}${testedRegion}`;
-
-  // use fallback to closest supported locale.
-  // for instance, es-419 will be transformed to es
-  return lookup(i18n.locales, requestedLocale) ?? defaultLocale ?? "en";
+  return resolveLocale(token?.locale, acceptLanguage);
 };

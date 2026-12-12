@@ -3,6 +3,7 @@ import { UserRepository } from "@calcom/features/users/repositories/UserReposito
 import { WEBAPP_URL } from "@calcom/lib/constants";
 import { ErrorCode } from "@calcom/lib/errorCodes";
 import { ErrorWithCode } from "@calcom/lib/errors";
+import { resolveLocale } from "@calcom/lib/localeDefaults";
 import logger from "@calcom/lib/logger";
 import { safeStringify } from "@calcom/lib/safeStringify";
 import prisma from "@calcom/prisma";
@@ -56,7 +57,7 @@ async function getUserFromSession(ctx: SessionContext, session: Maybe<Session>) 
   const orgMetadata = teamMetadataSchema.parse(user.profile?.organization?.metadata || {});
   // This helps to prevent reaching the 4MB payload limit by avoiding base64 and instead passing the avatar url
 
-  const locale = user?.locale ?? ctx.locale ?? "en";
+  const locale = resolveLocale(user.locale ?? ctx.locale, ctx.req?.headers?.["accept-language"]);
   const { members = [], ..._organization } = user.profile?.organization || {};
   const isOrgAdmin = members.some((member: { role: string }) => ["OWNER", "ADMIN"].includes(member.role));
 
