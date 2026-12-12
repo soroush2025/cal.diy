@@ -503,7 +503,11 @@ describe("Azure AD signIn callback", () => {
 
     const authModule = await import("./next-auth-options");
     getOptions = authModule.getOptions;
-    const options = getOptions({ getDubId: () => undefined, getTrackingData: () => ({}) as any });
+    const options = getOptions({
+      acceptLanguage: "fa-IR, en;q=0.8",
+      getDubId: () => undefined,
+      getTrackingData: () => ({}),
+    });
     signInCallback = options.callbacks!.signIn! as any;
   });
 
@@ -681,6 +685,9 @@ describe("Azure AD signIn callback", () => {
         email: undefined,
       } as any);
 
+      expect(mockPrismaUserCreate).toHaveBeenCalledWith(
+        expect.objectContaining({ data: expect.objectContaining({ weekStart: "Saturday" }) })
+      );
       expect(mockUpdateProfilePhotoMicrosoft).toHaveBeenCalledWith("new-user-token", 100);
     });
 

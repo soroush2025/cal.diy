@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 import Schedule from "@calcom/web/modules/schedules/components/Schedule";
 import { DEFAULT_SCHEDULE } from "@calcom/lib/availability";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
+import { weekStartNum } from "@calcom/lib/weekstart";
 import { trpc } from "@calcom/trpc/react";
 import type { AppRouter } from "@calcom/trpc/types/server/routers/_app";
 import { Button } from "@calcom/ui/components/button";
@@ -13,6 +14,7 @@ import type { TRPCClientErrorLike } from "@trpc/client";
 interface ISetupAvailabilityProps {
   nextStep: () => void;
   defaultScheduleId?: number | null;
+  weekStart: string;
 }
 
 const SetupAvailability = (props: ISetupAvailabilityProps) => {
@@ -70,7 +72,11 @@ const SetupAvailability = (props: ISetupAvailabilityProps) => {
         }
       }}>
       <div className="bg-default dark:text-inverted text-emphasis border-subtle w-full rounded-md border">
-        <Schedule control={availabilityForm.control} name="schedule" weekStart={1} />
+        <Schedule
+          control={availabilityForm.control}
+          name="schedule"
+          weekStart={weekStartNum(props.weekStart)}
+        />
       </div>
 
       <div>

@@ -10,6 +10,7 @@ const handler = (req: NextApiRequest, res: NextApiResponse) =>
     req,
     res,
     getOptions({
+      acceptLanguage: req.headers["accept-language"],
       getDubId: () => req.cookies.dub_id || req.cookies.dclid,
       getTrackingData: () => getTrackingFromCookies(req.cookies, req.query),
     })

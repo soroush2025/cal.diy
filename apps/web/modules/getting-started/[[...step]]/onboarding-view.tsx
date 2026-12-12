@@ -189,7 +189,11 @@ const OnboardingPage = (props: PageProps) => {
                 )}
 
                 {currentStep === "setup-availability" && (
-                  <SetupAvailability nextStep={goToNextStep} defaultScheduleId={user.defaultScheduleId} />
+                  <SetupAvailability
+                    nextStep={goToNextStep}
+                    defaultScheduleId={user.defaultScheduleId}
+                    weekStart={user.weekStart}
+                  />
                 )}
                 {currentStep === "user-profile" && <UserProfile user={user} />}
               </Suspense>

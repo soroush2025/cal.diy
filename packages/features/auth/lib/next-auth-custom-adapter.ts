@@ -1,5 +1,6 @@
 import type { Adapter, AdapterUser, AdapterAccount } from "next-auth/adapters";
 
+import { getDefaultWeekStart, resolveLocale } from "@calcom/lib/localeDefaults";
 import type { PrismaClient } from "@calcom/prisma";
 import type { Account, IdentityProvider, User } from "@calcom/prisma/client";
 import { Prisma } from "@calcom/prisma/client";
@@ -60,10 +61,15 @@ const getAccountWhere = (provider: string, providerAccountId: string) => ({
   provider_providerAccountId: { provider, providerAccountId },
 });
 
-export default function CalComAdapter(prismaClient: PrismaClient): Adapter {
+export default function CalComAdapter(prismaClient: PrismaClient, acceptLanguage?: string): Adapter {
   return {
     createUser: async (data: Omit<AdapterUser, "id">) => {
-      const user = await prismaClient.user.create({ data: createUserData(data) });
+      const user = await prismaClient.user.create({
+        data: {
+          ...createUserData(data),
+          weekStart: getDefaultWeekStart(resolveLocale(null, acceptLanguage)),
+        },
+      });
       return toAdapterUser(user);
     },
 

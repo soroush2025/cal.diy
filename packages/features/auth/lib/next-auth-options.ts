@@ -27,6 +27,7 @@ import {
 import { symmetricDecrypt, symmetricEncrypt } from "@calcom/lib/crypto";
 import { defaultCookies } from "@calcom/lib/default-cookies";
 import { isENVDev } from "@calcom/lib/env";
+import { getDefaultWeekStart, resolveLocale } from "@calcom/lib/localeDefaults";
 import logger from "@calcom/lib/logger";
 import { randomString } from "@calcom/lib/random";
 import { safeStringify } from "@calcom/lib/safeStringify";
@@ -369,17 +370,21 @@ function isNumber(n: string) {
   return !Number.isNaN(parseFloat(n)) && !Number.isNaN(+n);
 }
 
-const calcomAdapter = CalComAdapter(prisma);
-
-export const getOptions = ({
-  getDubId,
-  getTrackingData,
-}: {
+type AuthRequestOptions = {
+  acceptLanguage?: string;
   /** so we can extract the Dub cookie in both pages and app routers */
   getDubId: () => string | undefined;
   /** Ad tracking data for Stripe customer metadata */
   getTrackingData: () => TrackingData;
-}): AuthOptions => ({
+};
+
+export const getOptions = (options: AuthRequestOptions): AuthOptions =>
+  buildOptions(options, CalComAdapter(prisma, options.acceptLanguage));
+
+const buildOptions = (
+  { getDubId, acceptLanguage }: AuthRequestOptions,
+  calcomAdapter: ReturnType<typeof CalComAdapter>
+): AuthOptions => ({
   adapter: calcomAdapter,
   session: {
     strategy: "jwt",
@@ -434,7 +439,7 @@ export const getOptions = ({
           ...token,
           profileId: session?.profileId ?? token.profileId ?? null,
           upId: session?.upId ?? token.upId ?? null,
-          locale: session?.locale ?? token.locale ?? "en",
+          locale: session?.locale ?? token.locale,
           name: session?.name ?? token.name,
           username: session?.username ?? token.username,
           email: session?.email ?? token.email,
@@ -1114,6 +1119,7 @@ export const getOptions = ({
               // Slugify the incoming name and append a few random characters to
               // prevent conflicts for users with the same name.
               username: newUsername,
+              weekStart: getDefaultWeekStart(resolveLocale(null, acceptLanguage)),
               emailVerified: new Date(Date.now()),
               name: user.name,
               ...(user.image && { avatarUrl: user.image }),

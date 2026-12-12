@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import { formatToLocalizedDate } from "@calcom/lib/dayjs";
 import { getUserAvatarUrl } from "@calcom/lib/getAvatarUrl";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
 import { defaultLocaleOption, localeOptions } from "@calcom/lib/i18n";
+import { getDefaultWeekStart } from "@calcom/lib/localeDefaults";
 import { nameOfDay } from "@calcom/lib/weekday";
 import { Avatar } from "@calcom/ui/components/avatar";
 import { Button } from "@calcom/ui/components/button";
@@ -102,7 +103,12 @@ export function UserForm({
     { value: "GOOGLE", label: "GOOGLE" },
   ];
 
-  const defaultLocale = defaultValues?.locale || defaultLocaleOption.value;
+  const defaultLocale = defaultValues
+    ? defaultValues.locale || defaultLocaleOption.value
+    : language || localeProp;
+  const weekStartSelected = useRef(false);
+  const weekStartForLocale = (locale: string) =>
+    weekStartOptions.find((option) => option.value === getDefaultWeekStart(locale)) ?? weekStartOptions[0];
 
   const form = useForm<FormValues>({
     defaultValues: {
@@ -123,12 +129,9 @@ export function UserForm({
         label: timeFormatOptions.find((option) => option.value === defaultValues?.timeFormat)?.label || "12",
       },
       timeZone: defaultValues?.timeZone || "",
-      weekStart: {
-        value: defaultValues?.weekStart || weekStartOptions[0].value,
-        label:
-          weekStartOptions.find((option) => option.value === defaultValues?.weekStart)?.label ||
-          weekStartOptions[0].label,
-      },
+      weekStart:
+        weekStartOptions.find((option) => option.value === defaultValues?.weekStart) ??
+        weekStartForLocale(defaultLocale),
       role: {
         value: defaultValues?.role || userRoleOptions[0].value,
         label:
@@ -229,7 +232,12 @@ export function UserForm({
               className="capitalize"
               options={localeOptions}
               value={value}
-              onChange={onChange}
+              onChange={(option) => {
+                onChange(option);
+                if (option && !defaultValues && !weekStartSelected.current) {
+                  form.setValue("weekStart", weekStartForLocale(option.value));
+                }
+              }}
             />
           </>
         )}
@@ -282,7 +290,9 @@ export function UserForm({
               value={weekStartOptions.find((option) => option.value === (typeof value === "object" ? value?.value : value)) || value}
               options={weekStartOptions}
               onChange={(event) => {
-                if (event) form.setValue("weekStart", { ...event });
+                if (!event) return;
+                weekStartSelected.current = true;
+                form.setValue("weekStart", { ...event });
               }}
             />
           </>
