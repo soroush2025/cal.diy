@@ -134,7 +134,7 @@ export function Authorize() {
   if (client.isTrusted) {
     return (
       <div className="flex justify-center pt-32">
-        <div className="flex items-center space-x-3">
+        <div className="flex items-center gap-x-3">
           <span className="text-lg font-medium text-gray-700">{t("authorizing")}</span>
         </div>
       </div>
@@ -152,7 +152,7 @@ export function Authorize() {
             imageSrc={client.logo}
             size="lg"
           />
-          <div className="relative -ml-6 w-24 h-24">
+          <div className="relative -ms-6 w-24 h-24">
             <div className="flex absolute inset-0 justify-center items-center">
               <div className="bg-default flex h-[70px] w-[70px] items-center  justify-center rounded-full">
                 <img src="/cal-com-icon.svg" alt="Logo" className="w-16 h-16 rounded-full" />
@@ -231,9 +231,9 @@ export function Authorize() {
         </ul>
         <div className="flex p-3 mt-8 mb-8 rounded-md bg-subtle">
           <div>
-            <InfoIcon className="mr-1 mt-0.5 h-4 w-4" />
+            <InfoIcon className="me-1 mt-0.5 h-4 w-4" />
           </div>
-          <div className="ml-1">
+          <div className="ms-1">
             <div className="mb-1 text-sm font-medium">
               {t("allow_client_to_do", { clientName: client.name })}
             </div>
@@ -243,7 +243,7 @@ export function Authorize() {
         <div className="-mx-9 mb-4 border-b border-subtle border-" />
         <div className="flex justify-end">
           <Button
-            className="mr-2"
+            className="me-2"
             color="minimal"
             onClick={() => {
               const separator = client.redirectUri.includes("?") ? "&" : "?";

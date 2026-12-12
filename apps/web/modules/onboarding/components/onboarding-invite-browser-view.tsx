@@ -232,10 +232,10 @@ export const OnboardingInviteBrowserView = ({
                     className="border-default mb-4 h-12 w-12 border-2"
                   />
                 )}
-                <h2 className="text-emphasis font-cal w-full text-left text-xl font-semibold leading-tight">
+                <h2 className="text-emphasis font-cal w-full text-start text-xl font-semibold leading-tight">
                   {displayName}
                 </h2>
-                <p className="text-subtle text-left text-sm font-normal leading-tight">
+                <p className="text-subtle text-start text-sm font-normal leading-tight">
                   {displayBio || "We're emailing you all the details"}
                 </p>
               </div>
