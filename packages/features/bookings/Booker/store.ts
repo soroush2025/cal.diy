@@ -268,6 +268,20 @@ const _iso_3166_1_alpha_2_codes = [
 export const formatMonthParam = (date: Dayjs, system: CalendarSystem): string =>
   system === "gregory" ? date.format("YYYY-MM") : startOfCalendarMonth(date, system).format("YYYY-MM-DD");
 
+const getInitialMonth = (calendarSystem: CalendarSystem) => {
+  const monthParam = getQueryParam("month");
+  const dateParam = getQueryParam("date");
+  const selectedDate = dateParam ? dayjs(dateParam) : null;
+
+  if (monthParam && calendarSystem === "persian" && /^\d{4}-\d{2}$/.test(monthParam)) {
+    // A Gregorian month may span two Jalali months. Keep a linked date in the visible month.
+    const monthAnchor = selectedDate?.format("YYYY-MM") === monthParam ? selectedDate : dayjs(monthParam);
+    if (monthAnchor.isValid()) return formatMonthParam(monthAnchor, calendarSystem);
+  }
+
+  return monthParam || formatMonthParam(selectedDate?.isValid() ? selectedDate : dayjs(), calendarSystem);
+};
+
 export type CountryCode = (typeof _iso_3166_1_alpha_2_codes)[number];
 
 /**
@@ -456,9 +470,16 @@ export const createBookerStore = (calendarSystem: CalendarSystem = "gregory") =>
   createWithEqualityFn<BookerStore>((set, get) => ({
     calendarSystem,
     setCalendarSystem: (newSystem: CalendarSystem) => {
-      if (newSystem === get().calendarSystem) return;
-      const currentMonth = get().month;
-      const month = formatMonthParam(currentMonth ? dayjs(currentMonth) : dayjs(), newSystem);
+      const { calendarSystem: currentSystem, month: currentMonth, selectedDate } = get();
+      if (newSystem === currentSystem) return;
+
+      const currentMonthDate = currentMonth ? dayjs(currentMonth) : dayjs();
+      const selection = selectedDate ? dayjs(selectedDate) : null;
+      const monthAnchor =
+        selection?.isValid() && isSameCalendarMonth(selection, currentMonthDate, currentSystem)
+          ? selection
+          : currentMonthDate;
+      const month = formatMonthParam(monthAnchor, newSystem);
       set({ calendarSystem: newSystem, month });
       // Only a month already in the URL would be left disagreeing with the grid.
       if (getQueryParam("month") && (!get().isPlatform || get().allowUpdatingUrlParams)) {
@@ -547,12 +568,7 @@ export const createBookerStore = (calendarSystem: CalendarSystem = "gregory") =>
     setVerificationCode: (code: string | null) => {
       set({ verificationCode: code });
     },
-    month:
-      getQueryParam("month") ||
-      (getQueryParam("date") && dayjs(getQueryParam("date")).isValid()
-        ? formatMonthParam(dayjs(getQueryParam("date")), calendarSystem)
-        : null) ||
-      formatMonthParam(dayjs(), calendarSystem),
+    month: getInitialMonth(calendarSystem),
     setMonth: (month: string | null) => {
       if (!month) {
         removeQueryParam("month");

@@ -34,6 +34,67 @@ describe("Booker store month state", () => {
     });
   });
 
+  describe("linked month and date", () => {
+    const originalUrl = window.location.href;
+
+    afterEach(() => {
+      window.history.replaceState(null, "", originalUrl);
+    });
+
+    it("opens the selected Jalali month for a legacy Gregorian month link", () => {
+      window.history.replaceState(null, "", "?month=2026-12&date=2026-12-25");
+
+      expect(createBookerStore("persian").getState().month).toBe("2026-12-22");
+      expect(createBookerStore("gregory").getState().month).toBe("2026-12");
+    });
+
+    it("uses the first day of a legacy month link when no date is supplied", () => {
+      window.history.replaceState(null, "", "?month=2026-12");
+
+      expect(createBookerStore("persian").getState().month).toBe("2026-11-22");
+    });
+
+    it("keeps an explicit Jalali month when both month and date are present", () => {
+      window.history.replaceState(null, "", "?month=2026-11-22&date=2026-12-25");
+
+      expect(createBookerStore("persian").getState().month).toBe("2026-11-22");
+    });
+
+    it("preserves a date-only link when switching to the Persian calendar", () => {
+      window.history.replaceState(null, "", "?date=2026-12-25");
+      const store = createBookerStore("gregory");
+
+      store.getState().setCalendarSystem("persian");
+
+      expect(store.getState().month).toBe("2026-12-22");
+    });
+
+    it("preserves the selected date's Gregorian month when switching from Persian", () => {
+      window.history.replaceState(null, "", "?month=2026-12&date=2026-12-09");
+      const store = createBookerStore("persian");
+      expect(store.getState().month).toBe("2026-11-22");
+
+      store.getState().setCalendarSystem("gregory");
+
+      expect(store.getState().month).toBe("2026-12");
+    });
+
+    it("keeps the linked date's month when the locale changes after initializing the store", () => {
+      window.history.replaceState(null, "", "?month=2026-12&date=2026-12-25");
+      const store = createBookerStore("gregory");
+
+      store.getState().setCalendarSystem("persian");
+
+      expect(store.getState().month).toBe("2026-12-22");
+      expect(new URLSearchParams(window.location.search).get("month")).toBe("2026-12-22");
+
+      store.getState().setCalendarSystem("gregory");
+
+      expect(store.getState().month).toBe("2026-12");
+      expect(new URLSearchParams(window.location.search).get("month")).toBe("2026-12");
+    });
+  });
+
   describe("setCalendarSystem", () => {
     it("re-normalizes the month when the calendar changes", () => {
       const store = createBookerStore("gregory");
