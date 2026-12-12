@@ -2,6 +2,7 @@ import dayjs from "@calcom/dayjs";
 import { sendPasswordResetEmail } from "@calcom/emails/auth-email-service";
 import { PASSWORD_RESET_EXPIRY_HOURS } from "@calcom/features/auth/lib/passwordResetRequest";
 import { getTranslation } from "@calcom/i18n/server";
+import { resolveLocale } from "@calcom/lib/localeDefaults";
 import { prisma } from "@calcom/prisma";
 
 import type { TrpcSessionUser } from "../../../types";
@@ -32,7 +33,7 @@ const sendPasswordResetHandler = async ({ input }: GetOptions) => {
     throw new Error("User not found");
   }
 
-  const t = await getTranslation(user.locale ?? "en", "common");
+  const t = await getTranslation(resolveLocale(user.locale), "common");
 
   const expiry = dayjs().add(PASSWORD_RESET_EXPIRY_HOURS, "hours").toDate();
 

@@ -1,14 +1,12 @@
+import { getTranslation } from "@calcom/i18n/server";
 import { EMAIL_FROM_NAME } from "@calcom/lib/constants";
-
+import { getConfiguredDefaultLocale } from "@calcom/lib/localeDefaults";
+import type { TFunction } from "i18next";
 import renderEmail from "../src/renderEmail";
+import type { Feedback } from "../src/templates/FeedbackEmail";
 import BaseEmail from "./_base-email";
 
-export interface Feedback {
-  username: string;
-  email: string;
-  rating: string;
-  comment: string;
-}
+export type { Feedback };
 
 export default class FeedbackEmail extends BaseEmail {
   feedback: Feedback;
@@ -19,21 +17,23 @@ export default class FeedbackEmail extends BaseEmail {
   }
 
   protected async getNodeMailerPayload(): Promise<Record<string, unknown>> {
+    const t = await getTranslation(getConfiguredDefaultLocale(), "common");
+
     return {
       from: `${EMAIL_FROM_NAME} <${this.getMailerOptions().from}>`,
       to: process.env.SEND_FEEDBACK_EMAIL,
-      subject: `User Feedback`,
-      html: await renderEmail("FeedbackEmail", this.feedback),
-      text: this.getTextBody(),
+      subject: t("feedback_email_subject"),
+      html: await renderEmail("FeedbackEmail", { ...this.feedback, t }),
+      text: this.getTextBody(t),
     };
   }
 
-  protected getTextBody(): string {
+  protected getTextBody(t: TFunction): string {
     return `
-User: ${this.feedback.username}
-Email: ${this.feedback.email}
-Rating: ${this.feedback.rating}
-Comment: ${this.feedback.comment}
+${t("user")}: ${this.feedback.username}
+${t("email")}: ${this.feedback.email}
+${t("rating")}: ${this.feedback.rating}
+${t("feedback_email_comment")}: ${this.feedback.comment}
     `;
   }
 }

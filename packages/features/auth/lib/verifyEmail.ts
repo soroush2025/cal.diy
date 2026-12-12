@@ -12,6 +12,7 @@ import { checkRateLimitAndThrowError } from "@calcom/lib/checkRateLimitAndThrowE
 import { WEBAPP_URL } from "@calcom/lib/constants";
 import logger from "@calcom/lib/logger";
 import { getTranslation } from "@calcom/i18n/server";
+import { resolveLocale } from "@calcom/lib/localeDefaults";
 import { hashEmail } from "@calcom/lib/server/PiiHasher";
 import { prisma } from "@calcom/prisma";
 import { totp } from "otplib";
@@ -38,7 +39,7 @@ export const sendEmailVerification = async ({
   extraParams,
 }: VerifyEmailType) => {
   const token = randomBytes(32).toString("hex");
-  const translation = await getTranslation(language ?? "en", "common");
+  const translation = await getTranslation(resolveLocale(language), "common");
   const featuresRepository = new FeaturesRepository(prisma);
   const emailVerification = await featuresRepository.checkIfFeatureIsEnabledGlobally("email-verification");
 
@@ -101,7 +102,7 @@ export const sendEmailVerificationByCode = async ({
     return { ok: false, skipped: false };
   }
 
-  const translation = await getTranslation(language ?? "en", "common");
+  const translation = await getTranslation(resolveLocale(language), "common");
   const secret = createHash("md5")
     .update(email + process.env.CALENDSO_ENCRYPTION_KEY)
     .digest("hex");
@@ -134,7 +135,7 @@ interface ChangeOfEmail {
 
 export const sendChangeOfEmailVerification = async ({ user, language }: ChangeOfEmail) => {
   const token = randomBytes(32).toString("hex");
-  const translation = await getTranslation(language ?? "en", "common");
+  const translation = await getTranslation(resolveLocale(language), "common");
   const featuresRepository = new FeaturesRepository(prisma);
   const emailVerification = await featuresRepository.checkIfFeatureIsEnabledGlobally("email-verification");
 
