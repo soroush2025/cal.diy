@@ -3,7 +3,7 @@ import { cloneDeep } from "lodash";
 import { sendRescheduledSeatEmailAndSMS } from "@calcom/emails/email-manager";
 import { CalendarEventBuilder } from "@calcom/features/CalendarEventBuilder";
 import type EventManager from "@calcom/features/bookings/lib/EventManager";
-import { getTranslation } from "@calcom/i18n/server";
+import { getBookingLanguage } from "@calcom/features/bookings/lib/getBookingLanguage";
 import prisma from "@calcom/prisma";
 import type { Person, CalendarEvent } from "@calcom/types/Calendar";
 
@@ -18,10 +18,10 @@ const attendeeRescheduleSeatedBooking = async (
   originalBookingEvt: CalendarEvent,
   eventManager: EventManager
 ) => {
-  const { tAttendees, bookingSeat, bookerEmail, evt, eventType } = rescheduleSeatedBookingObject;
+  const { bookingSeat, bookerEmail, evt, eventType } = rescheduleSeatedBookingObject;
   let { originalRescheduledBooking } = rescheduleSeatedBookingObject;
 
-  seatAttendee["language"] = { translate: tAttendees, locale: bookingSeat?.attendee.locale ?? "en" };
+  seatAttendee["language"] = await getBookingLanguage(bookingSeat?.attendee.locale);
 
   // Set attendeeSeatId so that reschedule/cancel links in emails use seatUid instead of bookingUid
   evt.attendeeSeatId = bookingSeat?.referenceUid;
@@ -89,12 +89,11 @@ const attendeeRescheduleSeatedBooking = async (
   }
   // Add the new attendees to the new time slot booking attendees
   for (const attendee of newTimeSlotBooking.attendees) {
-    const translate = await getTranslation(attendee.locale ?? "en", "common");
     evt.attendees.push({
       email: attendee.email,
       name: attendee.name,
       timeZone: attendee.timeZone,
-      language: { translate, locale: attendee.locale ?? "en" },
+      language: await getBookingLanguage(attendee.locale),
     });
   }
 

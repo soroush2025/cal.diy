@@ -13,6 +13,8 @@ import { HttpError } from "@calcom/lib/http-error";
 import logger from "@calcom/lib/logger";
 import { safeStringify } from "@calcom/lib/safeStringify";
 import { getTranslation } from "@calcom/i18n/server";
+import { getBookingLanguage } from "@calcom/features/bookings/lib/getBookingLanguage";
+import { resolveLocale } from "@calcom/lib/localeDefaults";
 import prisma from "@calcom/prisma";
 import { WebhookTriggerEvents } from "@calcom/prisma/enums";
 import type { EventTypeMetadata } from "@calcom/prisma/zod-utils";
@@ -135,13 +137,13 @@ async function cancelAttendeeSeat(
       // as integrations was already updated
     }
 
-    const tAttendees = await getTranslation(attendee.locale ?? "en", "common");
+    const tAttendees = await getTranslation(resolveLocale(attendee.locale), "common");
 
     await sendCancelledSeatEmailsAndSMS(
       evt,
       {
         ...attendee,
-        language: { translate: tAttendees, locale: attendee.locale ?? "en" },
+        language: { translate: tAttendees, locale: resolveLocale(attendee.locale) },
       },
       eventTypeMetadata
     );
@@ -151,10 +153,7 @@ async function cancelAttendeeSeat(
     ? [
         {
           ...attendee,
-          language: {
-            translate: await getTranslation(attendee.locale ?? "en", "common"),
-            locale: attendee.locale ?? "en",
-          },
+          language: await getBookingLanguage(attendee.locale),
         },
       ]
     : [];

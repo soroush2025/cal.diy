@@ -5,7 +5,7 @@ import { PrismaOrgMembershipRepository } from "@calcom/features/membership/repos
 import { HttpError } from "@calcom/lib/http-error";
 import prisma from "@calcom/prisma";
 import { BookingStatus } from "@calcom/prisma/enums";
-import type { Person } from "@calcom/types/Calendar";
+import { getBookingLanguage } from "@calcom/features/bookings/lib/getBookingLanguage";
 
 import type { createLoggerWithEventDetails } from "../../handleNewBooking/logger";
 import type {
@@ -24,7 +24,7 @@ const rescheduleSeatedBooking = async (
   resultBooking: HandleSeatsResultBooking | null,
   loggerWithEventDetails: ReturnType<typeof createLoggerWithEventDetails>
 ) => {
-  const { evt, eventType, allCredentials, organizerUser, bookerEmail, tAttendees, bookingSeat, reqUserId } =
+  const { evt, eventType, allCredentials, organizerUser, bookerEmail, bookingSeat, reqUserId } =
     rescheduleSeatedBookingObject;
 
   const { originalRescheduledBooking } = rescheduleSeatedBookingObject;
@@ -58,21 +58,15 @@ const rescheduleSeatedBooking = async (
     throw new Error("Internal Error.");
   }
 
-  const updatedBookingAttendees = originalRescheduledBooking.attendees.reduce(
-    (filteredAttendees, attendee) => {
-      if (attendee.email === bookerEmail) {
-        return filteredAttendees; // skip current booker, as we know the language already.
-      }
-      filteredAttendees.push({
-        name: attendee.name,
-        email: attendee.email,
-        timeZone: attendee.timeZone,
-        language: { translate: tAttendees, locale: attendee.locale ?? "en" },
-      });
-      return filteredAttendees;
-    },
-    [] as Person[]
+  const attendees = await Promise.all(
+    originalRescheduledBooking.attendees.map(async ({ name, email, timeZone, locale }) => ({
+      name,
+      email,
+      timeZone,
+      language: await getBookingLanguage(locale),
+    }))
   );
+  const updatedBookingAttendees = attendees.filter((attendee) => attendee.email !== bookerEmail);
 
   // If original booking has video reference we need to add the videoCallData to the new evt
   const videoReference = originalRescheduledBooking.references.find((reference) =>
@@ -113,14 +107,7 @@ const rescheduleSeatedBooking = async (
     }
 
     // Moving forward in this block is the owner making changes to the booking. All attendees should be affected
-    evt.attendees = originalRescheduledBooking.attendees.map((attendee) => {
-      return {
-        name: attendee.name,
-        email: attendee.email,
-        timeZone: attendee.timeZone,
-        language: { translate: tAttendees, locale: attendee.locale ?? "en" },
-      };
-    });
+    evt.attendees = attendees;
 
     // If owner reschedules the event we want to update the entire booking
     // Also if owner is rescheduling there should be no bookingSeat
