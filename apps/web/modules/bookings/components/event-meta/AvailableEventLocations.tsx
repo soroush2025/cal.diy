@@ -6,6 +6,7 @@ import type {
 import { getLocationByType, getTranslatedLocation } from "@calcom/app-store/locations";
 import { useIsPlatform } from "@calcom/atoms/hooks/useIsPlatform";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
+import { localizeDigits } from "@calcom/lib/intlLocale";
 import invertLogoOnDark from "@calcom/lib/invertLogoOnDark";
 import classNames from "@calcom/ui/classNames";
 import { Tooltip } from "@calcom/ui/components/tooltip";
@@ -62,7 +63,7 @@ function RenderLocationTooltip({ locations }: { locations: LocationObject[] }) {
 }
 
 export function AvailableEventLocations({ locations }: { locations: LocationObject[] }) {
-  const { t } = useLocale();
+  const { t, i18n } = useLocale();
   const isPlatform = useIsPlatform();
 
   const renderLocations = locations.map(
@@ -109,7 +110,7 @@ export function AvailableEventLocations({ locations }: { locations: LocationObje
       <Tooltip content={<RenderLocationTooltip locations={locations} />}>
         <p className="line-clamp-1">
           {t("location_options", {
-            locationCount: filteredLocations.length,
+            locationCount: localizeDigits(filteredLocations.length, i18n.language),
           })}
         </p>
       </Tooltip>

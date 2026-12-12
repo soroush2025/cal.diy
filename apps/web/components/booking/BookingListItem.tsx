@@ -8,11 +8,12 @@ import { getSuccessPageLocationMessage, guessEventLocationType } from "@calcom/a
 import dayjs from "@calcom/dayjs";
 // TODO: Use browser locale, implement Intl in Dayjs maybe?
 import "@calcom/dayjs/locales";
+import { formatTimeOfDay } from "@calcom/lib/dateTimeFormatter";
 import { formatTime } from "@calcom/lib/dayjs";
 import { useCopy } from "@calcom/lib/hooks/useCopy";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
 import { formatInLocaleCalendar } from "@calcom/lib/calendarDateFormat";
-import { localizeDigits } from "@calcom/lib/intlLocale";
+import { isFarsi, localizeDigits } from "@calcom/lib/intlLocale";
 import { useGetTheme } from "@calcom/lib/hooks/useTheme";
 import isSmsCalEmail from "@calcom/lib/isSmsCalEmail";
 import { getEveryFreqFor } from "@calcom/lib/recurringStrings";
@@ -68,7 +69,15 @@ const formatLocalizedTime = (
   timeFormat: Parameters<typeof formatTime>[1],
   timeZone: Parameters<typeof formatTime>[2],
   language: string
-) => localizeDigits(formatTime(date, timeFormat, timeZone), language);
+) => {
+  if (!isFarsi(language)) return formatTime(date, timeFormat, timeZone);
+
+  const localTime = timeZone ? dayjs(date).tz(timeZone) : dayjs(date);
+  return formatTimeOfDay(localTime.hour(), localTime.minute(), {
+    locale: language,
+    hour12: timeFormat === 12,
+  });
+};
 
 type ParsedBooking = ReturnType<typeof buildParsedBooking>;
 type TeamEvent = Ensure<NonNullable<ParsedBooking["eventType"]>, "team">;

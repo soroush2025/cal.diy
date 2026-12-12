@@ -77,7 +77,7 @@ export const EventDuration = ({
 
   useEffect(() => {
     const timeout = setTimeout(() => {
-      if (isEmbed) return;
+      if (isEmbed || ref.current?.scrollWidth === ref.current?.clientWidth) return;
       if (selectedDuration && itemRefs.current[selectedDuration]) {
         // eslint-disable-next-line @calcom/eslint/no-scroll-into-view-embed -- Called on !isEmbed case
         itemRefs.current[selectedDuration]?.scrollIntoView({
@@ -88,7 +88,7 @@ export const EventDuration = ({
       }
     }, 100);
     return () => clearTimeout(timeout);
-  }, [selectedDuration, isEmbed]);
+  }, [selectedDuration, isEmbed, ref]);
 
   if (!event?.metadata?.multipleDuration && !isDynamicEvent)
     return <>{getDurationFormatted(event.length, t, i18n.language)}</>;
@@ -116,14 +116,14 @@ export const EventDuration = ({
         </button>
       )}
       <ul
-        className="bg-default no-scrollbar flex max-w-full items-center gap-0.5 overflow-x-auto rounded-md p-1"
+        className="bg-default no-scrollbar flex max-w-full items-center gap-0.5 overflow-x-auto rounded-md p-1 rtl:flex-wrap rtl:justify-center"
         onScroll={(e) => calculateScroll(e)}
         ref={ref}>
         {durations
           .filter((dur) => state !== "booking" || dur === selectedDuration)
           .map((duration, index) => (
             <li
-              data-testId={`multiple-choice-${duration}mins`}
+              data-testid={`multiple-choice-${duration}mins`}
               data-active={selectedDuration === duration ? "true" : "false"}
               key={index}
               onClick={() => setSelectedDuration(duration)}

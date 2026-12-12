@@ -4,12 +4,13 @@ import dayjs from "@calcom/dayjs";
 import { useBookingLocation } from "@calcom/features/bookings/hooks";
 import { shouldShowFieldInCustomResponses } from "@calcom/lib/bookings/SystemField";
 import { formatPrice } from "@calcom/lib/currencyConversions";
+import { formatTimeOfDay } from "@calcom/lib/dateTimeFormatter";
 import { formatToLocalizedTimezone } from "@calcom/lib/dayjs";
 import { getPlaceholderAvatar } from "@calcom/lib/defaultAvatarImage";
 import { getUserAvatarUrl } from "@calcom/lib/getAvatarUrl";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
 import { formatInLocaleCalendar } from "@calcom/lib/calendarDateFormat";
-import { localizeDigits } from "@calcom/lib/intlLocale";
+import { isFarsi, localizeDigits } from "@calcom/lib/intlLocale";
 import { getEveryFreqFor } from "@calcom/lib/recurringStrings";
 import { BookingStatus } from "@calcom/prisma/enums";
 import {
@@ -554,6 +555,11 @@ function DisplayTimestamp({
     ? (formatToLocalizedTimezone(start, language, timeZone) ?? timeZone)
     : start.format("Z");
 
+  const formatTime = (time: dayjs.Dayjs) =>
+    isFarsi(language)
+      ? formatTimeOfDay(time.hour(), time.minute(), { locale: language, hour12: true })
+      : time.format("h:mma");
+
   return (
     <>
       <span>{localizeDigits(
@@ -566,7 +572,7 @@ function DisplayTimestamp({
           language
         )}</span>
       <span>
-        {localizeDigits(`${start.format("h:mma")} - ${end.format("h:mma")}`, language)} ({localizedTimezone})
+        <bdi>{formatTime(start)}</bdi> - <bdi>{formatTime(end)}</bdi> (<bdi>{localizedTimezone}</bdi>)
       </span>
     </>
   );
