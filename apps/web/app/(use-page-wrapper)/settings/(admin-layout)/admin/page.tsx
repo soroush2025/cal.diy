@@ -1,4 +1,4 @@
-import { _generateMetadata } from "app/_utils";
+import { _generateMetadata, getTranslate } from "app/_utils";
 
 export const generateMetadata = async () =>
   await _generateMetadata(
@@ -9,5 +9,8 @@ export const generateMetadata = async () =>
     "/settings/admin"
   );
 
-const Page = () => <h1>Admin index</h1>;
+const Page = async () => {
+  const t = await getTranslate();
+  return <h1>{t("admin")}</h1>;
+};
 export default Page;

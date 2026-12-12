@@ -1,24 +1,23 @@
 "use client";
 
-import { useState, useEffect } from "react";
-
 import { useDebounce } from "@calcom/lib/hooks/useDebounce";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
-import { trpc } from "@calcom/trpc/react";
 import type { RouterOutputs } from "@calcom/trpc/react";
+import { trpc } from "@calcom/trpc/react";
 import { Avatar } from "@calcom/ui/components/avatar";
 import { Button } from "@calcom/ui/components/button";
 import { Checkbox, TextField } from "@calcom/ui/components/form";
 import {
   Sheet,
+  SheetBody,
   SheetContent,
+  SheetFooter,
   SheetHeader,
   SheetTitle,
-  SheetBody,
-  SheetFooter,
 } from "@calcom/ui/components/sheet";
 import { SkeletonContainer, SkeletonText } from "@calcom/ui/components/skeleton";
 import { showToast } from "@calcom/ui/components/toast";
+import { useEffect, useState } from "react";
 
 type Flag = RouterOutputs["viewer"]["features"]["list"][number];
 
@@ -99,7 +98,7 @@ export function AssignFeatureSheet({ flag, open, onOpenChange }: AssignFeatureSh
     <Sheet open={open} onOpenChange={handleClose}>
       <SheetContent className="bg-cal-muted">
         <SheetHeader>
-          <SheetTitle>Assign: {flag.slug}</SheetTitle>
+          <SheetTitle>{t("admin_assign_feature", { feature: flag.slug })}</SheetTitle>
         </SheetHeader>
         <SheetBody>
           <div className="mb-4">
@@ -127,7 +126,7 @@ export function AssignFeatureSheet({ flag, open, onOpenChange }: AssignFeatureSh
                     type="button"
                     onClick={() => handleToggleTeam(team.id, team.hasFeature)}
                     disabled={isLoading}
-                    className="bg-default border-subtle hover:bg-cal-muted flex w-full items-center justify-between rounded-lg border p-4 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50">
+                    className="bg-default border-subtle hover:bg-cal-muted flex w-full items-center justify-between rounded-lg border p-4 text-start transition-colors disabled:cursor-not-allowed disabled:opacity-50">
                     <div className="flex items-center gap-3">
                       <div className="relative">
                         {team.isOrganization ? (
@@ -148,7 +147,7 @@ export function AssignFeatureSheet({ flag, open, onOpenChange }: AssignFeatureSh
                           <Avatar size="sm" alt={team.name || ""} imageSrc={team.logoUrl} />
                         )}
                         {team.parent && team.parentId && (
-                          <div className="border-emphasis absolute -bottom-1 -right-1 h-4 w-4 overflow-hidden rounded border">
+                          <div className="border-emphasis absolute -bottom-1 -end-1 h-4 w-4 overflow-hidden rounded border">
                             {team.parent.logoUrl ? (
                               <img
                                 src={team.parent.logoUrl}

@@ -111,7 +111,7 @@ export function UsersTable() {
   return (
     <div className="flex flex-col gap-3">
       <TextField
-        placeholder="username or email"
+        placeholder={t("admin_username_or_email")}
         label={t("search")}
         onChange={(e) => setSearchTerm(e.target.value)}
       />
@@ -146,23 +146,27 @@ export function UsersTable() {
                   <div className="min-h-10 flex">
                     <Avatar
                       size="md"
-                      alt={`Avatar of ${user.username || "Nameless"}`}
+                      alt={t("admin_avatar_of", { name: user.username || t("unknown") })}
                       imageSrc={`${WEBAPP_URL}/${user.username}/avatar.png`}
                     />
-                    <div className="text-subtle ml-4 font-medium">
+                    <div className="text-subtle ms-4 font-medium">
                       <div className="flex gap-3">
                         <span className="text-default">{user.name}</span>
-                        <span>/{user.username}</span>
+                        <bdi dir="ltr">/{user.username}</bdi>
                         {user.locked && <Badge variant="red">{t("locked")}</Badge>}
                       </div>
-                      <span className="break-all">{user.email}</span>
+                      <bdi className="break-all" dir="ltr">
+                        {user.email}
+                      </bdi>
                     </div>
                   </div>
                 </Cell>
-                <Cell>{user.timeZone}</Cell>
                 <Cell>
-                  <Badge className="capitalize" variant={user.role === "ADMIN" ? "red" : "gray"}>
-                    {user.role.toLowerCase()}
+                  <bdi dir="ltr">{user.timeZone}</bdi>
+                </Cell>
+                <Cell>
+                  <Badge variant={user.role === "ADMIN" ? "red" : "gray"}>
+                    {t(user.role === "ADMIN" ? "admin" : "user")}
                   </Badge>
                 </Cell>
                 <Cell widthClassNames="w-auto">

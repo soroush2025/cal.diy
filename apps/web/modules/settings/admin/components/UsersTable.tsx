@@ -5,9 +5,15 @@ import { SMSLockState } from "@calcom/prisma/enums";
 import { trpc } from "@calcom/trpc/react";
 import { Avatar } from "@calcom/ui/components/avatar";
 import type { IconName } from "@calcom/ui/components/icon";
-import { Table, DropdownActions } from "@calcom/ui/components/table";
+import { DropdownActions, Table } from "@calcom/ui/components/table";
 
 const { Cell, ColumnTitle, Header, Row } = Table;
+
+const smsLockStatusLabels = {
+  [SMSLockState.LOCKED]: "locked",
+  [SMSLockState.UNLOCKED]: "unlocked",
+  [SMSLockState.REVIEW_NEEDED]: "admin_sms_review_needed",
+};
 
 type Props = {
   setSMSLockState: (param: { userId?: number; teamId?: number; lock: boolean }) => void;
@@ -60,7 +66,9 @@ const LockStatusTable = ({
     const actions = [
       {
         id: "unlock-sms",
-        label: smsLockState === SMSLockState.LOCKED ? "Unlock SMS sending" : "Lock SMS sending",
+        label: t(
+          smsLockState === SMSLockState.LOCKED ? "admin_sms_unlock_sending" : "admin_sms_lock_sending"
+        ),
         onClick: () =>
           setSMSLockState({
             userId: user ? user.id : undefined,
@@ -73,7 +81,7 @@ const LockStatusTable = ({
     if (smsLockState === SMSLockState.REVIEW_NEEDED) {
       actions.push({
         id: "reviewed",
-        label: "Mark as Reviewed",
+        label: t("admin_sms_mark_reviewed"),
         onClick: () =>
           setSMSLockState({
             userId: user ? user.id : undefined,
@@ -106,19 +114,23 @@ const LockStatusTable = ({
                   {" "}
                   <Avatar
                     size="md"
-                    alt={`Avatar of ${user.username || "Nameless"}`}
+                    alt={t("admin_avatar_of", { name: user.username || t("unknown") })}
                     imageSrc={getUserAvatarUrl(user)}
                   />
                   <div className="text-subtle ms-4 font-medium">
                     <span className="text-default">{user.name}</span>
-                    <span className="ms-3">/{user.username}</span>
+                    <bdi className="ms-3" dir="ltr">
+                      /{user.username}
+                    </bdi>
                     <br />
-                    <span className="break-all">{user.email}</span>
+                    <bdi className="break-all" dir="ltr">
+                      {user.email}
+                    </bdi>
                   </div>
                 </div>
               </Cell>
 
-              <Cell>{user.smsLockState}</Cell>
+              <Cell>{t(smsLockStatusLabels[user.smsLockState])}</Cell>
               <Cell widthClassNames="w-auto">
                 <DropdownActions actions={getActions({ user })} />
               </Cell>
@@ -130,16 +142,18 @@ const LockStatusTable = ({
                 <div className="min-h-10 flex items-center">
                   <Avatar
                     size="md"
-                    alt={`Avatar of ${team.name}`}
+                    alt={t("admin_avatar_of", { name: team.name })}
                     imageSrc={getPlaceholderAvatar(team.logoUrl, team.name)}
                   />
                   <div className="text-subtle ms-4 font-medium">
                     <span className="text-default">{team.name}</span>
-                    <span className="ms-3 break-all">/team/{team.slug}</span>
+                    <bdi className="ms-3 break-all" dir="ltr">
+                      /team/{team.slug}
+                    </bdi>
                   </div>
                 </div>
               </Cell>
-              <Cell>{team.smsLockState}</Cell>
+              <Cell>{t(smsLockStatusLabels[team.smsLockState])}</Cell>
               <Cell widthClassNames="w-auto">
                 <DropdownActions actions={getActions({ team })} />
               </Cell>

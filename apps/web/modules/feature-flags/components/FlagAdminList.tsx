@@ -1,18 +1,25 @@
-import { useState } from "react";
-
-import { trpc } from "@calcom/trpc/react";
+import { useLocale } from "@calcom/lib/hooks/useLocale";
 import type { RouterOutputs } from "@calcom/trpc/react";
+import { trpc } from "@calcom/trpc/react";
 import { Badge } from "@calcom/ui/components/badge";
 import { Button } from "@calcom/ui/components/button";
 import { PanelCard } from "@calcom/ui/components/card";
 import { Switch } from "@calcom/ui/components/form";
-import { ListItem, ListItemText, ListItemTitle } from "@calcom/ui/components/list";
-import { List } from "@calcom/ui/components/list";
+import { List, ListItem, ListItemText, ListItemTitle } from "@calcom/ui/components/list";
 import { showToast } from "@calcom/ui/components/toast";
-
+import { useState } from "react";
 import { AssignFeatureSheet } from "./AssignFeatureSheet";
 
+const flagTypeLabels: Record<string, string> = {
+  EXPERIMENT: "admin_flag_type_experiment",
+  KILL_SWITCH: "admin_flag_type_kill_switch",
+  OPERATIONAL: "admin_flag_type_operational",
+  PERMISSION: "permissions",
+  RELEASE: "admin_flag_type_release",
+};
+
 export const FlagAdminList = () => {
+  const { t } = useLocale();
   const [data] = trpc.viewer.features.list.useSuspenseQuery();
   const [selectedFlag, setSelectedFlag] = useState<Flag | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -40,12 +47,18 @@ export const FlagAdminList = () => {
     <>
       <div className="stack-y-4">
         {sortedTypes.map((type) => (
-          <PanelCard key={type} title={type.replace(/_/g, " ")} collapsible defaultCollapsed={false}>
+          <PanelCard
+            key={type}
+            title={t(flagTypeLabels[type] ?? "other")}
+            collapsible
+            defaultCollapsed={false}>
             <List roundContainer noBorderTreatment>
               {groupedFlags[type].map((flag: Flag, index: number) => (
                 <ListItem key={flag.slug} rounded={index === 0 || index === groupedFlags[type].length - 1}>
                   <div className="flex flex-1 flex-col">
-                    <ListItemTitle component="h3">{flag.slug}</ListItemTitle>
+                    <ListItemTitle component="h3">
+                      <bdi dir="ltr">{flag.slug}</bdi>
+                    </ListItemTitle>
                     <ListItemText component="p">{flag.description}</ListItemText>
                   </div>
                   <div className="flex items-center gap-2 py-2">
@@ -55,7 +68,9 @@ export const FlagAdminList = () => {
                       size="sm"
                       variant="icon"
                       onClick={() => handleAssignClick(flag)}
-                      StartIcon="users"></Button>
+                      StartIcon="users"
+                      aria-label={t("admin_assign_feature", { feature: flag.slug })}
+                    />
                   </div>
                 </ListItem>
               ))}
@@ -76,10 +91,11 @@ const FlagToggle = (props: { flag: Flag }) => {
   const {
     flag: { slug, enabled },
   } = props;
+  const { t } = useLocale();
   const utils = trpc.useUtils();
   const mutation = trpc.viewer.admin.toggleFeatureFlag.useMutation({
     onSuccess: () => {
-      showToast("Flags successfully updated", "success");
+      showToast(t("admin_flags_updated"), "success");
       utils.viewer.features.list.invalidate();
       utils.viewer.features.map.invalidate();
     },
