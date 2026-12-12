@@ -1,4 +1,4 @@
-import { resolveLocale } from "@calcom/lib/localeDefaults";
+import { LOCALE_COOKIE_NAME, URL_LOCALE_HEADER, resolveLocale } from "@calcom/lib/localeDefaults";
 import type { GetTokenParams } from "next-auth/jwt";
 import { getToken } from "next-auth/jwt";
 
@@ -28,8 +28,17 @@ export const getLocale = async (
     req: req as GetTokenParams["req"],
   });
 
-  const acceptLanguage =
-    req.headers instanceof Headers ? req.headers.get("accept-language") : req.headers["accept-language"];
+  const readHeader = (name: string) => {
+    const value = req.headers instanceof Headers ? req.headers.get(name) : req.headers[name];
+    return Array.isArray(value) ? value[0] : value;
+  };
+  const cookieLocale =
+    req.cookies && "get" in req.cookies && typeof req.cookies.get === "function"
+      ? req.cookies.get(LOCALE_COOKIE_NAME)?.value
+      : (req.cookies as Record<string, string | undefined> | undefined)?.[LOCALE_COOKIE_NAME];
 
-  return resolveLocale(token?.locale, acceptLanguage);
+  return resolveLocale(token?.locale, readHeader("accept-language"), {
+    urlLocale: readHeader(URL_LOCALE_HEADER),
+    cookieLocale,
+  });
 };

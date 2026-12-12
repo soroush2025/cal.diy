@@ -75,3 +75,45 @@ describe("getLocale", () => {
     expect(await getLocale(buildReq(header))).toBe(expected);
   });
 });
+
+describe("getLocale with URL and cookie", () => {
+  const build = (init: { accept?: string; urlLocale?: string; cookie?: string; token?: string }) => {
+    getTokenMock.mockResolvedValue(init.token ? { locale: init.token } : null);
+    const headers = new Headers();
+    if (init.accept) headers.set("accept-language", init.accept);
+    if (init.urlLocale) headers.set("x-cal-url-locale", init.urlLocale);
+    return {
+      headers,
+      cookies: init.cookie ? { calNewLocale: init.cookie } : {},
+    } as unknown as Parameters<typeof getLocale>[0];
+  };
+
+  it("URL locale beats saved preference, cookie and browser", async () => {
+    expect(await getLocale(build({ urlLocale: "fa", token: "en", cookie: "en", accept: "en" }))).toBe("fa");
+  });
+
+  it("ignores unsupported URL locale values", async () => {
+    expect(await getLocale(build({ urlLocale: "de", accept: "en" }))).toBe("en");
+  });
+
+  it("saved preference beats cookie", async () => {
+    expect(await getLocale(build({ token: "fa", cookie: "en" }))).toBe("fa");
+  });
+
+  it("signed-out cookie beats Accept-Language", async () => {
+    expect(await getLocale(build({ cookie: "en", accept: "fa" }))).toBe("en");
+  });
+
+  it("invalid cookie falls back to Accept-Language", async () => {
+    expect(await getLocale(build({ cookie: "zz", accept: "en" }))).toBe("en");
+  });
+
+  it("reads cookies from a Next cookie store", async () => {
+    getTokenMock.mockResolvedValue(null);
+    const req = {
+      headers: new Headers(),
+      cookies: { get: (n: string) => (n === "calNewLocale" ? { value: "en" } : undefined) },
+    } as unknown as Parameters<typeof getLocale>[0];
+    expect(await getLocale(req)).toBe("en");
+  });
+});

@@ -1,4 +1,5 @@
 import process from "node:process";
+import { LOCALE_COOKIE_NAME, URL_LOCALE_HEADER, parseLocalePrefix } from "@calcom/lib/localeDefaults";
 import { getCspHeader, getCspNonce } from "@lib/csp";
 import { get } from "@vercel/edge-config";
 import type { NextRequest } from "next/server";
@@ -65,10 +66,17 @@ const shouldEnforceCsp = (url: URL) => {
   return url.pathname.startsWith("/auth/login") || url.pathname.startsWith("/login");
 };
 
+const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
+
 const proxy = async (req: NextRequest): Promise<NextResponse<unknown>> => {
-  const url = req.nextUrl;
+  const localePrefix = parseLocalePrefix(req.nextUrl.pathname);
+  const url = req.nextUrl.clone();
+  if (localePrefix) url.pathname = localePrefix.strippedPath;
   const reqWithEnrichedHeaders = enrichRequestWithHeaders({ req });
   const requestHeaders = new Headers(reqWithEnrichedHeaders.headers);
+  // Never trust a client-supplied value: only the prefix parsed above may set it.
+  requestHeaders.delete(URL_LOCALE_HEADER);
+  if (localePrefix) requestHeaders.set(URL_LOCALE_HEADER, localePrefix.locale);
 
   if (url.pathname.startsWith("/api/auth/signup")) {
     const isSignupDisabled = await safeGet<boolean>("isSignupDisabled");
@@ -91,11 +99,18 @@ const proxy = async (req: NextRequest): Promise<NextResponse<unknown>> => {
     }
   }
 
-  const res = NextResponse.next({
-    request: {
-      headers: sanitizeRequestHeaders(requestHeaders),
-    },
-  });
+  const requestInit = { request: { headers: sanitizeRequestHeaders(requestHeaders) } };
+  const res = localePrefix ? NextResponse.rewrite(url, requestInit) : NextResponse.next(requestInit);
+
+  if (localePrefix) {
+    res.cookies.set(LOCALE_COOKIE_NAME, localePrefix.locale, {
+      path: "/",
+      maxAge: LOCALE_COOKIE_MAX_AGE,
+      sameSite: "lax",
+      secure: url.protocol === "https:",
+    });
+    res.headers.append("Vary", "Cookie");
+  }
 
   if (url.pathname.startsWith("/auth/logout")) {
     res.cookies.delete("next-auth.session-token");
@@ -125,13 +140,13 @@ const embeds = {
 };
 
 const contentSecurityPolicy = {
-  addResponseHeaders: ({ res, req }: { res: NextResponse; req: NextRequest }) => {
+  addResponseHeaders: ({ res, req, url }: { res: NextResponse; req: NextRequest; url: URL }) => {
     const nonce = req.headers.get("x-csp-nonce");
     if (!nonce) {
       res.headers.set("x-csp-status", "not-opted-in");
       return res;
     }
-    const cspHeader = getCspHeader({ shouldEnforceCsp: shouldEnforceCsp(req.nextUrl), nonce });
+    const cspHeader = getCspHeader({ shouldEnforceCsp: shouldEnforceCsp(url), nonce });
     if (cspHeader) {
       res.headers.set(cspHeader.name, cspHeader.value);
     }
@@ -152,7 +167,7 @@ const contentSecurityPolicy = {
 };
 
 function responseWithHeaders({ url, res, req }: { url: URL; res: NextResponse; req: NextRequest }) {
-  const resWithCSP = contentSecurityPolicy.addResponseHeaders({ res, req });
+  const resWithCSP = contentSecurityPolicy.addResponseHeaders({ res, req, url });
   const resWithEmbeds = embeds.addResponseHeaders({ url, res: resWithCSP });
   return resWithEmbeds;
 }
@@ -163,7 +178,17 @@ function enrichRequestWithHeaders({ req }: { req: NextRequest }) {
 }
 
 export const config = {
-  matcher: ["/auth/login", "/login", "/apps/installed", "/auth/logout", "/:path*/embed", "/availability", "/api/auth/signup"],
+  matcher: [
+    "/(fa|en)",
+    "/(fa|en)/:path*",
+    "/auth/login",
+    "/login",
+    "/apps/installed",
+    "/auth/logout",
+    "/:path*/embed",
+    "/availability",
+    "/api/auth/signup",
+  ],
 };
 
 export default proxy;

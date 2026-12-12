@@ -59,7 +59,7 @@ vi.mock("next/server", async () => {
 
   NextResponse.rewrite = (url: URL | string, init?: ResponseInit) => {
     const rewriteUrl = typeof url === "string" ? new URL(url) : url;
-    return new Response(null, {
+    const response = new Response(null, {
       status: 200,
       ...init,
       headers: {
@@ -67,6 +67,9 @@ vi.mock("next/server", async () => {
         "x-middleware-rewrite": rewriteUrl.toString(),
       },
     });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (response as any).cookies = { delete: vi.fn(), set: vi.fn(), get: vi.fn() };
+    return response;
   };
 
   NextResponse.redirect = (url: URL | string, statusOrInit?: number | ResponseInit) => {
@@ -466,6 +469,8 @@ describe("Middleware Matcher Configuration", () => {
 
   it("should only contain the expected reduced route set", () => {
     expect(matcher).toEqual([
+      "/(fa|en)",
+      "/(fa|en)/:path*",
       "/auth/login",
       "/login",
       "/apps/installed",
@@ -474,5 +479,32 @@ describe("Middleware Matcher Configuration", () => {
       "/availability",
       "/api/auth/signup",
     ]);
+  });
+});
+
+describe("proxy locale prefix", () => {
+  it("rewrites /fa/auth/login to /auth/login and sets the cookie", async () => {
+    const res = await proxy(createTestRequest({ url: `${WEBAPP_URL}/fa/auth/login?callbackUrl=%2Fx` }));
+    const rewrite = new URL(getHeader(res, "x-middleware-rewrite") as string);
+    expect(rewrite.pathname).toBe("/auth/login");
+    expect(rewrite.search).toBe("?callbackUrl=%2Fx");
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    expect((res as any).cookies.set).toHaveBeenCalledWith(
+      "calNewLocale",
+      "fa",
+      expect.objectContaining({ path: "/", sameSite: "lax" })
+    );
+  });
+
+  it("rewrites /en to the root landing", async () => {
+    const res = await proxy(createTestRequest({ url: `${WEBAPP_URL}/en` }));
+    expect(new URL(getHeader(res, "x-middleware-rewrite") as string).pathname).toBe("/");
+  });
+
+  it("forwards the locale header and drops a spoofed one on unprefixed paths", async () => {
+    const res = await proxy(
+      createTestRequest({ url: `${WEBAPP_URL}/login`, headers: { "x-cal-url-locale": "fa" } })
+    );
+    expect(getHeader(res, "x-middleware-override-headers") ?? "").not.toContain("x-cal-url-locale");
   });
 });

@@ -30,9 +30,45 @@ export function getConfiguredDefaultLocale(): string {
   return supportedLocale(process.env.DEFAULT_LOCALE) ?? "fa";
 }
 
-export function resolveLocale(savedLocale?: string | null, acceptLanguage?: string | null): string {
+export const URL_LOCALE_HEADER = "x-cal-url-locale";
+export const LOCALE_COOKIE_NAME = "calNewLocale";
+export const URL_LOCALES = ["fa", "en"] as const;
+export type UrlLocale = (typeof URL_LOCALES)[number];
+
+export function isUrlLocale(value?: string | null): value is UrlLocale {
+  return !!value && (URL_LOCALES as readonly string[]).includes(value);
+}
+
+const LOCALE_PREFIX_REGEX = /^\/(fa|en)(\/.*)?$/;
+
+// Internal and API paths are never localized.
+export function parseLocalePrefix(pathname: string): { locale: UrlLocale; strippedPath: string } | null {
+  const match = LOCALE_PREFIX_REGEX.exec(pathname);
+  if (!match || !isUrlLocale(match[1])) return null;
+  const strippedPath = match[2] || "/";
+  if (/^\/(?:_next|api)(?:\/|$)/.test(strippedPath)) return null;
+  return { locale: match[1], strippedPath };
+}
+
+export type ResolveLocaleOptions = {
+  urlLocale?: string | null;
+  cookieLocale?: string | null;
+};
+
+// Order: explicit URL locale, saved user preference, validated cookie, Accept-Language, DEFAULT_LOCALE.
+export function resolveLocale(
+  savedLocale?: string | null,
+  acceptLanguage?: string | null,
+  options: ResolveLocaleOptions = {}
+): string {
+  const fromUrl = isUrlLocale(options.urlLocale) ? options.urlLocale : undefined;
+  if (fromUrl) return fromUrl;
+
   const saved = supportedLocale(savedLocale);
   if (saved) return saved;
+
+  const fromCookie = supportedLocale(options.cookieLocale);
+  if (fromCookie) return fromCookie;
 
   if (acceptLanguage) {
     for (const { code, script, region, quality } of parse(acceptLanguage.replace(/;\s*q=/gi, ";q="))) {
