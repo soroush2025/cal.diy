@@ -1556,6 +1556,7 @@ export class UserRepository {
     emailVerified,
     identityProvider,
     weekStart,
+    locale,
   }: {
     email: string;
     username: string | null;
@@ -1564,6 +1565,7 @@ export class UserRepository {
     emailVerified: Date;
     identityProvider: IdentityProvider;
     weekStart?: string;
+    locale?: string;
   }) {
     return this.prismaClient.user.upsert({
       where: { email },
@@ -1579,8 +1581,10 @@ export class UserRepository {
         },
         organizationId,
       },
+      // locale is intentionally absent from `update` so an existing user's saved language is never overwritten
       create: {
         weekStart,
+        locale,
         username,
         email,
         emailVerified,

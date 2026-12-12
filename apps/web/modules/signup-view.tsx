@@ -1,5 +1,6 @@
 "use client";
 
+import { LanguageSwitcher } from "@components/LanguageSwitcher";
 import getStripe from "@calcom/app-store/stripepayment/lib/client";
 import { getPremiumPlanPriceValue } from "@calcom/app-store/stripepayment/lib/utils";
 import {
@@ -336,6 +337,7 @@ export default function Signup({
 
   return (
     <>
+      <LanguageSwitcher className="absolute end-4 top-4 z-20" />
       {IS_CALCOM && (!IS_EUROPE || userConsentToCookie) ? (
         <>
           {process.env.NEXT_PUBLIC_GTM_ID && (

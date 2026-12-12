@@ -11,6 +11,7 @@ const handler = (req: NextApiRequest, res: NextApiResponse) =>
     res,
     getOptions({
       acceptLanguage: req.headers["accept-language"],
+      cookieLocale: req.cookies.calNewLocale,
       getDubId: () => req.cookies.dub_id || req.cookies.dclid,
       getTrackingData: () => getTrackingFromCookies(req.cookies, req.query),
     })

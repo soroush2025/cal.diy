@@ -21,7 +21,7 @@ import { checkIfEmailIsBlockedInWatchlistController } from "@calcom/features/wat
 import { hashPassword } from "@calcom/lib/auth/hashPassword";
 import { WEBAPP_URL } from "@calcom/lib/constants";
 import { HttpError } from "@calcom/lib/http-error";
-import { getDefaultWeekStart } from "@calcom/lib/localeDefaults";
+import { getDefaultWeekStart, resolveLocale } from "@calcom/lib/localeDefaults";
 import logger from "@calcom/lib/logger";
 import { isPrismaError } from "@calcom/lib/server/getServerErrorFromUnknown";
 import type { CustomNextApiHandler } from "@calcom/lib/server/username";
@@ -139,8 +139,9 @@ const handler: CustomNextApiHandler = async (body, usernameStatus, query) => {
 
   // Create the customer in Stripe with ad tracking metadata
   const cookieStore = await cookies();
-  const language =
-    signupLanguage ?? (await getLocaleFromRequest(buildLegacyRequest(await headers(), cookieStore)));
+  const language = resolveLocale(
+    signupLanguage ?? (await getLocaleFromRequest(buildLegacyRequest(await headers(), cookieStore)))
+  );
   const cookiesObj = Object.fromEntries(cookieStore.getAll().map((c) => [c.name, c.value]));
   const tracking = getTrackingFromCookies(cookiesObj, query);
 
@@ -216,6 +217,7 @@ const handler: CustomNextApiHandler = async (body, usernameStatus, query) => {
       try {
         user = await userRepository.upsertForSignup({
           weekStart: getDefaultWeekStart(language),
+          locale: language,
           email,
           username,
           hashedPassword,
@@ -259,6 +261,7 @@ const handler: CustomNextApiHandler = async (body, usernameStatus, query) => {
       await userRepository.create(
         {
           weekStart: getDefaultWeekStart(language),
+          locale: language,
           username,
           email,
           hashedPassword,

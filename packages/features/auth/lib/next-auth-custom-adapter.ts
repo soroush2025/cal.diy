@@ -61,13 +61,15 @@ const getAccountWhere = (provider: string, providerAccountId: string) => ({
   provider_providerAccountId: { provider, providerAccountId },
 });
 
-export default function CalComAdapter(prismaClient: PrismaClient, acceptLanguage?: string): Adapter {
+export default function CalComAdapter(prismaClient: PrismaClient, acceptLanguage?: string, cookieLocale?: string): Adapter {
   return {
     createUser: async (data: Omit<AdapterUser, "id">) => {
+      const locale = resolveLocale(null, acceptLanguage, { cookieLocale });
       const user = await prismaClient.user.create({
         data: {
           ...createUserData(data),
-          weekStart: getDefaultWeekStart(resolveLocale(null, acceptLanguage)),
+          locale,
+          weekStart: getDefaultWeekStart(locale),
         },
       });
       return toAdapterUser(user);

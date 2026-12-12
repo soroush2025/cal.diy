@@ -42,6 +42,9 @@ async function handler(req: NextRequest) {
   const userEmail = parsedQuery.data.email_address.toLowerCase();
 
   const hashedPassword = await hashPassword(parsedQuery.data.password);
+  const locale = resolveLocale(body.language, req.headers.get("accept-language"), {
+    cookieLocale: req.cookies.get("calNewLocale")?.value,
+  });
 
   await prisma.user.create({
     data: {
@@ -51,7 +54,8 @@ async function handler(req: NextRequest) {
       role: "ADMIN",
       name: parsedQuery.data.full_name,
       emailVerified: new Date(),
-      weekStart: getDefaultWeekStart(resolveLocale(null, req.headers.get("accept-language"))),
+      locale,
+      weekStart: getDefaultWeekStart(locale),
       identityProvider: IdentityProvider.CAL,
       creationSource: CreationSource.WEBAPP,
     },

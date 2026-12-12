@@ -12,7 +12,7 @@ import {
 import { validateAndGetCorrectedUsernameAndEmail } from "@calcom/features/auth/signup/utils/validateUsername";
 import { hashPassword } from "@calcom/lib/auth/hashPassword";
 
-import { getConfiguredDefaultLocale, getDefaultWeekStart } from "@calcom/lib/localeDefaults";
+import { getConfiguredDefaultLocale, getDefaultWeekStart, resolveLocale } from "@calcom/lib/localeDefaults";
 import logger from "@calcom/lib/logger";
 import { isPrismaError } from "@calcom/lib/server/getServerErrorFromUnknown";
 import { isUsernameReservedDueToMigration } from "@calcom/lib/server/username";
@@ -25,7 +25,8 @@ import { getUserRepository } from "@calcom/features/di/containers/UserRepository
 import { CreationSource } from "@calcom/prisma/enums";
 
 export default async function handler(body: Record<string, string>) {
-  const { email, password, language = getConfiguredDefaultLocale(), token } = signupSchema.parse(body);
+  const { email, password, language: requestedLanguage, token } = signupSchema.parse(body);
+  const language = resolveLocale(requestedLanguage ?? getConfiguredDefaultLocale());
 
   const userRepository = getUserRepository()
 
@@ -119,6 +120,7 @@ export default async function handler(body: Record<string, string>) {
       try {
         user = await userRepository.upsertForSignup({
           weekStart: getDefaultWeekStart(language),
+          locale: language,
           email: userEmail,
           username: correctedUsername,
           hashedPassword,
@@ -165,6 +167,7 @@ export default async function handler(body: Record<string, string>) {
       await userRepository.create(
         {
           weekStart: getDefaultWeekStart(language),
+          locale: language,
           username: correctedUsername,
           email: userEmail,
           hashedPassword,

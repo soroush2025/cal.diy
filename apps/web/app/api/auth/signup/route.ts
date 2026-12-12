@@ -55,7 +55,9 @@ async function handler(req: NextRequest) {
     });
 
     await ensureSignupIsEnabled(body);
-    body.language = resolveLocale(body.language, req.headers.get("accept-language"));
+    body.language = resolveLocale(body.language, req.headers.get("accept-language"), {
+      cookieLocale: req.cookies.get("calNewLocale")?.value,
+    });
 
     /**
      * Im not sure its worth merging these two handlers. They are different enough to be separate.

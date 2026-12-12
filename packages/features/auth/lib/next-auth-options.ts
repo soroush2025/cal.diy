@@ -372,6 +372,8 @@ function isNumber(n: string) {
 
 type AuthRequestOptions = {
   acceptLanguage?: string;
+  /** calNewLocale cookie, used as a registration-language hint for new OAuth users */
+  cookieLocale?: string;
   /** so we can extract the Dub cookie in both pages and app routers */
   getDubId: () => string | undefined;
   /** Ad tracking data for Stripe customer metadata */
@@ -379,10 +381,10 @@ type AuthRequestOptions = {
 };
 
 export const getOptions = (options: AuthRequestOptions): AuthOptions =>
-  buildOptions(options, CalComAdapter(prisma, options.acceptLanguage));
+  buildOptions(options, CalComAdapter(prisma, options.acceptLanguage, options.cookieLocale));
 
 const buildOptions = (
-  { getDubId, acceptLanguage }: AuthRequestOptions,
+  { getDubId, acceptLanguage, cookieLocale }: AuthRequestOptions,
   calcomAdapter: ReturnType<typeof CalComAdapter>
 ): AuthOptions => ({
   adapter: calcomAdapter,
@@ -1113,13 +1115,15 @@ const buildOptions = (
         const { orgUsername, orgId } = await checkIfUserShouldBelongToOrg(idP, user.email);
 
         try {
+          const registrationLocale = resolveLocale(null, acceptLanguage, { cookieLocale });
           const newUsername = orgId ? slugify(orgUsername) : usernameSlug(user.name);
           const newUser = await prisma.user.create({
             data: {
               // Slugify the incoming name and append a few random characters to
               // prevent conflicts for users with the same name.
               username: newUsername,
-              weekStart: getDefaultWeekStart(resolveLocale(null, acceptLanguage)),
+              locale: registrationLocale,
+              weekStart: getDefaultWeekStart(registrationLocale),
               emailVerified: new Date(Date.now()),
               name: user.name,
               ...(user.image && { avatarUrl: user.image }),

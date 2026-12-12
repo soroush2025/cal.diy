@@ -91,10 +91,10 @@ export function runP2002TestSuite(
       beforeEach(setupMocks);
 
       it.each([
-        ["fa", "Saturday"],
-        ["fa-IR", "Saturday"],
-        ["en", "Sunday"],
-      ])("creates a %s account with a %s week start", async (language, weekStart) => {
+        ["fa", "fa", "Saturday"],
+        ["fa-IR", "fa", "Saturday"],
+        ["en", "en", "Sunday"],
+      ])("creates a %s account with locale %s and a %s week start", async (language, locale, weekStart) => {
         prismaMock.user.create.mockResolvedValue(createMockUser() as never);
 
         const response = await callHandler(createSignupBody({ language }));
@@ -102,7 +102,7 @@ export function runP2002TestSuite(
         expect(response.status).toBe(201);
         const data = prismaMock.user.create.mock.calls[0][0].data;
         expect(data.weekStart).toBe(weekStart);
-        expect(data.locale).toBeUndefined();
+        expect(data.locale).toBe(locale);
       });
 
       it("returns 201 when user is created via invite (token flow)", async () => {

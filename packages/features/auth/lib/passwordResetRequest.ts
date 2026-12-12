@@ -9,7 +9,7 @@ export const PASSWORD_RESET_EXPIRY_HOURS = 6;
 const RECENT_MAX_ATTEMPTS = 3;
 const RECENT_PERIOD_IN_MINUTES = 5;
 
-const createPasswordReset = async (email: string): Promise<string> => {
+const createPasswordReset = async (email: string, locale: string): Promise<string> => {
   const expiry = dayjs().add(PASSWORD_RESET_EXPIRY_HOURS, "hours").toDate();
 
   await prisma.resetPasswordRequest.updateMany({
@@ -31,7 +31,9 @@ const createPasswordReset = async (email: string): Promise<string> => {
     },
   });
 
-  return `${process.env.NEXT_PUBLIC_WEBAPP_URL}/auth/forgot-password/${createdResetPasswordRequest.id}`;
+  // Only fa/en have URL locale prefixes (stripped by the proxy for pages)
+  const prefix = locale === "fa" || locale === "en" ? `/${locale}` : "";
+  return `${process.env.NEXT_PUBLIC_WEBAPP_URL}${prefix}/auth/forgot-password/${createdResetPasswordRequest.id}`;
 };
 
 const guardAgainstTooManyPasswordResets = async (email: string) => {
@@ -49,9 +51,10 @@ const guardAgainstTooManyPasswordResets = async (email: string) => {
 };
 const passwordResetRequest = async (user: Pick<User, "email" | "name" | "locale">) => {
   const { email } = user;
-  const t = await getTranslation(resolveLocale(user.locale), "common");
+  const locale = resolveLocale(user.locale);
+  const t = await getTranslation(locale, "common");
   await guardAgainstTooManyPasswordResets(email);
-  const resetLink = await createPasswordReset(email);
+  const resetLink = await createPasswordReset(email, locale);
   const { sendPasswordResetEmail } = await import("@calcom/emails/auth-email-service");
 
   // send email in user language
