@@ -103,7 +103,7 @@ export const LargeCalendar = ({ extraDays }: { extraDays: number }) => {
 
         calendarEvents.push({
           id: calendarEvents.length,
-          title: "Date Override",
+          title: t("troubleshooter_date_override"),
           start: dateOverrideStart.add(workingHoursForDay.startTime, "minutes").toDate(),
           end: dateOverrideEnd.add(workingHoursForDay.endTime, "minutes").toDate(),
           source: "date-override",

@@ -4,6 +4,10 @@ import { shallow } from "zustand/shallow";
 import type { Dayjs } from "@calcom/dayjs";
 import dayjs from "@calcom/dayjs";
 import { useTimePreferences } from "@calcom/features/bookings/lib";
+import { formatTimeOfDay } from "@calcom/lib/dateTimeFormatter";
+import { useLocale } from "@calcom/lib/hooks/useLocale";
+import { isFarsi } from "@calcom/lib/intlLocale";
+import { TimeFormat } from "@calcom/lib/timeFormat";
 import classNames from "@calcom/ui/classNames";
 
 import { OutOfOfficeInSlots } from "@calcom/web/modules/bookings/components/OutOfOfficeInSlots";
@@ -139,6 +143,7 @@ type CellProps = {
 
 function Cell({ isDisabled, topOffsetMinutes, timeSlot }: CellProps) {
   const { timeFormat } = useTimePreferences();
+  const { i18n } = useLocale();
 
   const { onEmptyCellClick, hoverEventDuration } = useCalendarStore(
     (state) => ({
@@ -181,7 +186,14 @@ function Cell({ isDisabled, topOffsetMinutes, timeSlot }: CellProps) {
             // multiple events are stacked next to each other. We might need to add this back later.
             width: "calc(100% - 2px)",
           }}>
-          <div className="text-ellipsis leading-0">{timeSlot.format(timeFormat)}</div>
+          <div className="text-ellipsis leading-0">
+            {isFarsi(i18n.language)
+              ? formatTimeOfDay(timeSlot.hour(), timeSlot.minute(), {
+                  locale: i18n.language,
+                  hour12: timeFormat === TimeFormat.TWELVE_HOUR,
+                })
+              : timeSlot.format(timeFormat)}
+          </div>
         </div>
       )}
     </div>

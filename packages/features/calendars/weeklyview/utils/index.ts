@@ -34,14 +34,9 @@ export function gridCellToDateTime({
   const minutesPerCell = minutesInSelection / totalGridCells;
   const minutesIntoSelection = minutesPerCell * gridCellIdx;
 
-  // Add startHour since we use StartOfDay for day props. This could be improved by changing the getDaysBetweenDates function
-  // To handle the startHour+endHour
-  const cellDateTime = dayjs(day)
-    .tz(timezone)
-    .startOf("day")
-    .add(minutesIntoSelection, "minutes")
-    .add(startHour, "hours");
-  return cellDateTime;
+  // Interpret the grid's date and time in the calendar timezone, including its offset at that hour.
+  const cellTime = dayjs.utc(day.format("YYYY-MM-DD")).add(startHour * 60 + minutesIntoSelection, "minutes");
+  return dayjs.tz(cellTime.format("YYYY-MM-DDTHH:mm:ss"), timezone);
 }
 
 export function getDaysBetweenDates(dateFrom: Date, dateTo: Date) {
@@ -118,11 +113,16 @@ export function calculateHourSizeInPx(
  * Returns the part of an event that falls on the given day, or null when the event doesn't touch that day.
  * Events spanning midnight (multi-day, all-day) are rendered as one segment per day they cover.
  */
-export function getEventSegmentForDay(event: { start: Date | string; end: Date | string }, day: dayjs.Dayjs) {
-  const dayStart = day.startOf("day");
-  const dayEnd = dayStart.add(1, "day");
-  const eventStart = dayjs(event.start);
-  const eventEnd = dayjs(event.end);
+export function getEventSegmentForDay(
+  event: { start: Date | string; end: Date | string },
+  day: dayjs.Dayjs,
+  timezone?: string
+) {
+  const dayStart = timezone ? day.tz(timezone, true).startOf("day") : day.startOf("day");
+  const nextDay = day.add(1, "day");
+  const dayEnd = timezone ? nextDay.tz(timezone, true).startOf("day") : nextDay.startOf("day");
+  const eventStart = timezone ? dayjs(event.start).tz(timezone) : dayjs(event.start);
+  const eventEnd = timezone ? dayjs(event.end).tz(timezone) : dayjs(event.end);
 
   const startsBeforeDayEnds = eventStart.isBefore(dayEnd);
   // An event ending exactly at midnight belongs to the previous day only

@@ -1,7 +1,7 @@
 import dayjs from "@calcom/dayjs";
 import type { CalendarEvent } from "@calcom/features/calendars/weeklyview/types/events";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
-import { isRtlLocale } from "@calcom/lib/isRtlLocale";
+import { isFarsi, resolveIntlLocale } from "@calcom/lib/intlLocale";
 import type { BookingStatus } from "@calcom/prisma/enums";
 import classNames from "@calcom/ui/classNames";
 import { Tooltip } from "@calcom/ui/components/tooltip";
@@ -9,8 +9,10 @@ import { cva } from "class-variance-authority";
 
 type EventProps = {
   event: CalendarEvent;
+  timezone: string;
   currentlySelectedEventId?: number;
   eventDuration: number;
+  tooltipSide: "inline-start" | "inline-end";
   onEventClick?: (event: CalendarEvent) => void;
   disabled?: boolean;
   isHovered?: boolean;
@@ -61,30 +63,39 @@ const getStatusColorClass = (status?: BookingStatus): string | undefined => {
 
 export function Event({
   event,
+  timezone,
   currentlySelectedEventId,
   eventDuration,
+  tooltipSide,
   disabled,
   onEventClick,
   isHovered = false,
 }: EventProps) {
   const selected = currentlySelectedEventId === event.id;
   const { options } = event;
-  const { i18n } = useLocale();
-  const isRtl = isRtlLocale(i18n.language);
+  const { t, i18n } = useLocale();
+  const isPersian = isFarsi(i18n.language);
 
   // Use custom color if provided, otherwise derive from status
   const colorClass = !options?.color ? getStatusColorClass(options?.status) : undefined;
 
   const Component = onEventClick ? "button" : "div";
 
-  // Events spanning several days need the date, the time alone would be ambiguous
-  const timeFormat = dayjs(event.start).isSame(event.end, "day") ? "HH:mm" : "MMM D, HH:mm";
-  const eventTime = `${dayjs(event.start).format(timeFormat)} - ${dayjs(event.end).format(timeFormat)}`;
-
-  const dayOfWeek = dayjs(event.start).day();
-  const isLeadingColumns = dayOfWeek >= 1 && dayOfWeek <= 4;
-  // Columns run right to left in RTL, so the tooltip must open towards the opposite physical side.
-  const tooltipSide = isLeadingColumns !== isRtl ? "right" : "left";
+  // Events spanning several days need the date, the time alone would be ambiguous.
+  const start = dayjs(event.start).tz(timezone);
+  const end = dayjs(event.end).tz(timezone);
+  const spansDays = !start.isSame(end, "day");
+  const timeFormat = spansDays ? "MMM D, HH:mm" : "HH:mm";
+  const eventTime =
+    isPersian && start.isValid() && end.isValid() && !end.isBefore(start)
+      ? new Intl.DateTimeFormat(resolveIntlLocale(i18n.language), {
+          ...(spansDays && { month: "short", day: "numeric" }),
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+          timeZone: timezone,
+        }).formatRange(start.toDate(), end.toDate())
+      : `${start.format(timeFormat)} - ${end.format(timeFormat)}`;
 
   const tooltipContent = (
     <div className="flex min-w-[200px] max-w-[300px] flex-col gap-1 py-1">
@@ -95,14 +106,22 @@ export function Event({
             style={options?.color ? { backgroundColor: options.color } : undefined}></div>
         )}
         <div className="flex-1">
-          <div className="font-semibold leading-tight">{event.title}</div>
-          {!event.options?.hideTime && <div className="text-inverted-muted mt-1 text-xs">{eventTime}</div>}
+          <div className="font-semibold leading-tight">
+            <bdi>{event.title}</bdi>
+          </div>
+          {!event.options?.hideTime && (
+            <div className="text-inverted-muted mt-1 text-xs">
+              <bdi>{eventTime}</bdi>
+            </div>
+          )}
           {event.description && (
-            <div className="text-inverted-muted mt-1 text-xs leading-snug">{event.description}</div>
+            <div className="text-inverted-muted mt-1 text-xs leading-snug">
+              <bdi>{event.description}</bdi>
+            </div>
           )}
           {options?.status && options.status !== "ACCEPTED" && (
             <div className="text-inverted-muted mt-1 text-xs capitalize">
-              {options.status.toLowerCase().replace("_", " ")}
+              {isPersian ? t(options.status.toLowerCase()) : options.status.toLowerCase().replace("_", " ")}
             </div>
           )}
         </div>
@@ -143,24 +162,30 @@ export function Event({
                 "flex w-full shrink-0 gap-2 overflow-hidden text-ellipsis whitespace-nowrap text-start leading-4",
                 "items-center"
               )}>
-              <span>{event.title}</span>
+              <span>
+                <bdi>{event.title}</bdi>
+              </span>
               {!event.options?.hideTime && (
                 <p className="text-subtle mt-1 w-full whitespace-nowrap text-start text-[10px] leading-none">
-                  {eventTime}
+                  <bdi>{eventTime}</bdi>
                 </p>
               )}
             </div>
           )}
           {displayType !== "single-line" && (
-            <p className={classNames("shrink-0 whitespace-nowrap text-start leading-4")}>{event.title}</p>
+            <p className={classNames("shrink-0 whitespace-nowrap text-start leading-4")}>
+              <bdi>{event.title}</bdi>
+            </p>
           )}
           {displayType !== "single-line" && !event.options?.hideTime && (
             <p className="text-subtle mt-1 whitespace-nowrap text-start text-[10px] leading-none">
-              {eventTime}
+              <bdi>{eventTime}</bdi>
             </p>
           )}
           {displayType === "full" && event.description && (
-            <p className="text-subtle mt-1 text-start text-[10px] leading-none">{event.description}</p>
+            <p className="text-subtle mt-1 text-start text-[10px] leading-none">
+              <bdi>{event.description}</bdi>
+            </p>
           )}
         </div>
       </Component>

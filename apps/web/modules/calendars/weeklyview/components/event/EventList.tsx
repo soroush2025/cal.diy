@@ -11,9 +11,12 @@ import { Event } from "./Event";
 
 type Props = {
   day: Dayjs;
+  timezone: string;
+  columnIndex: number;
+  columnCount: number;
 };
 
-export function EventList({ day }: Props) {
+export function EventList({ day, timezone, columnIndex, columnCount }: Props) {
   const { startHour, events, eventOnClick, selectedBookingUid } = useCalendarStore(
     (state) => ({
       startHour: state.startHour,
@@ -29,10 +32,10 @@ export function EventList({ day }: Props) {
   const daySegments = useMemo(() => {
     return events.flatMap((event) => {
       if (event.options?.allDay) return [];
-      const segment = getEventSegmentForDay(event, day);
+      const segment = getEventSegmentForDay(event, day, timezone);
       return segment ? [{ event, segment }] : [];
     });
-  }, [events, day]);
+  }, [events, day, timezone]);
 
   const dayEvents = useMemo(() => daySegments.map(({ event }) => event), [daySegments]);
 
@@ -127,6 +130,8 @@ export function EventList({ day }: Props) {
             }}>
             <Event
               event={event}
+              timezone={timezone}
+              tooltipSide={columnIndex < columnCount / 2 ? "inline-end" : "inline-start"}
               eventDuration={eventDuration}
               onEventClick={eventOnClick}
               isHovered={isHovered}
