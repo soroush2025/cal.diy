@@ -20,3 +20,13 @@ describe("parseLocalePrefix", () => {
     }
   );
 });
+
+describe("getLocalePathPrefix", () => {
+  it("prefixes only fa and en", async () => {
+    const { getLocalePathPrefix } = await import("./localeDefaults");
+    expect(getLocalePathPrefix("fa")).toBe("/fa");
+    expect(getLocalePathPrefix("en")).toBe("/en");
+    expect(getLocalePathPrefix("de")).toBe("");
+    expect(getLocalePathPrefix(null)).toBe("");
+  });
+});

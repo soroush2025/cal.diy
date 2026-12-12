@@ -50,6 +50,11 @@ export function parseLocalePrefix(pathname: string): { locale: UrlLocale; stripp
   return { locale: match[1], strippedPath };
 }
 
+// Path prefix for links in emails: only fa/en have localized URLs, other locales stay unprefixed.
+export function getLocalePathPrefix(locale?: string | null): "" | `/${UrlLocale}` {
+  return isUrlLocale(locale) ? `/${locale}` : "";
+}
+
 export type ResolveLocaleOptions = {
   urlLocale?: string | null;
   cookieLocale?: string | null;
