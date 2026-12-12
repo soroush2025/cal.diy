@@ -7,7 +7,7 @@ This document covers the `fa-rtl` branch of the Cal.diy fork. It is written for 
 The fork adds four things on top of upstream Cal.diy:
 
 - **`fa` locale registration.** `fa` is a configured target in `i18n.json` and has a translation file at `packages/i18n/locales/fa/common.json`.
-- **Full Farsi translations.** `fa/common.json` has the same 4,718 keys as `en/common.json`. Hard-coded English strings found in the shell, booker, bookings, settings and event types were moved to `t()` keys (Phase 3 and Phase 4).
+- **Full Farsi translations.** `fa/common.json` has the same set of keys as `en/common.json`. Hard-coded English strings found in the shell, booker, bookings, settings and event types were moved to `t()` keys (Phase 3 and Phase 4).
 - **RTL layout.** Physical CSS classes were replaced with logical ones (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`), directional icons were mirrored, and a Radix/Base UI direction provider was added so primitives follow the reading direction. Surfaces covered: shell, booker, bookings, event types, availability, settings, weekly calendar view.
 - **Configurable default locale.** `DEFAULT_LOCALE` sets the locale used when the user has no saved locale and the browser sends no usable `Accept-Language` (Phase 5.1).
 
@@ -30,7 +30,7 @@ Open the app on `http://localhost:3000` (default `NEXT_PUBLIC_WEBAPP_URL`). To p
 Notes:
 
 - The `calcom` build args pass `NEXT_PUBLIC_*` values from `.env` into the image. Changing a `NEXT_PUBLIC_*` value needs a rebuild.
-- `DEFAULT_LOCALE` is read at runtime on the server (`process.env.DEFAULT_LOCALE` in `packages/features/auth/lib/getLocale.ts`). It is listed in `turbo.json` so that turbo tracks it, but it does not need an image rebuild. After changing it in `.env`, run `docker compose up -d calcom` to recreate the container.
+- `DEFAULT_LOCALE` is read at runtime on the server (`process.env.DEFAULT_LOCALE` in `packages/lib/localeDefaults.ts`). It is listed in `turbo.json` so that turbo tracks it, but it does not need an image rebuild. After changing it in `.env`, run `docker compose up -d calcom` to recreate the container.
 - If `apt-get` cannot reach the Debian mirror during the build because the local Docker client proxy config lists it in `noProxy`, pass the proxy and an override for that build only, for example `docker compose build --build-arg http_proxy=http://172.17.0.1:8118 --build-arg https_proxy=http://172.17.0.1:8118 --build-arg no_proxy=localhost,127.0.0.1 calcom`. See `ai/OUT_OF_SCOPE.md` items 8 and 73.
 
 ### Default locale (`DEFAULT_LOCALE`)
@@ -39,20 +39,19 @@ Notes:
 |----------|-----------------|---------|
 | `DEFAULT_LOCALE` | `.env` (commented example in `.env.example`) | Locale used when no saved locale or `Accept-Language` is present. Example: `DEFAULT_LOCALE=fa`. |
 
-Resolution order in `getLocale` (`packages/features/auth/lib/getLocale.ts`):
+Both session and token requests use the same locale resolution order.
 
-1. The `locale` claim in the user's session token (saved user locale), if present.
-2. `Accept-Language` from the request, matched against `i18n.locales`.
-3. If there is no `Accept-Language` header and `DEFAULT_LOCALE` is set and supported, `DEFAULT_LOCALE`.
-4. If `Accept-Language` is set but unsupported, `DEFAULT_LOCALE` when set, otherwise the raw requested value (see `ai/OUT_OF_SCOPE.md` item 51).
+1. Honor the saved language preference.
+2. Select the highest-priority supported browser language. Ignore wildcard and zero-quality entries.
+3. Use a valid `DEFAULT_LOCALE` override, falling back to `fa` when unset or invalid.
 
-An unsupported `DEFAULT_LOCALE` value is ignored, so a typo cannot produce a locale with no translations.
+A Persian account starts its week on Saturday unless an explicit week start was selected. Other new accounts default to Sunday. Existing preferences are preserved when signing in, changing language or accepting an invitation. No migration is needed.
 
 ### Switching a user to Farsi
 
 - For a signed-in user, the saved locale in the session token is used first. Changing the language under Settings → My account → General (`/settings/my-account/general`) updates it.
 - For a new or signed-out visitor, the browser language decides. Setting the browser language to Persian (`fa`) selects the Farsi UI.
-- For an instance-wide Farsi default, set `DEFAULT_LOCALE=fa` in `.env` and recreate the `calcom` container.
+- To retain the former English fallback, set `DEFAULT_LOCALE=en` and recreate the container. A supported browser preference still wins.
 
 ## 3. Where things live
 
@@ -70,7 +69,7 @@ Translation and locale registration:
 | `packages/lib/intlLocale.ts` | Maps app locale tags to `Intl` tags (for example `fa_IR` handling). |
 | `packages/dayjs/locales.ts` | dayjs locale loading. |
 | `packages/lib/dateTimeFormatter.ts` | Locale-aware date formatting. |
-| `packages/features/auth/lib/getLocale.ts` | Locale resolution and `DEFAULT_LOCALE`. |
+| `packages/lib/localeDefaults.ts` | Locale resolution and `DEFAULT_LOCALE`. |
 | `docs/fa-glossary.md` | Persian terminology decisions. |
 
 RTL and layout:
@@ -88,7 +87,9 @@ Tests:
 | Path | Purpose |
 |------|---------|
 | `packages/i18n/validateLocale.test.ts` | Validator unit tests. |
-| `apps/web/playwright/locale.e2e.ts` | Playwright test for the Persian locale. |
+| `apps/web/playwright/locale.e2e.ts` | Language negotiation and saved preferences. |
+| `apps/web/playwright/persian-booking.e2e.ts` | Persian dates, responsive duration controls and a next-month booking. |
+| `apps/web/playwright/settings-admin.e2e.ts` | English and Persian administrator views. |
 
 The `ai/` folder (`ai/TASKS.md`, `ai/OUT_OF_SCOPE.md`) is the work log for this fork and lists per-step findings.
 
@@ -145,15 +146,13 @@ Run the project checks before pushing: `yarn type-check:ci --force`, `yarn biome
 
 ## 5. Known limitations
 
-- **Jalali calendar.** fa is always Jalali; there is no per-user switch and the week still starts on the user's saved `weekStart` (default Sunday, not Saturday; item 71). The booker `month` URL param holds the first day of the Jalali month (`YYYY-MM-DD`); an old `YYYY-MM` link opens the Jalali month that contains the 1st of that Gregorian month (item 69).
-- **Mixed digits.** Most labels now use Persian digits in fa (weekly view, booker time slots, email subjects). A few remain Latin: disabled day numbers in the booker calendar, the 12h/24h toggle and the location count (`ai/OUT_OF_SCOPE.md` items 64, 65). Editable time and number inputs keep ASCII by design (item 30).
-- **Untranslated or English strings remain** on admin and playground pages (item 39) and in the admin feedback email subject (item 57).
-- **Not verified visually.** Org onboarding modals were converted but are not reachable with the seed data (item 17). The booker duration selector for multi-duration events may look clipped in fa (item 66).
+- Persian users see Jalali dates. A legacy `month=YYYY-MM` link uses the Jalali month containing the first Gregorian day unless the URL also selects a day in that Gregorian month. Current links use the Gregorian date of the first Jalali day.
+- Editable numeric inputs, technical identifiers, phone examples, and URLs retain ASCII characters. Display labels use Persian digits. User-entered content and integration descriptions retain their original language.
+- The admin feedback mailbox uses the instance fallback because its configured address carries no language preference. Developer playgrounds are outside the production translation review.
 - **Emails.** Emails take direction and language from the recipient's locale (`<html lang dir>`), and subjects use the event title with Intl dates. The "[Action Required]" broken-integration email is sent on self-hosted stacks without a configured video app; that is upstream behaviour.
 - **Radix slider.** The avatar zoom slider gets `dir` directly because its Radix package bundles its own `react-direction` (item 28).
 - **Biome `noProcessGlobal` auto-fix** can add `import process from "node:process"` to Next.js and client files and break `NEXT_PUBLIC_*` inlining (items 12, 31). Do not run `biome check --write` on whole files without reviewing the diff.
 - **Validator coverage.** Phase 3 reported 0 errors and 100% coverage for the validator. Coverage for later strings must be re-checked after upstream merges.
-- **Unsupported Accept-Language falls through unchanged** when `DEFAULT_LOCALE` is not set (item 51). This is upstream behaviour.
 - **Upstream dependency advisories.** Next.js was bumped to 16.4.6 for published advisories (item 13). Keep it on a patched version when merging upstream.
 - **Test timeouts under full load** in a few handleNewBooking and calendar-subscription tests (items 26, 52). They pass in isolation.
 - **Unused or inactive pieces.** Some components were converted but are not rendered in the current seed data (item 17). `packages/coss-ui` keeps physical classes because the app does not use it (item 24).

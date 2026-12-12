@@ -140,6 +140,20 @@ Decisions 2026-12-09: `jalaliday@2.3.0` (no dayjs bump), react-day-picker v9 upg
 
 ---
 
+## Phase 7 — Persian defaults and remaining RTL work ✅ 2026-12-12
+
+- [x] 7.1 Use Graphify to trace locale selection, display formatting, booking state and recipient languages. The scoped graph covers 1,491 nodes.
+- [x] 7.2 Add English and Persian UI keys. Strict validation covers 4,792 of 4,792 values. The 19 identical strings are brand and platform names, acronyms, URL or email examples, and the duplicate-event slug pattern.
+- [x] 7.3 Resolve saved and browser preferences before the configured fallback. Default to Persian when unset or invalid.
+- [x] 7.4 Apply Saturday on new Persian accounts and preserve existing preferences. Check admin setup, signup, OAuth and invitation behavior.
+- [x] 7.5 Translate admin actions and account messages. Mirror authentication, onboarding and app controls.
+- [x] 7.6 Localize dates, times and counts. Keep selected dates visible across Jalali month and locale changes. Align grid cells and events with the calendar timezone.
+- [x] 7.7 Use recipient languages for booking emails and the instance fallback for feedback. Verify Persian text, dates and RTL markup with Mailpit.
+- [x] 7.8 Check signup, rescheduling, cancellation and rebooking on isolated PostgreSQL. Verify the saved week start after login and booking changes.
+- [x] 7.9 Fix cropped duration options. Confirm all choices fit at 390 and 1280 px on the rebuilt local image.
+
+Phase 7 verification used a local Docker image rebuilt from the existing dependency image, a separate PostgreSQL database and Mailpit. The live deployment was unchanged. All nine type-check tasks and 307 unit tests passed, with one existing TODO. Eleven focused repository browser tests and two additional smoke scenarios passed. Biome lint passed. The wider Biome check reported 27 import-order and 10 formatting findings, all in file/category combinations already present at the start of this phase.
+
 ## Critical files
 `i18n.json` · `packages/i18n/locales/fa/common.json` (new) · `packages/lib/i18n.ts` · `packages/dayjs/locales.ts` · `apps/web/app/layout.tsx` · `apps/web/styles/globals.css` · `apps/web/modules/shell/**` · `packages/features/bookings/Booker/**` · `packages/ui/components/**` · `packages/lib/dateTimeFormatter.ts` · `apps/web/playwright/locale.e2e.ts` · `scripts/i18n/validate-locale.ts` (new) · `.env`, `docker-compose.override.yml` (local, not committed)
 
